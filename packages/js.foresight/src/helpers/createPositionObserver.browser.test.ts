@@ -203,16 +203,12 @@ describe("createPositionObserver", () => {
       batchObserver.observe(box)
     }
 
-    await expect
-      .poll(() => new Set(batches.flat().map(e => e.target)).size)
-      .toBe(boxes.length)
+    await expect.poll(() => new Set(batches.flat().map(e => e.target)).size).toBe(boxes.length)
 
     batches.length = 0
     window.scrollTo(0, 40)
 
-    await expect
-      .poll(() => new Set(batches.flat().map(e => e.target)).size)
-      .toBe(boxes.length)
+    await expect.poll(() => new Set(batches.flat().map(e => e.target)).size).toBe(boxes.length)
 
     expect(batches).toHaveLength(1)
     batchObserver.disconnect()

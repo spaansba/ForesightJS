@@ -87,11 +87,11 @@ Touch devices have no continuous cursor, so prediction works differently. The `t
 
 The full library is **~37 KB** minified (**~12.5 KB** gzipped) including its dependencies, but you never load all of it. Code splitting lazy-loads the handler for the current device type and the tab predictor:
 
-| Chunk                   | Size    | Contains                                       | Loaded When                 |
-| ----------------------- | ------- | ---------------------------------------------- | --------------------------- |
-| Core                    | ~17 KB  | `ForesightManager`                             | Always (initial load)       |
+| Chunk                   | Size     | Contains                                       | Loaded When                 |
+| ----------------------- | -------- | ---------------------------------------------- | --------------------------- |
+| Core                    | ~17 KB   | `ForesightManager`                             | Always (initial load)       |
 | DesktopHandler          | ~10.5 KB | Mouse and scroll predictors, position observer | Desktop/mouse users         |
-| TabPredictor + tabbable | ~7 KB   | Tab predictor                                  | `enableTabPrediction: true` |
-| TouchDeviceHandler      | ~2 KB   | Viewport and touch start predictors            | Touch device users          |
+| TabPredictor + tabbable | ~7 KB    | Tab predictor                                  | `enableTabPrediction: true` |
+| TouchDeviceHandler      | ~2 KB    | Viewport and touch start predictors            | Touch device users          |
 
 **Result**: a touch device loads the core and the touch handler. A desktop user loads the core, the desktop handler and, when tab prediction is enabled, the tab predictor.
