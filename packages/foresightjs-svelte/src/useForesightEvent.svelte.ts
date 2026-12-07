@@ -8,7 +8,7 @@ export const useForesightEvent = <K extends ForesightEvent>(
   eventType: K,
   listener: (event: ForesightEventMap[K]) => void
 ): void => {
-  $effect(() => {
+  $effect.pre(() => {
     const controller = new AbortController()
     ForesightManager.instance.addEventListener(eventType, listener, { signal: controller.signal })
 

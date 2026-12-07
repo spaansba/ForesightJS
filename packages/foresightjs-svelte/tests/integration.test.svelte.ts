@@ -3,6 +3,7 @@ import { mount, unmount, flushSync } from "svelte"
 import { ForesightManager, type ForesightCallback, type ForesightElementState } from "js.foresight"
 import Harness from "./Harness.svelte"
 import Shared from "./Shared.svelte"
+import EventsOnMount from "./EventsOnMount.svelte"
 import type { ComponentProps } from "svelte"
 
 let manager: ForesightManager
@@ -128,11 +129,19 @@ it("stops manager event subscriptions on component destruction", async () => {
   const app = render({ callback, onRegistered })
   const element = document.createElement("a")
   manager.register({ element, callback })
-  expect(onRegistered).toHaveBeenCalledTimes(1)
+  expect(onRegistered).toHaveBeenCalledTimes(2)
   await unmount(app)
   apps.splice(apps.indexOf(app), 1)
   manager.register({ element: document.createElement("a"), callback })
-  expect(onRegistered).toHaveBeenCalledTimes(1)
+  expect(onRegistered).toHaveBeenCalledTimes(2)
+})
+
+it("receives registrations from its own first render without re-registering", () => {
+  const register = vi.spyOn(manager, "register")
+  apps.push(mount(EventsOnMount, { target: document.body }))
+  flushSync()
+  expect(document.querySelector("output")!.textContent).toBe("2")
+  expect(register).toHaveBeenCalledTimes(2)
 })
 
 it("suppresses disabled callbacks and reacts when enabled", async () => {
