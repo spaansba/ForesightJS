@@ -50,7 +50,7 @@ export class MouseTrajectory extends LitElement {
     `,
   ]
 
-  private _abortController = new AbortController()
+  private _abortController: AbortController | null = null
   @query(".trajectory-line", true) private _lineEl!: HTMLElement
   private _mousePredictionIsEnabled =
     ForesightManager.instance.getManagerData.globalSettings.enableMousePrediction
@@ -58,6 +58,7 @@ export class MouseTrajectory extends LitElement {
 
   connectedCallback(): void {
     super.connectedCallback()
+    this._abortController = new AbortController()
     const { signal } = this._abortController
 
     ForesightManager.instance.addEventListener("callbackCompleted", this.handleTrajectoryReset, {
@@ -91,7 +92,8 @@ export class MouseTrajectory extends LitElement {
 
   disconnectedCallback(): void {
     super.disconnectedCallback()
-    this._abortController.abort()
+    this._abortController?.abort()
+    this._abortController = null
   }
 
   private _setVisible(visible: boolean): void {

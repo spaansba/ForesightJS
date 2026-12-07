@@ -28,18 +28,13 @@ interface ElementOverlay {
   lastRadiusKey: string | null
 }
 
-interface CallbackAnimation {
-  element: ForesightElement
-  timeoutId: ReturnType<typeof setTimeout>
-}
-
 @customElement("element-overlays")
 export class ElementOverlays extends LitElement {
   private overlayMap: Map<ForesightElement, ElementOverlay> = new Map()
-  private callbackAnimations: Map<ForesightElement, CallbackAnimation> = new Map()
   private _hits: Map<ForesightElement, HitKind> = new Map()
   private _elementSubscriptions: Map<ForesightElement, () => void> = new Map()
   private _pendingUpdates: Set<ForesightElement> = new Set()
+  private _flushFrameId: number | null = null
   @query("#overlays-container") private containerElement!: HTMLElement
 
   @property({ type: Boolean }) showNameTags = true
@@ -75,17 +70,14 @@ export class ElementOverlays extends LitElement {
       }
 
       /* The glow pulses opacity on a pre-rendered shadow instead of animating
-         box-shadow, so the compositor runs it without repainting. */
-      .slop-area::after {
+         box-shadow, so the compositor runs it without repainting. Only active
+         hits instantiate the pseudo-element. */
+      .slop-area[data-hit]::after {
         content: "";
         position: absolute;
         inset: -1px;
         border-radius: inherit;
-        opacity: 0;
         pointer-events: none;
-      }
-
-      .slop-area[data-hit]::after {
         animation: glow 2s ease-in-out infinite;
       }
 
@@ -190,7 +182,6 @@ export class ElementOverlays extends LitElement {
     ForesightManager.instance.addEventListener(
       "callbackCompleted",
       (e: CallbackCompletedEvent) => {
-        this.unhighlightElementCallback(e.element)
         this.removeElementOverlay(e.element)
       },
       { signal }
@@ -202,9 +193,11 @@ export class ElementOverlays extends LitElement {
   }
 
   private _syncAlreadyRegisteredElements(): void {
-    for (const element of ForesightManager.instance.registeredElements.keys()) {
+    for (const [element, state] of ForesightManager.instance.registeredElements) {
       this._subscribeToElement(element)
-      this._queueUpdate(element)
+      if (state.isIntersectingWithViewport && state.isActive) {
+        this._queueUpdate(element)
+      }
     }
   }
 
@@ -230,19 +223,23 @@ export class ElementOverlays extends LitElement {
   }
 
   /**
-   * Updates are applied once per task. Reading the scroll offset after another
-   * overlay's style writes forces a layout, so updating per element during a
-   * position callback for hundreds of elements meant hundreds of layouts.
+   * Batch overlay updates to one animation frame. PositionObserver creates an
+   * IntersectionObserver per visible element and Chromium drains microtasks
+   * after each observer callback, so microtask batching still flushes once per
+   * element; rAF coalesces every observer callback in a frame into one scroll
+   * read and one pass.
    */
   private _queueUpdate(element: ForesightElement): void {
-    if (this._pendingUpdates.size === 0) {
-      queueMicrotask(this._flushUpdates)
-    }
-
     this._pendingUpdates.add(element)
+
+    if (this._flushFrameId === null) {
+      this._flushFrameId = requestAnimationFrame(this._flushUpdates)
+    }
   }
 
   private _flushUpdates = (): void => {
+    this._flushFrameId = null
+
     // Before the first render there is no container to append to; firstUpdated
     // queues every registered element again.
     if (!this.containerElement) {
@@ -402,20 +399,9 @@ export class ElementOverlays extends LitElement {
     }
 
     this._hits.delete(element)
-    this.clearCallbackAnimationTimeout(element)
-  }
-
-  private clearCallbackAnimationTimeout(element: ForesightElement) {
-    const existingAnimation = this.callbackAnimations.get(element)
-    if (existingAnimation) {
-      clearTimeout(existingAnimation.timeoutId)
-      this.callbackAnimations.delete(element)
-    }
   }
 
   private highlightElementCallback(element: ForesightElement, hitType: CallbackHitType) {
-    this.clearCallbackAnimationTimeout(element)
-
     switch (hitType.kind) {
       case "mouse":
       case "scroll":
@@ -437,25 +423,13 @@ export class ElementOverlays extends LitElement {
     }
   }
 
-  private unhighlightElementCallback(element: ForesightElement) {
-    const animationDelay = setTimeout(() => {
-      const overlay = this.overlayMap.get(element)
-      if (overlay) {
-        delete overlay.slopArea.dataset.hit
-      }
-
-      this._hits.delete(element)
-      this.callbackAnimations.delete(element)
-    }, 400)
-
-    this.callbackAnimations.set(element, {
-      element,
-      timeoutId: animationDelay,
-    })
-  }
-
   disconnectedCallback(): void {
     super.disconnectedCallback()
+
+    if (this._flushFrameId !== null) {
+      cancelAnimationFrame(this._flushFrameId)
+      this._flushFrameId = null
+    }
 
     for (const unsub of this._elementSubscriptions.values()) {
       unsub()
@@ -463,11 +437,6 @@ export class ElementOverlays extends LitElement {
     this._elementSubscriptions.clear()
     this._pendingUpdates.clear()
     this._hits.clear()
-
-    this.callbackAnimations.forEach(animation => {
-      clearTimeout(animation.timeoutId)
-    })
-    this.callbackAnimations.clear()
 
     for (const overlay of this.overlayMap.values()) {
       overlay.slopArea.remove()

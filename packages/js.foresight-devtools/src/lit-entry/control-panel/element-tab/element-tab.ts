@@ -279,14 +279,6 @@ export class ElementTab extends LitElement {
       },
       { signal }
     )
-
-    ForesightManager.instance.addEventListener(
-      "callbackCompleted",
-      () => {
-        this.requestUpdate()
-      },
-      { signal }
-    )
   }
 
   disconnectedCallback() {
@@ -363,6 +355,9 @@ export class ElementTab extends LitElement {
     for (const node of document.querySelectorAll("*")) {
       if (unplaced.delete(node)) {
         ordered.push(node)
+        if (unplaced.size === 0) {
+          break
+        }
       }
     }
     ordered.push(...unplaced)

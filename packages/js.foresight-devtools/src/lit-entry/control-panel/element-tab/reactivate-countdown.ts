@@ -1,6 +1,7 @@
 import { ForesightManager, type ForesightElement, type ForesightElementState } from "js.foresight"
 import { LitElement, css, html } from "lit"
 import { customElement, property, state } from "lit/decorators.js"
+import { ForesightDevtools } from "../../foresight-devtools"
 
 @customElement("reactivate-countdown")
 export class ReactivateCountdown extends LitElement {
@@ -88,6 +89,10 @@ export class ReactivateCountdown extends LitElement {
       return
     }
 
+    const durationChanged =
+      this.countdownForElement === this.element &&
+      this.countdownReactivateAfter !== this.state.reactivateAfter
+
     this.clearCountdown()
 
     const state = this.state
@@ -106,11 +111,17 @@ export class ReactivateCountdown extends LitElement {
     }
 
     const reactivateAfter = state.reactivateAfter
+    const completedAt = ForesightDevtools.instance.callbackCompletedAt
 
-    // Use the current time as the anchor; the countdown is (re)started each
-    // time the state transitions to inactive, which happens right after the
-    // callback completes.
-    this.startTime = Date.now()
+    // Anchor to when the callback completed so scrolling a virtualized row out
+    // of view and back (or switching tabs) preserves the remaining time. If
+    // reactivateAfter changed mid-countdown, the manager rescheduled from now.
+    if (durationChanged) {
+      this.startTime = Date.now()
+      completedAt.set(this.element, this.startTime)
+    } else {
+      this.startTime = completedAt.get(this.element) ?? Date.now()
+    }
 
     const updateCountdown = () => {
       const elapsed = Date.now() - this.startTime

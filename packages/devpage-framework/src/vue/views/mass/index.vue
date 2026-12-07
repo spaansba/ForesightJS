@@ -53,6 +53,6 @@ const setCount = (value: number) => {
     </div>
 
     <!-- Re-keying the grid on reset re-mounts every button, clearing state. -->
-    <ButtonGrid :key="resetKey" :button-count="buttonCount" @hit="onHit" />
+    <ButtonGrid :key="resetKey" :button-count @hit="onHit" />
   </main>
 </template>

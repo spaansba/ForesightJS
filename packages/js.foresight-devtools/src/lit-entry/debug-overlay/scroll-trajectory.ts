@@ -87,7 +87,7 @@ export class ScrollTrajectory extends LitElement {
     `,
   ]
 
-  private _abortController = new AbortController()
+  private _abortController: AbortController | null = null
   @query(".scroll-trajectory", true) private _lineEl!: HTMLElement
   private _scrollPredictionIsEnabled =
     ForesightManager.instance.getManagerData.globalSettings.enableScrollPrediction
@@ -96,6 +96,7 @@ export class ScrollTrajectory extends LitElement {
 
   connectedCallback(): void {
     super.connectedCallback()
+    this._abortController = new AbortController()
     const { signal } = this._abortController
 
     ForesightManager.instance.addEventListener("scrollTrajectoryUpdate", this.handleScrollUpdate, {
@@ -127,7 +128,8 @@ export class ScrollTrajectory extends LitElement {
 
   disconnectedCallback(): void {
     super.disconnectedCallback()
-    this._abortController.abort()
+    this._abortController?.abort()
+    this._abortController = null
   }
 
   private _setVisible(visible: boolean): void {

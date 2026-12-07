@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Foresight } from "@foresightjs/vue"
 
-defineProps<{ buttonCount: number }>()
 const emit = defineEmits<{ hit: [] }>()
+defineProps<{ buttonCount: number }>()
 
 const onHit = () => emit("hit")
 </script>
