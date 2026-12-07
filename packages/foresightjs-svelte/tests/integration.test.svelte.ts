@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { mount, unmount, flushSync } from "svelte"
 import { ForesightManager, type ForesightCallback, type ForesightElementState } from "js.foresight"
 import Harness from "./Harness.svelte"
+import Shared from "./Shared.svelte"
 import type { ComponentProps } from "svelte"
 
 let manager: ForesightManager
@@ -36,6 +37,8 @@ const render = (props: ComponentProps<typeof Harness>) => {
 const snapshot = (): ForesightElementState =>
   JSON.parse(document.querySelector("output")!.textContent!)
 
+const click = (index: number) => flushSync(() => document.querySelectorAll("button")[index].click())
+
 // Match the core manager tests: inject a prediction hit into the real manager.
 // Pointer geometry and observer timing are exercised by the core predictor tests.
 const predict = async (node: Element) => {
@@ -47,7 +50,7 @@ const predict = async (node: Element) => {
   flushSync()
 }
 
-for (const mode of ["action", "reactive"] as const) {
+for (const mode of ["hook", "attachment"] as const) {
   describe(mode, () => {
     it("registers once and unregisters on component destruction", async () => {
       const app = render({ callback: vi.fn(), mode })
@@ -75,7 +78,7 @@ for (const mode of ["action", "reactive"] as const) {
       const latest = replace.mock.calls[replace.mock.calls.length - 1][1]
       expect(latest).toEqual({ callback, enabled: true })
       expect(register).toHaveBeenCalledTimes(1)
-      if (mode === "reactive") {
+      if (mode === "hook") {
         expect(snapshot().isEnabled).toBe(true)
         expect(snapshot().reactivateAfter).toBe(null) // JSON serializes Infinity as null.
         expect(snapshot().hitSlop).toEqual(manager.getManagerData.globalSettings.defaultHitSlop)
@@ -94,14 +97,14 @@ for (const mode of ["action", "reactive"] as const) {
       await predict(oldAnchor)
       expect(first).not.toHaveBeenCalled()
       expect(next).toHaveBeenCalledTimes(1)
-      flushSync(() => (document.querySelectorAll("button")[1] as HTMLButtonElement).click())
+      click(1)
       expect(manager.registeredElements.has(oldAnchor)).toBe(false)
       expect(document.querySelector("a")).not.toBe(oldAnchor)
       await predict(document.querySelector("a")!)
       expect(next).toHaveBeenCalledTimes(2)
-      flushSync(() => (document.querySelector("button") as HTMLButtonElement).click())
+      click(0)
       expect(manager.registeredElements.size).toBe(0)
-      flushSync(() => (document.querySelector("button") as HTMLButtonElement).click())
+      click(0)
       expect(manager.registeredElements.size).toBe(1)
     })
   })
@@ -115,7 +118,7 @@ it("publishes immutable snapshots through prediction and completion, then unsubs
   expect(snapshot().isPredicted).toBe(true)
   expect(snapshot().hitCount).toBe(1)
   expect(snapshot().isCallbackRunning).toBe(false)
-  flushSync(() => (document.querySelector("button") as HTMLButtonElement).click())
+  click(0)
   expect(snapshot().isRegistered).toBe(false)
 })
 
@@ -130,33 +133,6 @@ it("stops manager event subscriptions on component destruction", async () => {
   apps.splice(apps.indexOf(app), 1)
   manager.register({ element: document.createElement("a"), callback })
   expect(onRegistered).toHaveBeenCalledTimes(1)
-})
-
-it("forwards events to the latest callback prop without resubscribing", async () => {
-  const initial = vi.fn()
-  const next = vi.fn()
-  const props = $state<ComponentProps<typeof Harness>>({
-    callback: vi.fn(),
-    onRegistered: initial,
-  })
-  const subscribe = vi.spyOn(manager, "addEventListener")
-  const app = render(props)
-  const subscriptions = subscribe.mock.calls.length
-  manager.register({ element: document.createElement("a"), callback: props.callback })
-  expect(initial).toHaveBeenCalledTimes(1)
-
-  flushSync(() => {
-    props.onRegistered = next
-  })
-  manager.register({ element: document.createElement("a"), callback: props.callback })
-  expect(initial).toHaveBeenCalledTimes(1)
-  expect(next).toHaveBeenCalledTimes(1)
-  expect(subscribe).toHaveBeenCalledTimes(subscriptions)
-
-  await unmount(app)
-  apps.splice(apps.indexOf(app), 1)
-  manager.register({ element: document.createElement("a"), callback: props.callback })
-  expect(next).toHaveBeenCalledTimes(1)
 })
 
 it("suppresses disabled callbacks and reacts when enabled", async () => {
@@ -184,7 +160,7 @@ it("tracks an async callback and ignores its completion after destruction", asyn
   })
   await predict(document.querySelector("a")!)
   expect(snapshot().isCallbackRunning).toBe(true)
-  flushSync(() => (document.querySelector("button") as HTMLButtonElement).click())
+  click(0)
   expect(snapshot().isRegistered).toBe(false)
   complete()
   await new Promise(resolve => setTimeout(resolve, 0))
@@ -213,4 +189,30 @@ it("does not patch an element unregistered externally", () => {
       props.options = { enabled: false }
     })
   ).not.toThrow()
+})
+
+it("follows the latest attached element and ignores the detached one", () => {
+  const props = $state<ComponentProps<typeof Shared>>({ first: true, second: false })
+  apps.push(mount(Shared, { target: document.body, props }))
+  flushSync()
+  const first = document.querySelector("#first")!
+  const firstId = snapshot().id
+
+  flushSync(() => {
+    props.second = true
+  })
+  const secondId = snapshot().id
+  expect(secondId).not.toBe(firstId)
+
+  flushSync(() => {
+    props.first = false
+  })
+  expect(manager.registeredElements.has(first)).toBe(false)
+  expect(snapshot().id).toBe(secondId)
+  expect(snapshot().isRegistered).toBe(true)
+
+  flushSync(() => {
+    props.second = false
+  })
+  expect(snapshot().isRegistered).toBe(false)
 })

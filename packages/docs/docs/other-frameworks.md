@@ -19,21 +19,19 @@ There are official packages for [React](./react/installation.md), [Vue](./vue/in
 
 ## Registering from a component
 
-Register the element when your component mounts and unregister when it is destroyed. Detaching an element from the DOM does **not** unregister it (it is parked and resumes if it reattaches), so the cleanup call matters. A lifecycle binding has this shape (for Svelte, use the packaged [`foresight` action](./svelte/api.md) instead):
+Register the element when your component mounts and unregister when it is destroyed. Detaching an element from the DOM does **not** unregister it (it is parked and resumes if it reattaches), so the cleanup call matters. Most bindings come down to this shape:
 
 ```js
 import { ForesightManager } from "js.foresight"
 
-// <a use:foresight={{ callback: prefetch }} href="/about">About</a>
-export function foresight(node, options) {
+// Call when the element mounts, and call the returned function when it is destroyed
+export function registerForesight(element, options) {
   const { unregister } = ForesightManager.instance.register({
-    element: node,
+    element,
     ...options,
   })
 
-  return {
-    destroy: () => unregister(),
-  }
+  return unregister
 }
 ```
 

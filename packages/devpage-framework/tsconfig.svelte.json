@@ -10,5 +10,5 @@
     },
     "rootDir": "../.."
   },
-  "include": ["src/svelte/**/*.svelte", "src/shared/controls.ts"]
+  "include": ["src/svelte/**/*.svelte", "src/svelte/**/*.ts", "src/shared/*.ts"]
 }

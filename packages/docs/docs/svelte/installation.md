@@ -1,44 +1,50 @@
 ---
-description: Install the Svelte 5 bindings for ForesightJS
+sidebar_position: 1
+keywords:
+  - ForesightJS
+  - JS.Foresight
+  - Prefetching
+  - Svelte
+  - SvelteKit
+  - "@foresightjs/svelte"
+  - Installation
+description: Install the official Svelte bindings for ForesightJS
+last_updated:
+  date: 2026-12-07
+  author: Bart Spaans
 ---
 
-# Svelte
+# Installation
 
-`@foresightjs/svelte` provides Svelte 5 bindings for the framework-agnostic `js.foresight` core. It works with Svelte and SvelteKit, including SSR.
+[![npm version](https://img.shields.io/npm/v/@foresightjs/svelte.svg)](https://www.npmjs.com/package/@foresightjs/svelte)
+[![npm downloads](https://img.shields.io/npm/dt/@foresightjs/svelte.svg)](https://www.npmjs.com/package/@foresightjs/svelte)
+
+`@foresightjs/svelte` is the official Svelte 5 package for ForesightJS. It ships the [`foresight`](./foresight.md) attachment for the common case, plus [`useForesight`](./useForesight.md) when you want the element's prediction state and [`useForesightEvent`](./useForesightEvent.md) for manager events.
 
 ```bash
+npm install @foresightjs/svelte js.foresight
+# or
 pnpm add @foresightjs/svelte js.foresight
+# or
+yarn add @foresightjs/svelte js.foresight
 ```
 
-Requires Svelte 5 and `js.foresight` 4.3 or later within v4. Svelte 4 is not supported.
-
-## Quick start
-
-The action registers the element when it mounts, updates options when its parameter changes, and unregisters when it is destroyed:
-
-```svelte
-<script lang="ts">
-  import { foresight } from "@foresightjs/svelte"
-
-  let enabled = $state(true)
-</script>
-
-<button
-  use:foresight={{
-    enabled,
-    callback: async () => {
-      await fetch("/api/preview")
-    },
-  }}
->
-  Preview
-</button>
+```ts
+import { foresight, useForesight, ForesightManager } from "@foresightjs/svelte"
 ```
 
-The manager initializes lazily with its defaults. To customize global settings, call `ForesightManager.initialize(settings)` once in a browser entry point before mounting your app, or `src/hooks.client.ts` in SvelteKit. The package re-exports the core manager and types. See [global settings](../configuration/global-settings.md).
+Requires Svelte 5.29 or later (for [attachments](https://svelte.dev/docs/svelte/@attach)). Svelte 4 is not supported.
+
+## Configuring the manager
+
+You don't have to configure anything. The manager auto-initializes with sensible defaults the first time you register an element.
+
+If you want to tweak global behaviour, call `ForesightManager.initialize()` once in a browser entry point, or in `src/hooks.client.ts` in SvelteKit. See [Initialize the Manager](./initialize-the-manager.md) and [Global Settings](./configuration/global-settings.md).
 
 ## SSR
 
-Importing the package and creating reactive registrations does not initialize the manager. Actions and effects run only in the browser, so server-rendered markup has an unregistered initial state until the action mounts. Keep direct calls to `ForesightManager.initialize` or `.instance` in browser lifecycle code. There is no need to disable SvelteKit SSR.
+Importing the package and calling `useForesight` or `useForesightEvent` is SSR-safe. Attachments and effects only run in the browser, so server-rendered markup has the unregistered state until the element mounts. There is no need to disable SvelteKit SSR.
 
-See the [API](./api.md) for reactive state and events, and the [SvelteKit guide](./sveltekit.md) for route preloading.
+## Devtools
+
+The visual [Development Tools](./devtools.md) live in their own package (`js.foresight-devtools`) and work the same regardless of framework.

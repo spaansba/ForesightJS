@@ -14,6 +14,7 @@ import {
   useForesight as useVueForesight,
   type ForesightProps as VueProps,
 } from "../../foresightjs-vue"
+import { useForesight as useSvelteForesight } from "../../foresightjs-svelte/src"
 import type {
   ForesightComponent,
   ForesightDirective,
@@ -76,6 +77,14 @@ expectTypeOf(vueState.meta.value).toEqualTypeOf<AppMeta>()
 expectTypeOf<VueProps["meta"]>().toEqualTypeOf<AppMeta | undefined>()
 expectTypeOf<ForesightComponent["meta"]>().toEqualTypeOf<AppMeta | undefined>()
 expectTypeOf<ForesightDirective["fsForesightMeta"]>().toEqualTypeOf<AppMeta | undefined>()
+
+const svelteResult = useSvelteForesight({
+  meta: { href: "/about" },
+  callback: state => {
+    expectTypeOf(state.meta.href).toEqualTypeOf<string>()
+  },
+})
+expectTypeOf(svelteResult.state.meta).toEqualTypeOf<AppMeta>()
 
 declare const service: ForesightService
 const angularState = service.register(element, {

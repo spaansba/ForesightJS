@@ -3,7 +3,7 @@ import { render } from "svelte/server"
 import { ForesightManager } from "js.foresight"
 import SSR from "./SSR.svelte"
 
-it("renders actions and reactive state without browser globals or initializing the manager", () => {
+it("renders attachments and reactive state without browser globals or initializing the manager", () => {
   expect(typeof window).toBe("undefined")
   expect(ForesightManager.isInitiated).toBe(false)
   const { body } = render(SSR)

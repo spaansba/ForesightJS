@@ -1,0 +1,17 @@
+import { ForesightManager, type ForesightEvent, type ForesightEventMap } from "js.foresight"
+
+/**
+ * Subscribes to a ForesightManager event for the lifetime of the calling
+ * component. Call during component initialization.
+ */
+export const useForesightEvent = <K extends ForesightEvent>(
+  eventType: K,
+  listener: (event: ForesightEventMap[K]) => void
+): void => {
+  $effect(() => {
+    const controller = new AbortController()
+    ForesightManager.instance.addEventListener(eventType, listener, { signal: controller.signal })
+
+    return () => controller.abort()
+  })
+}

@@ -1,5 +1,28 @@
-export * from "js.foresight"
-export { foresight } from "./foresight.js"
-export { createForesight } from "./createForesight.svelte.js"
-export { onForesightEvent } from "./onForesightEvent.svelte.js"
-export type { ForesightOptions, ForesightResult } from "./types.js"
+export {
+  ForesightManager,
+  type ForesightElementState,
+  type ForesightRegisterOptionsWithoutElement,
+  type ForesightCallback,
+  type ForesightCallbackContext,
+  type UpdateForsightManagerSettings,
+  type ForesightManagerSettings,
+  type ForesightEvent,
+  type ForesightEventMap,
+  type ElementRegisteredEvent,
+  type DeviceStrategyChangedEvent,
+  type ElementUnregisteredEvent,
+  type CallbackInvokedEvent,
+  type CallbackCompletedEvent,
+  type MouseTrajectoryUpdateEvent,
+  type ScrollTrajectoryUpdateEvent,
+  type ManagerSettingsChangedEvent,
+  type HitSlop,
+  type CallbackHitType,
+  type CallbackHits,
+  type TouchDeviceStrategy,
+  type MinimumConnectionType,
+} from "js.foresight"
+export type { ForesightOptions, ForesightOptionsInput, ForesightResult } from "./types.js"
+export { foresight } from "./foresight.svelte.js"
+export { useForesight } from "./useForesight.svelte.js"
+export { useForesightEvent } from "./useForesightEvent.svelte.js"

@@ -1,54 +1,88 @@
 # @foresightjs/svelte
 
-Svelte 5 bindings for [ForesightJS](https://foresightjs.com/). Predict user intent and trigger prefetching before an interaction.
+[![npm version](https://img.shields.io/npm/v/@foresightjs/svelte.svg)](https://www.npmjs.com/package/@foresightjs/svelte)
+[![npm downloads](https://img.shields.io/npm/dt/@foresightjs/svelte.svg)](https://www.npmjs.com/package/@foresightjs/svelte)
+[![core downloads](https://img.shields.io/npm/dt/js.foresight.svg?label=core%20downloads)](https://www.npmjs.com/package/js.foresight)
+
+Official Svelte 5 bindings for [ForesightJS](https://foresightjs.com/), a lightweight library that predicts user intent (mouse trajectory, keyboard navigation, scroll, touch) to trigger callbacks like prefetching _before_ the user interacts.
+
+- **Docs:** [foresightjs.com/docs/svelte/installation](https://foresightjs.com/docs/svelte/installation)
+- **Core library:** [`js.foresight`](https://www.npmjs.com/package/js.foresight)
+- **Playground:** [foresightjs.com](https://foresightjs.com/#playground)
+
+## Installation
 
 ```bash
 pnpm add @foresightjs/svelte js.foresight
+# or
+npm install @foresightjs/svelte js.foresight
 ```
 
-Requires Svelte 5 and `js.foresight` ^4.3.0. Works with SvelteKit SSR.
+Requires Svelte 5.29 or later (attachments).
 
-## Action
+## What's included
+
+- `foresight` -> attachment to register an element with an options object or getter
+- `useForesight` -> register a single element and read its reactive state
+- `useForesightEvent` -> subscribe to a ForesightManager event for the lifetime of the component
+
+For usage and examples, see the [Svelte documentation](https://foresightjs.com/docs/svelte/installation).
+
+## Quick start
 
 ```svelte
 <script lang="ts">
   import { foresight } from "@foresightjs/svelte"
 </script>
 
-<button use:foresight={{ callback: () => console.log("Predicted") }}>Preview</button>
+<a
+  href="/about"
+  {@attach foresight({
+    callback: async () => {
+      await fetch("/about")
+    },
+  })}
+>
+  About
+</a>
 ```
 
-`use:foresight` registers on mount, replaces options on parameter updates, and unregisters on destruction. It accepts the core registration options without `element`.
+ForesightJS runs the callback when it predicts interaction with the link. Replace `fetch` with your router or data cache's prefetch function, for example SvelteKit's `preloadData`. Your app owns caching and navigation.
 
-## Reactive state
+Need the element's state? Use `useForesight`:
 
 ```svelte
 <script lang="ts">
-  import { createForesight } from "@foresightjs/svelte"
+  import { useForesight } from "@foresightjs/svelte"
 
-  let enabled = $state(true)
-  const target = createForesight(() => ({
-    enabled,
-    callback: async () => {
-      await fetch("/api/preview")
-    },
-  }))
-  const { action } = target
+  const about = useForesight({ callback: () => fetch("/about") })
 </script>
 
-<button use:action aria-busy={target.state.isCallbackRunning}>Preview</button>
-<p>Predicted: {target.state.isPredicted}</p>
+<a href="/about" {@attach about.elementRef}>
+  {about.state.isPredicted ? "Predicted" : "About"}
+</a>
 ```
 
-Pass a getter for reactive options. Read `target.state` through the result to retain reactivity; destructuring it captures a single snapshot. Bind each result to one element at a time. Subscriptions and registrations are cleaned up on destruction.
+Pass a getter (`foresight(() => options)`, `useForesight(() => options)`) when options depend on reactive state, so changes update the registration in place.
 
-`onForesightEvent(type, listener)` subscribes to typed manager events during component initialization and cleans up automatically. The listener function is captured at initialization; forward a changing callback prop with `event => props.onEvent(event)` to call its latest value. The core manager and types are re-exported.
+### SSR and client initialization
 
-Imports and `createForesight` are SSR-safe; manager access happens in browser actions/effects. Initialize custom global settings in a browser entry point before mount or SvelteKit's `src/hooks.client.ts`. Options replace in place without resetting prediction state; key links by destination for fresh state when `href` changes.
+Importing the package and calling `useForesight` is SSR-safe. Attachments and effects only run in the browser.
 
-- [Installation and SSR](https://foresightjs.com/docs/svelte/installation)
-- [API](https://foresightjs.com/docs/svelte/api)
-- [SvelteKit route preloading](https://foresightjs.com/docs/svelte/sveltekit)
-- Local demo: `pnpm dev`, choose the framework devpage, then select **Svelte**.
+The manager initializes automatically with defaults. For custom global settings, call `ForesightManager.initialize()` once in a browser entry point before mounting, or in SvelteKit's `src/hooks.client.ts`:
 
-The package preserves `.svelte.js` runes for the consuming Svelte compiler and ships TypeScript declarations. It has no SvelteKit runtime dependency.
+```ts
+import { ForesightManager } from "@foresightjs/svelte"
+
+ForesightManager.initialize({ defaultHitSlop: 20 })
+```
+
+`initialize()` uses settings only on its first call. Later changes go through `ForesightManager.instance.alterGlobalSettings()`.
+
+## Contributing
+
+Please see the [contributing guidelines](https://github.com/spaansba/ForesightJS/blob/main/CONTRIBUTING.md).
+
+## License
+
+[MIT](./LICENSE)

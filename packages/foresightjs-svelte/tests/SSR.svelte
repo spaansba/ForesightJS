@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { createForesight, foresight, onForesightEvent } from "../src/index.js"
-  const result = createForesight(() => ({ callback: () => {} }))
-  const { action } = result
-  onForesightEvent("elementRegistered", () => {})
+  import { foresight, useForesight, useForesightEvent } from "../src/index.js"
+
+  const result = useForesight({ callback: () => {} })
+  useForesightEvent("elementRegistered", () => {})
 </script>
 
-<a href="/about" use:action>{String(result.state.isRegistered)}</a>
-<button use:foresight={{ callback: () => {} }}>Plain action</button>
+<a href="/about" {@attach result.elementRef}>{String(result.state.isRegistered)}</a>
+<button {@attach foresight({ callback: () => {} })}>Plain</button>

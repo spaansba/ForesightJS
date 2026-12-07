@@ -1,19 +1,19 @@
 {
   "name": "@foresightjs/svelte",
-  "version": "0.1.0",
-  "description": "Svelte 5 actions and reactive bindings for ForesightJS.",
+  "version": "0.0.0",
+  "description": "Svelte 5 attachments and runes for ForesightJS - register elements with the ForesightManager from Svelte components.",
   "type": "module",
   "sideEffects": false,
   "scripts": {
     "build": "svelte-package --input src",
     "build:prod": "svelte-package --input src",
     "dev": "svelte-package --input src --watch",
-    "check": "svelte-check --tsconfig ./tsconfig.json",
-    "test": "vitest run && vitest run --config vitest.ssr.config.ts",
-    "test:run": "vitest run && vitest run --config vitest.ssr.config.ts",
+    "lint": "eslint . --fix",
+    "test": "vitest",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json",
+    "test:run": "vitest run",
     "test:watch": "vitest --watch",
-    "prepublishOnly": "pnpm check && pnpm test:run && pnpm build:prod",
-    "typecheck": "svelte-check --tsconfig ./tsconfig.json"
+    "prepublishOnly": "pnpm test:run && pnpm build:prod"
   },
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -45,9 +45,12 @@
     "sveltekit",
     "foresight",
     "js.foresight",
-    "svelte-action",
+    "foresightjs",
+    "svelte-attachment",
     "prefetch",
-    "interaction-prediction"
+    "interaction-prediction",
+    "mouse-trajectory",
+    "useForesight"
   ],
   "author": "Bart Spaans",
   "license": "MIT",
@@ -55,15 +58,15 @@
   "llmsFull": "https://foresightjs.com/llms-full.txt",
   "peerDependencies": {
     "js.foresight": "^4.3.0",
-    "svelte": "^5.0.0"
+    "svelte": "^5.29.0"
   },
   "devDependencies": {
     "@sveltejs/package": "^3.0.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
-    "svelte": "^5.57.3",
-    "svelte-check": "^4.7.8",
     "js.foresight": "workspace:*",
     "jsdom": "^30.1.2",
+    "svelte": "^5.57.3",
+    "svelte-check": "^4.7.8",
     "typescript": "^6.0.3",
     "vite": "^8.3.4",
     "vitest": "^5.0.5"

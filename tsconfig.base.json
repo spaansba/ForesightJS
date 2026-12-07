@@ -20,6 +20,8 @@
       "@foresightjs/astro/*": ["./packages/foresightjs-astro/src/*"],
       "@foresightjs/react": ["./packages/foresightjs-react/src/index.ts"],
       "@foresightjs/react/*": ["./packages/foresightjs-react/src/*"],
+      "@foresightjs/svelte": ["./packages/foresightjs-svelte/src/index.ts"],
+      "@foresightjs/svelte/*": ["./packages/foresightjs-svelte/src/*"],
       "@foresightjs/vue": ["./packages/foresightjs-vue/src/index.ts"],
       "@foresightjs/vue/*": ["./packages/foresightjs-vue/src/*"]
     }

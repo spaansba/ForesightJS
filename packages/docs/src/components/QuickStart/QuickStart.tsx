@@ -77,26 +77,6 @@ function PrefetchButton() {
     ],
   },
   {
-    id: "svelte",
-    label: "Svelte",
-    docsLink: "/docs/svelte/installation",
-    docsLabel: "Svelte docs",
-    variants: [
-      {
-        id: "action",
-        label: "Action",
-        language: "markup",
-        code: `<script lang="ts">
-import { foresight } from '@foresightjs/svelte'
-</script>
-
-<button use:foresight={{ callback: () => console.log('prefetch logic here') }}>
-  Prefetch
-</button>`,
-      },
-    ],
-  },
-  {
     id: "vue",
     label: "Vue",
     docsLink: "/docs/vue/installation",
@@ -143,6 +123,40 @@ const { elementRef } = useForesight({
 <template>
   <button :ref="elementRef">Prefetch</button>
 </template>`,
+      },
+    ],
+  },
+  {
+    id: "svelte",
+    label: "Svelte",
+    docsLink: "/docs/svelte/installation",
+    docsLabel: "Svelte docs",
+    variants: [
+      {
+        id: "attachment",
+        label: "foresight attachment",
+        language: "markup",
+        code: `<script lang="ts">
+import { foresight } from '@foresightjs/svelte'
+</script>
+
+<button {@attach foresight({ callback: () => console.log("prefetch logic here") })}>
+  Prefetch
+</button>`,
+      },
+      {
+        id: "useForesight",
+        label: "useForesight",
+        language: "markup",
+        code: `<script lang="ts">
+import { useForesight } from '@foresightjs/svelte'
+
+const button = useForesight({
+  callback: () => console.log("prefetch logic here"),
+})
+</script>
+
+<button {@attach button.elementRef}>Prefetch</button>`,
       },
     ],
   },

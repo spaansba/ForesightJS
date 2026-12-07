@@ -44,7 +44,7 @@ Official Astro integration: adds `foresight` as a prefetch strategy alongside As
 
 ### [foresightjs-svelte](./foresightjs-svelte/)
 
-Official Svelte 5 bindings: the `foresight` action, reactive `createForesight` registrations, and lifecycle-managed `onForesightEvent` subscriptions. Supports SvelteKit and SSR.
+Official Svelte 5 bindings: the `foresight` attachment, `useForesight` for reactive element state, and `useForesightEvent`. Supports SvelteKit and SSR.
 
 **Published as:** `@foresightjs/svelte` on npm
 
