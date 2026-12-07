@@ -10,99 +10,166 @@ export type PositionObserver = {
   disconnect: () => void
 }
 
-type Box = { top: number; left: number; width: number; height: number }
+// [clipEdgeBitmask (1=top, 2=left, 4=right, 8=bottom), intersectionRatio, thresholdDelta]
+type Clip = readonly [number, number, number]
 
-const THRESHOLD = Array.from({ length: 1001 }, (_, i) => i / 1000)
+const VISIBILITY_THRESHOLDS = [0, 1]
+const SCROLL_REARM_MS = 100
 
 const sameRect = (a: DOMRectReadOnly, b: DOMRectReadOnly) =>
   a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
 
-const hasArea = (box: Box) => box.width > 0 && box.height > 0
-
-const getViewport = (): Box => ({
-  top: 0,
-  left: 0,
+const getViewport = () => ({
   width: window.visualViewport?.width ?? window.innerWidth,
   height: window.visualViewport?.height ?? window.innerHeight,
 })
 
-const toRootMargin = (visible: Box, viewport: Box) => {
-  const width = Math.max(visible.width, 3)
-  const height = Math.max(visible.height, 3)
-  const top = visible.top + 1
-  const left = visible.left + 1
-  const right = viewport.width - visible.left - width + 1
-  const bottom = viewport.height - visible.top - height + 1
+// Keep threshold delta above 32-bit float ULP (Blink stores thresholds as float).
+const computeDelta = (visW: number, visH: number, area: number) =>
+  area > 0 ? Math.max(1e-5, Math.min(0.001, (0.5 * Math.min(visW || 1, visH || 1)) / area)) : 0.001
 
-  return [top, right, bottom, left].map(side => `${-Math.round(side)}px`).join(" ")
+const toClip = (rect: DOMRectReadOnly, ir: DOMRectReadOnly, ratio: number): Clip | null => {
+  if (ratio >= 1) {
+    return null
+  }
+
+  const mask =
+    (ir.top - rect.top > 0.5 ? 1 : 0) |
+    (ir.left - rect.left > 0.5 ? 2 : 0) |
+    (rect.right - ir.right > 0.5 ? 4 : 0) |
+    (rect.bottom - ir.bottom > 0.5 ? 8 : 0)
+
+  return [mask, ratio, computeDelta(ir.width, ir.height, rect.width * rect.height)]
 }
 
 export const createPositionObserver = (
   callback: (entries: PositionEntry[]) => void
 ): PositionObserver => {
+  const visibleElements = new Set<Element>()
   const positionObservers = new Map<Element, IntersectionObserver>()
-  const visibilityEntries = new WeakMap<Element, IntersectionObserverEntry>()
+  const clipStates = new WeakMap<Element, Clip | null>()
+  const latestRects = new WeakMap<Element, DOMRect>()
   const lastEntries = new WeakMap<Element, PositionEntry>()
+  const lastBorderSizes = new WeakMap<Element, readonly [number, number]>()
+  const pending = new Map<Element, PositionEntry>()
   const abortController = new AbortController()
-  let viewport = getViewport()
+  const channel = new MessageChannel()
 
-  const notify = (entries: PositionEntry[]) => {
-    const changed = entries.filter(entry => {
+  let viewport = getViewport()
+  let flushScheduled = false
+  let disconnected = false
+  // 0 = idle, 1 = probing a scrolled container, 2 = probing all visible elements
+  let probeState = 0
+  let scrollTimer: ReturnType<typeof setTimeout> | undefined
+
+  const flush = () => {
+    flushScheduled = false
+    if (disconnected || pending.size === 0) {
+      pending.clear()
+
+      return
+    }
+
+    const changed: PositionEntry[] = []
+    for (const entry of pending.values()) {
       const last = lastEntries.get(entry.target)
       if (
         last &&
         last.isIntersecting === entry.isIntersecting &&
         sameRect(last.boundingClientRect, entry.boundingClientRect)
       ) {
-        return false
+        continue
       }
 
       lastEntries.set(entry.target, entry)
-
-      return true
-    })
+      changed.push(entry)
+    }
+    pending.clear()
 
     if (changed.length > 0) {
       callback(changed)
     }
   }
 
-  const getVisibleBox = (element: Element, rect: DOMRect): Box => {
-    const visibility = visibilityEntries.get(element)
-    if (!visibility) {
-      return rect
+  channel.port1.onmessage = flush
+
+  const enqueue = (entry: PositionEntry) => {
+    if (disconnected) {
+      return
     }
 
-    const { boundingClientRect: bounds, intersectionRect: clip } = visibility
-    const left = rect.left + clip.left - bounds.left
-    const top = rect.top + clip.top - bounds.top
-
-    return {
-      left,
-      top,
-      width: rect.right - (bounds.right - clip.right) - left,
-      height: rect.bottom - (bounds.bottom - clip.bottom) - top,
+    pending.set(entry.target, entry)
+    if (!flushScheduled) {
+      flushScheduled = true
+      channel.port2.postMessage(null)
     }
   }
 
-  const intersectsViewport = (rect: DOMRect) =>
-    Math.min(rect.right, viewport.width) > Math.max(rect.left, 0) &&
-    Math.min(rect.bottom, viewport.height) > Math.max(rect.top, 0)
+  const intersectsViewport = (rect: DOMRectReadOnly) =>
+    rect.width > 0 &&
+    rect.height > 0 &&
+    rect.right > 0 &&
+    rect.left < viewport.width &&
+    rect.bottom > 0 &&
+    rect.top < viewport.height
 
   const untrack = (element: Element) => {
-    positionObservers.get(element)?.disconnect()
-    positionObservers.delete(element)
+    const observer = positionObservers.get(element)
+    if (observer) {
+      observer.disconnect()
+      positionObservers.delete(element)
+    }
   }
 
-  const track = (element: Element, rect: DOMRect): Box => {
+  const markHidden = (element: Element, rect: DOMRect) => {
+    const wasVisible = visibleElements.delete(element)
+    clipStates.delete(element)
+    latestRects.delete(element)
+    lastBorderSizes.delete(element)
     untrack(element)
+    if (wasVisible) {
+      resizeObserver.unobserve(element)
+    }
 
-    const visible = getVisibleBox(element, rect)
+    enqueue({ target: element, boundingClientRect: rect, isIntersecting: false })
+  }
+
+  const track = (
+    element: Element,
+    rect: DOMRect,
+    clip: Clip | null = clipStates.get(element) ?? null,
+    allowRecalibrate = true
+  ) => {
+    if (disconnected || !visibleElements.has(element)) {
+      return
+    }
+
+    positionObservers.get(element)?.disconnect()
+
+    // For unclipped elements, a 1px outset guarantees intersectionRatio === 1.0
+    // across subpixel/fractional-DPR layouts while crossing threshold: 1 on any
+    // >= 2px move. For clipped elements, leave clipped edges unconstrained (0px)
+    // so the clipping ancestor/viewport stays visible in entry.intersectionRect.
+    const mask = clip ? clip[0] : 0
+    const top = mask & 1 ? 0 : Math.round(rect.top) - 1
+    const left = mask & 2 ? 0 : Math.round(rect.left) - 1
+    const right = mask & 4 ? 0 : Math.round(viewport.width - rect.right) - 1
+    const bottom = mask & 8 ? 0 : Math.round(viewport.height - rect.bottom) - 1
+    const expectedRatio = clip ? clip[1] : 1
+    const delta = clip ? clip[2] : 0
+    const threshold = clip
+      ? [0, Math.max(0, expectedRatio - delta), expectedRatio, Math.min(1, expectedRatio + delta)]
+      : 1
+
     let current = rect
     let ratio: number | undefined
 
     const observer = new IntersectionObserver(
       entries => {
+        if (disconnected || positionObservers.get(element) !== observer) {
+          return
+        }
+
         const entry = entries[entries.length - 1]
         if (!entry) {
           return
@@ -122,114 +189,283 @@ export const createPositionObserver = (
 
         ratio = entry.intersectionRatio
         if (isFirst && !moved) {
+          // Recalibrate once if expected clip/ratio disagreed with actual geometry
+          // (e.g. a newly clipped edge after a resize or container change).
+          const mismatch = clip ? Math.abs(ratio - expectedRatio) >= delta : ratio < 1
+          if (allowRecalibrate && mismatch) {
+            const actualClip = toClip(next, entry.intersectionRect, ratio)
+            clipStates.set(element, actualClip)
+            track(element, next, actualClip, false)
+          }
+
           return
         }
 
-        notify([{ target: element, boundingClientRect: next, isIntersecting: true }])
-        track(element, next)
+        latestRects.set(element, next)
+        enqueue({ target: element, boundingClientRect: next, isIntersecting: true })
+
+        let nextClip: Clip | null = null
+        if (ratio < 1) {
+          const ir = entry.intersectionRect
+          const w = Math.max(
+            0,
+            (mask & 4 ? ir.right : next.right) - (mask & 2 ? ir.left : next.left)
+          )
+          const h = Math.max(
+            0,
+            (mask & 8 ? ir.bottom : next.bottom) - (mask & 1 ? ir.top : next.top)
+          )
+          const area = next.width * next.height
+          const nextRatio = area > 0 ? Math.min(1, (w * h) / area) : 0
+          if (nextRatio < 1) {
+            nextClip = [mask, nextRatio, computeDelta(w, h, area)]
+          }
+        }
+
+        clipStates.set(element, nextClip)
+        track(element, next, nextClip)
       },
-      { rootMargin: toRootMargin(visible, viewport), threshold: THRESHOLD }
+      { rootMargin: `${-top}px ${-right}px ${-bottom}px ${-left}px`, threshold }
     )
 
     observer.observe(element)
     positionObservers.set(element, observer)
-
-    return visible
   }
 
-  const resizeObserver = new ResizeObserver(entries => {
-    const changed: PositionEntry[] = []
-    for (const { target, borderBoxSize } of entries) {
-      const size = borderBoxSize[0]
-      const last = lastEntries.get(target)?.boundingClientRect
-      if (
-        last &&
-        size &&
-        Math.round(last.width) === Math.round(size.inlineSize) &&
-        Math.round(last.height) === Math.round(size.blockSize)
-      ) {
+  const rearm = () => {
+    clearTimeout(scrollTimer)
+    scrollTimer = undefined
+    if (disconnected) {
+      return
+    }
+
+    for (const element of visibleElements) {
+      if (!positionObservers.has(element)) {
+        const rect = latestRects.get(element)
+        if (rect) {
+          track(element, rect, clipStates.get(element) ?? null)
+        }
+      }
+    }
+  }
+
+  // Single shared zero-reflow observer used during active scrolling so we do
+  // not allocate per-element observers on every scroll frame.
+  const probeObserver = new IntersectionObserver(entries => {
+    probeState = 0
+    probeObserver.disconnect()
+    if (disconnected) {
+      return
+    }
+
+    for (const entry of entries) {
+      const { target, isIntersecting, boundingClientRect, intersectionRect, intersectionRatio } =
+        entry
+      if (!visibleElements.has(target)) {
         continue
       }
 
-      const rect = target.getBoundingClientRect()
-      track(target, rect)
-      changed.push({
-        target,
-        boundingClientRect: rect,
-        isIntersecting: visibilityEntries.get(target)?.isIntersecting ?? false,
-      })
+      if (isIntersecting) {
+        clipStates.set(target, toClip(boundingClientRect, intersectionRect, intersectionRatio))
+        latestRects.set(target, boundingClientRect)
+        enqueue({ target, boundingClientRect, isIntersecting: true })
+      } else {
+        markHidden(target, boundingClientRect)
+      }
     }
-    notify(changed)
+  })
+
+  const handleScroll = (event: Event) => {
+    if (disconnected || visibleElements.size === 0) {
+      return
+    }
+
+    const scrollTarget = event.target
+    if (
+      scrollTarget === document ||
+      scrollTarget === document.documentElement ||
+      scrollTarget === window
+    ) {
+      if (positionObservers.size > 0) {
+        positionObservers.forEach(observer => observer.disconnect())
+        positionObservers.clear()
+      }
+
+      if (probeState < 2) {
+        probeState = 2
+        for (const element of visibleElements) {
+          probeObserver.observe(element)
+        }
+      }
+    } else if (scrollTarget instanceof Node) {
+      let affected = false
+      for (const element of visibleElements) {
+        if (scrollTarget.contains(element)) {
+          affected = true
+          untrack(element)
+          if (probeState < 2) {
+            probeState = 1
+            probeObserver.observe(element)
+          }
+        }
+      }
+      if (!affected) {
+        return
+      }
+    } else {
+      return
+    }
+
+    clearTimeout(scrollTimer)
+    scrollTimer = setTimeout(rearm, SCROLL_REARM_MS)
+  }
+
+  const resizeObserver = new ResizeObserver(entries => {
+    if (disconnected) {
+      return
+    }
+
+    for (const { target, borderBoxSize } of entries) {
+      if (!visibleElements.has(target)) {
+        continue
+      }
+
+      const size = borderBoxSize[0]
+      if (size) {
+        const prev = lastBorderSizes.get(target)
+        if (prev && prev[0] === size.inlineSize && prev[1] === size.blockSize) {
+          continue
+        }
+
+        lastBorderSizes.set(target, [size.inlineSize, size.blockSize])
+        if (!prev) {
+          const last = latestRects.get(target) ?? lastEntries.get(target)?.boundingClientRect
+          if (
+            last &&
+            Math.round(last.width) === Math.round(size.inlineSize) &&
+            Math.round(last.height) === Math.round(size.blockSize)
+          ) {
+            continue
+          }
+        }
+      }
+
+      const rect = target.getBoundingClientRect()
+      if (intersectsViewport(rect)) {
+        latestRects.set(target, rect)
+        if (positionObservers.has(target) || scrollTimer === undefined) {
+          track(target, rect, clipStates.get(target) ?? null)
+        }
+
+        enqueue({ target, boundingClientRect: rect, isIntersecting: true })
+      } else {
+        markHidden(target, rect)
+      }
+    }
   })
 
   const visibilityObserver = new IntersectionObserver(
     entries => {
-      const changed: PositionEntry[] = []
+      if (disconnected) {
+        return
+      }
+
       for (const entry of entries) {
-        const { target, isIntersecting, boundingClientRect, intersectionRect } = entry
-        const previous = visibilityEntries.get(target)
-        visibilityEntries.set(target, entry)
-        if (
-          previous &&
-          previous.isIntersecting === isIntersecting &&
-          sameRect(previous.intersectionRect, intersectionRect)
-        ) {
-          continue
-        }
+        const { target, isIntersecting, boundingClientRect, intersectionRect, intersectionRatio } =
+          entry
 
         if (isIntersecting) {
-          track(target, boundingClientRect)
-          resizeObserver.observe(target)
-        } else {
-          untrack(target)
-          resizeObserver.unobserve(target)
-        }
+          const wasVisible = visibleElements.has(target)
+          visibleElements.add(target)
+          const clip = toClip(boundingClientRect, intersectionRect, intersectionRatio)
+          clipStates.set(target, clip)
+          latestRects.set(target, boundingClientRect)
+          if (scrollTimer === undefined) {
+            track(target, boundingClientRect, clip)
+          }
 
-        changed.push({ target, boundingClientRect, isIntersecting })
+          if (!wasVisible) {
+            resizeObserver.observe(target)
+          }
+
+          enqueue({ target, boundingClientRect, isIntersecting: true })
+        } else {
+          markHidden(target, boundingClientRect)
+        }
       }
-      notify(changed)
     },
-    { threshold: THRESHOLD }
+    { threshold: VISIBILITY_THRESHOLDS }
   )
 
   const handleViewportResize = () => {
+    if (disconnected) {
+      return
+    }
+
     const next = getViewport()
     if (next.width === viewport.width && next.height === viewport.height) {
       return
     }
 
     viewport = next
-    const changed: PositionEntry[] = []
-    for (const element of [...positionObservers.keys()]) {
+    for (const element of visibleElements) {
       const rect = element.getBoundingClientRect()
-      changed.push({
-        target: element,
-        boundingClientRect: rect,
-        isIntersecting: hasArea(track(element, rect)),
-      })
+      if (!intersectsViewport(rect)) {
+        markHidden(element, rect)
+        continue
+      }
+
+      latestRects.set(element, rect)
+      if (scrollTimer === undefined) {
+        track(element, rect)
+      }
+
+      enqueue({ target: element, boundingClientRect: rect, isIntersecting: true })
     }
-    notify(changed)
   }
 
+  document.addEventListener("scroll", handleScroll, {
+    capture: true,
+    passive: true,
+    signal: abortController.signal,
+  })
   ;(window.visualViewport ?? window).addEventListener("resize", handleViewportResize, {
     signal: abortController.signal,
   })
 
   return {
-    observe: element => visibilityObserver.observe(element),
+    observe: element => {
+      if (!disconnected) {
+        visibilityObserver.observe(element)
+      }
+    },
     unobserve: element => {
+      visibleElements.delete(element)
       untrack(element)
+      probeObserver.unobserve(element)
       visibilityObserver.unobserve(element)
       resizeObserver.unobserve(element)
-      visibilityEntries.delete(element)
+      clipStates.delete(element)
+      latestRects.delete(element)
       lastEntries.delete(element)
+      lastBorderSizes.delete(element)
+      pending.delete(element)
     },
     disconnect: () => {
+      disconnected = true
+      clearTimeout(scrollTimer)
+      scrollTimer = undefined
       positionObservers.forEach(observer => observer.disconnect())
       positionObservers.clear()
+      visibleElements.clear()
+      probeObserver.disconnect()
       visibilityObserver.disconnect()
       resizeObserver.disconnect()
+      pending.clear()
       abortController.abort()
+      channel.port1.onmessage = null
+      channel.port1.close()
+      channel.port2.close()
     },
   }
 }

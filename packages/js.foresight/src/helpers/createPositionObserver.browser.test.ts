@@ -192,4 +192,288 @@ describe("createPositionObserver", () => {
 
     expect(entries).toHaveLength(1)
   })
+
+  it("batches simultaneous scroll updates into a single callback", async () => {
+    const batches: PositionEntry[][] = []
+    const batchObserver = createPositionObserver(batch => batches.push(batch))
+    const boxes = Array.from({ length: 15 }, (_, i) =>
+      createBox({ top: `${50 + i * 30}px`, left: "50px", width: "80px", height: "20px" })
+    )
+    for (const box of boxes) {
+      batchObserver.observe(box)
+    }
+
+    await expect
+      .poll(() => new Set(batches.flat().map(e => e.target)).size)
+      .toBe(boxes.length)
+
+    batches.length = 0
+    window.scrollTo(0, 40)
+
+    await expect
+      .poll(() => new Set(batches.flat().map(e => e.target)).size)
+      .toBe(boxes.length)
+
+    expect(batches).toHaveLength(1)
+    batchObserver.disconnect()
+  })
+
+  it("does not leak a zombie observer when unobserve is called inside callback", async () => {
+    const received: PositionEntry[] = []
+    let unobserveOnNext = false
+    const selfObserver = createPositionObserver(batch => {
+      received.push(...batch)
+      if (unobserveOnNext) {
+        selfObserver.unobserve(box)
+      }
+    })
+
+    const box = createBox()
+    selfObserver.observe(box)
+    await expect.poll(() => received).toHaveLength(1)
+
+    unobserveOnNext = true
+    box.style.top = "160px"
+    await expect.poll(() => received).toHaveLength(2)
+
+    box.style.top = "220px"
+    box.style.left = "200px"
+    await waitFrames(10)
+
+    expect(received).toHaveLength(2)
+    selfObserver.disconnect()
+  })
+
+  it("does not leak observers when disconnect is called inside callback", async () => {
+    const received: PositionEntry[] = []
+    let disconnectOnNext = false
+    const selfObserver = createPositionObserver(batch => {
+      received.push(...batch)
+      if (disconnectOnNext) {
+        selfObserver.disconnect()
+      }
+    })
+
+    const box = createBox()
+    selfObserver.observe(box)
+    await expect.poll(() => received).toHaveLength(1)
+
+    disconnectOnNext = true
+    box.style.top = "160px"
+    await expect.poll(() => received).toHaveLength(2)
+
+    box.style.top = "240px"
+    await waitFrames(10)
+
+    expect(received).toHaveLength(2)
+  })
+
+  it("reports 1px scrolls", async () => {
+    const box = createBox({ top: "300px" })
+    await observe(box)
+
+    window.scrollTo(0, 1)
+    await expectReported(box)
+
+    window.scrollTo(0, 0)
+    await expectReported(box)
+  })
+
+  it("reports layout shifts and transforms immediately after a scroll", async () => {
+    const box = createBox({ top: "300px" })
+    await observe(box)
+
+    window.scrollTo(0, 50)
+    await expectReported(box)
+
+    box.style.top = "380px"
+    await expectReported(box)
+
+    box.style.transform = "translate(25px, -15px)"
+    await expectReported(box)
+  })
+
+  it("reports scrolling of an element taller than its scroll container", async () => {
+    const container = createBox({
+      top: "50px",
+      left: "50px",
+      width: "300px",
+      height: "100px",
+      overflow: "auto",
+    })
+    const content = createBox(
+      { position: "relative", top: "0", left: "0", height: "1000px" },
+      container
+    )
+    const box = createBox({ top: "10px", left: "20px", height: "300px" }, content)
+    await observe(box)
+
+    container.scrollTop = 40
+    await expectReported(box)
+
+    container.scrollTop = 80
+    await expectReported(box)
+  })
+
+  it("reports consecutive layout shifts of an element clipped by an overflow container", async () => {
+    const container = createBox({
+      top: "50px",
+      left: "50px",
+      width: "300px",
+      height: "100px",
+      overflow: "hidden",
+    })
+    const box = createBox({ top: "80px", left: "20px", width: "100px", height: "50px" }, container)
+    await observe(box)
+
+    box.style.top = "78px"
+    await expectReported(box)
+
+    box.style.top = "76px"
+    await expectReported(box)
+
+    box.style.top = "80px"
+    await expectReported(box)
+
+    box.style.left = "22px"
+    await expectReported(box)
+
+    // Move so it also becomes clipped on the left edge
+    box.style.left = "-30px"
+    await expectReported(box)
+
+    box.style.left = "-32px"
+    await expectReported(box)
+  })
+
+  it("reports 2px moves on subpixel-positioned elements", async () => {
+    const box = createBox({ top: "100.4px", left: "100.7px" })
+    await observe(box)
+
+    box.style.top = "98.4px"
+    await expectReported(box)
+
+    box.style.top = "100.4px"
+    await expectReported(box)
+
+    box.style.left = "98.7px"
+    await expectReported(box)
+
+    box.style.left = "100.7px"
+    await expectReported(box)
+  })
+
+  it("reports moves for tiny (1x1) elements", async () => {
+    const box = createBox({ width: "1px", height: "1px" })
+    await observe(box)
+
+    box.style.top = "105px"
+    await expectReported(box)
+
+    box.style.left = "110px"
+    await expectReported(box)
+  })
+
+  it("reports not intersecting when viewport resize pushes an element off-screen", async () => {
+    const box = createBox({ left: "650px", top: "100px", width: "100px", height: "50px" })
+    await observe(box)
+
+    await page.viewport(600, 600)
+    await expectReported(box, false)
+
+    await page.viewport(800, 600)
+    await expectReported(box, true)
+  })
+
+  it("reports display:none transitions", async () => {
+    const box = createBox()
+    await observe(box)
+
+    box.style.display = "none"
+    await expectReported(box, false)
+
+    box.style.display = "block"
+    await expectReported(box, true)
+  })
+
+  it("handles CSS scaled elements without spurious idle notifications", async () => {
+    const box = createBox({ transform: "scale(2)" })
+    await observe(box)
+    await waitFrames(10)
+
+    expect(entries).toHaveLength(1)
+
+    box.style.width = "140px"
+    await expectReported(box)
+  })
+
+  it("keeps tracking elements outside an unrelated scroll container", async () => {
+    const unrelated = createBox({
+      top: "50px",
+      left: "400px",
+      width: "200px",
+      height: "100px",
+      overflow: "auto",
+    })
+    createBox({ position: "relative", top: "0", left: "0", height: "500px" }, unrelated)
+
+    const box = createBox({ top: "100px", left: "50px" })
+    await observe(box)
+
+    unrelated.scrollTop = 100
+    box.style.top = "140px"
+    await expectReported(box)
+  })
+
+  it("resumes reporting when re-observed after unobserve", async () => {
+    const box = createBox()
+    await observe(box)
+
+    observer.unobserve(box)
+    box.style.top = "180px"
+    await waitFrames(5)
+
+    observer.observe(box)
+    await expectReported(box)
+
+    box.style.top = "220px"
+    await expectReported(box)
+  })
+
+  it("stays accurate across rapid multi-frame scrolling", async () => {
+    const boxes = Array.from({ length: 30 }, (_, i) =>
+      createBox({ top: `${50 + i * 60}px`, left: "50px", width: "100px", height: "40px" })
+    )
+    for (const box of boxes) {
+      observer.observe(box)
+    }
+    await expect.poll(() => new Set(entries.map(e => e.target)).size).toBe(boxes.length)
+
+    for (let i = 1; i <= 15; i++) {
+      window.scrollTo(0, i * 40)
+      await new Promise(requestAnimationFrame)
+    }
+
+    for (const box of boxes) {
+      const rect = box.getBoundingClientRect()
+      const expectedVisible = rect.bottom > 0 && rect.top < window.innerHeight
+      if (expectedVisible) {
+        await expectReported(box, true)
+      } else {
+        await expect.poll(() => latestFor(box)?.isIntersecting).toBe(false)
+      }
+    }
+
+    // Scroll back up and verify previously off-screen elements re-enter accurately
+    window.scrollTo(0, 0)
+    for (const box of boxes) {
+      const rect = box.getBoundingClientRect()
+      const expectedVisible = rect.bottom > 0 && rect.top < window.innerHeight
+      if (expectedVisible) {
+        await expectReported(box, true)
+      } else {
+        await expect.poll(() => latestFor(box)?.isIntersecting).toBe(false)
+      }
+    }
+  })
 })

@@ -2,4 +2,4 @@
 "js.foresight": patch
 ---
 
-Replace the `position-observer` dependency with a built-in position observer, roughly 1 KB gzipped smaller for desktop users
+Replace the `position-observer` dependency with a faster, smaller built-in position observer that batches updates per frame and avoids per-element observer churn during scrolling
