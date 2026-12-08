@@ -9,6 +9,7 @@ import type {
   ForwardRefRenderFunction,
   ReactNode,
   Ref,
+  RefCallback,
 } from "react"
 import type { ForesightElementState } from "js.foresight"
 import { useForesightRegistration } from "../hooks/useForesightRegistration"
@@ -133,10 +134,11 @@ const ForesightElement = ({
   )
 }
 
-const assignRef = <T extends HTMLElement>(ref: Ref<T> | undefined, node: T | null): void => {
+const assignRef = <T extends HTMLElement>(ref: Ref<T> | undefined, node: T | null) => {
   if (typeof ref === "function") {
-    ref(node)
-  } else if (ref) {
+    return ref(node)
+  }
+  if (ref) {
     ref.current = node
   }
 }
@@ -144,11 +146,19 @@ const assignRef = <T extends HTMLElement>(ref: Ref<T> | undefined, node: T | nul
 const useMergedRef = <T extends HTMLElement>(
   registrationRef: (node: T | null) => void,
   userRef: Ref<T> | undefined
-): ((node: T | null) => void) =>
+): RefCallback<T> =>
   useCallback(
     (node: T | null) => {
       registrationRef(node)
-      assignRef(userRef, node)
+      const userCleanup = assignRef(userRef, node)
+      return () => {
+        registrationRef(null)
+        if (typeof userCleanup === "function") {
+          userCleanup()
+        } else {
+          assignRef(userRef, null)
+        }
+      }
     },
     [registrationRef, userRef]
   )
