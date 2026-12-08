@@ -10,12 +10,12 @@
   },
   "dependencies": {
     "@foresightjs/astro": "workspace:*",
-    "astro": "^7.4.7",
+    "astro": "^7.4.12",
     "js.foresight": "workspace:*",
     "js.foresight-devtools": "workspace:*"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.3",
-    "tailwindcss": "^4.3.3"
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5"
   }
 }

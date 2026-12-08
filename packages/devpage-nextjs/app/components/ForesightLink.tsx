@@ -2,6 +2,7 @@
 
 import { useForesight, type ForesightRegisterOptionsWithoutElement } from "@foresightjs/react"
 import Link, { type LinkProps } from "next/link"
+import { formatUrl } from "next/dist/shared/lib/router/utils/format-url"
 import { useRouter } from "next/navigation"
 
 interface ForesightLinkProps
@@ -24,9 +25,9 @@ export const ForesightLink = ({
   const router = useRouter()
   const { elementRef, isRegistered } = useForesight<HTMLAnchorElement>({
     callback: state => {
-      const href =
-        typeof linkProps.href === "string" ? linkProps.href : (linkProps.href.pathname ?? "")
-      router.prefetch(href)
+      router.prefetch(
+        typeof linkProps.href === "string" ? linkProps.href : formatUrl(linkProps.href)
+      )
       onPrefetch?.(state.meta.href)
     },
     hitSlop,

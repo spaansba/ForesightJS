@@ -103,7 +103,7 @@ describe("vForesight directive", () => {
     mount(Component, { attachTo: document.body })
 
     const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
-    void mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
+    mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(cb).toHaveBeenCalledWith(fired, HOVER_CONTEXT)
   })
@@ -124,7 +124,7 @@ describe("vForesight directive", () => {
     expect(registerSpy).toHaveBeenCalledTimes(1)
 
     const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
-    void mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
+    mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(cb).toHaveBeenCalled()
   })

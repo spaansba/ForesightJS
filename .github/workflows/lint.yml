@@ -19,6 +19,7 @@ jobs:
         with:
           node-version-file: .node-version
           cache: true
+          run-install: false
 
       - run: vp install --frozen-lockfile
 

@@ -24,11 +24,12 @@ jobs:
         with:
           node-version-file: .node-version
           cache: true
+          run-install: false
 
       - run: vp install --frozen-lockfile
 
       - name: Format code and commit fixes
-        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         run: |
           vp fmt .
           if [ -n "$(git status --porcelain)" ]; then
@@ -39,6 +40,6 @@ jobs:
             git push
           fi
 
-      - name: Check formatting (fork PRs)
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+      - name: Check formatting
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
         run: vp fmt --check .

@@ -139,7 +139,7 @@ describe("useForesight", () => {
     await nextTick()
 
     const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
-    await mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
+    mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(cb).toHaveBeenCalledWith(fired, HOVER_CONTEXT)
   })
@@ -214,7 +214,7 @@ describe("useForesight", () => {
     await nextTick()
 
     const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
-    await mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
+    mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(cb1).not.toHaveBeenCalled()
     expect(cb2).toHaveBeenCalledWith(fired, HOVER_CONTEXT)

@@ -74,7 +74,7 @@ describe("useForesight", () => {
 
     const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
     act(() => {
-      void mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
+      mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
     })
 
     expect(cb1).not.toHaveBeenCalled()

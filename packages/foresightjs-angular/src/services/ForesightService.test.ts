@@ -57,7 +57,7 @@ describe("ForesightService", () => {
 
     run.mockClear()
     const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
-    void mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
+    mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(run).toHaveBeenCalledTimes(1)
     expect(callback).toHaveBeenCalledWith(fired, HOVER_CONTEXT)

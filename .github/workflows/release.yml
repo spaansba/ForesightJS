@@ -23,6 +23,7 @@ jobs:
         with:
           node-version-file: .node-version
           cache: true
+          run-install: false
 
       - run: npm install -g npm@latest
 

@@ -96,7 +96,7 @@ describe("ForesightDirective", () => {
     directive.ngOnChanges()
 
     const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
-    void mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
+    mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(first).not.toHaveBeenCalled()
     expect(second).toHaveBeenCalledWith(fired, HOVER_CONTEXT)
