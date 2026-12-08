@@ -1,4 +1,4 @@
-import { defineConfig } from "vite"
+import { defineConfig, lazyPlugins } from "vite-plus"
 import angular from "@analogjs/vite-plugin-angular"
 import react from "@vitejs/plugin-react"
 import vue from "@vitejs/plugin-vue"
@@ -11,7 +11,7 @@ import path from "path"
 // the React/Vue/shared .ts files pass straight through untouched).
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [angular(), react(), vue(), tailwindcss()],
+  plugins: lazyPlugins(() => [angular(), react(), vue(), tailwindcss()]),
   optimizeDeps: {
     exclude: [
       "js.foresight",

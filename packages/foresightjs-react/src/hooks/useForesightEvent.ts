@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useInsertionEffect, useRef } from "react"
 import { ForesightManager, type ForesightEvent, type ForesightEventMap } from "js.foresight"
 
 export const useForesightEvent = <K extends ForesightEvent>(
@@ -8,7 +8,10 @@ export const useForesightEvent = <K extends ForesightEvent>(
   listener: (event: ForesightEventMap[K]) => void
 ): void => {
   const listenerRef = useRef(listener)
-  listenerRef.current = listener
+
+  useInsertionEffect(() => {
+    listenerRef.current = listener
+  })
 
   useEffect(() => {
     const controller = new AbortController()

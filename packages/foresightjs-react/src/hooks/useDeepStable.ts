@@ -39,9 +39,13 @@ export const isDeepEqual = (
 export const useDeepStable = <T>(value: T): T => {
   const ref = useRef(value)
 
+  // Synchronous deep-equality cache: using useState here would re-render in a
+  // loop if a caller passes a value that changes on every render (e.g. a timestamp).
+  /* oxlint-disable react/refs */
   if (!isDeepEqual(ref.current, value)) {
     ref.current = value
   }
 
   return ref.current
+  /* oxlint-enable react/refs */
 }

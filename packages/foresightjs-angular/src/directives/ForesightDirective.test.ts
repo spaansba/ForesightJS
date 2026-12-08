@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createUnregisteredSnapshot, type ForesightCallback } from "js.foresight"
 import { createInContext } from "../tests/helpers"
 import {

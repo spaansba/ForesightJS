@@ -1,5 +1,5 @@
 import { act, render } from "@testing-library/react"
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "vite-plus/test"
 import { createUnregisteredSnapshot, type ForesightCallback } from "js.foresight"
 import {
   mockState,

@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useInsertionEffect, useRef, useState } from "react"
 import { ForesightManager, type ForesightRegisterResult } from "js.foresight"
 import type { ForesightOptions } from "../types"
 import { useDeepStable } from "./useDeepStable"
@@ -14,7 +14,10 @@ export const useForesightRegistration = <T extends HTMLElement = HTMLElement>(
   registerResults: ForesightRegisterResult | null
 } => {
   const optionsRef = useRef(options)
-  optionsRef.current = options
+
+  useInsertionEffect(() => {
+    optionsRef.current = options
+  })
 
   const [element, setElement] = useState<T | null>(null)
   const [registerResults, setRegisterResults] = useState<ForesightRegisterResult | null>(null)

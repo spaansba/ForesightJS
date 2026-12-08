@@ -58,7 +58,7 @@ export class SingleLog extends LitElement {
   }
 
   private serializeLogDataWithoutSummary(log: SerializedEventData): string {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     const { summary: _, ...rest } = log
 
     return JSON.stringify(rest, null, 2)

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "vite-plus/test"
 import { lineSegmentIntersectsRect } from "./lineSegmentIntersectsRect"
 import type { Point, Rect } from "../types/types"
 

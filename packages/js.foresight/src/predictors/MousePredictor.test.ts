@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest"
+import { describe, it, expect, vi } from "vite-plus/test"
 import { MousePredictor } from "./MousePredictor"
 import { isScannable } from "../helpers/isScannable"
 import type { ForesightModuleDependencies } from "../core/BaseForesightModule"

@@ -1,20 +1,25 @@
-import { playwright } from "@vitest/browser-playwright"
-import { defineConfig } from "vitest/config"
+import { playwright } from "vite-plus/test/browser-playwright"
+import { defineConfig } from "vite-plus"
 
 export default defineConfig({
+  pack: {
+    entry: ["src/index.ts"],
+    format: ["esm"],
+    dts: {
+      compilerOptions: {
+        declarationMap: true,
+      },
+    },
+    clean: true,
+    minify: true,
+    outDir: "dist",
+    target: false,
+  },
   test: {
     coverage: {
       provider: "v8",
       reporter: ["text", "json", "html"],
-      exclude: [
-        "node_modules/**",
-        "dist/**",
-        "development_page/**",
-        "docs/**",
-        "*.config.*",
-        "**/*.test.*",
-        "**/*.spec.*",
-      ],
+      exclude: ["node_modules/**", "dist/**", "*.config.*", "**/*.test.*", "**/*.spec.*"],
       include: ["src/**/*.ts"],
       thresholds: {
         global: {
@@ -34,7 +39,7 @@ export default defineConfig({
           globals: true,
           setupFiles: ["./test-env.ts"],
           include: ["src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"],
-          exclude: ["node_modules", "dist", "development_page", "docs", "src/**/*.browser.test.ts"],
+          exclude: ["node_modules", "dist", "src/**/*.browser.test.ts"],
         },
       },
       {

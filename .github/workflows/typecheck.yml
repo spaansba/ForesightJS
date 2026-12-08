@@ -15,19 +15,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: pnpm/action-setup@v4
+      - uses: voidzero-dev/setup-vp@v1.22.0
         with:
-          version: 9
+          node-version-file: .node-version
+          cache: true
+          run-install: |
+            args: ['--frozen-lockfile']
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 26
-          cache: "pnpm"
+      - run: vp run build
 
-      - run: pnpm install
+      - run: vp run -F js.foresight test:types
 
-      - run: pnpm build
-
-      - run: pnpm --filter js.foresight test:types
-
-      - run: pnpm typecheck
+      - run: vp run typecheck

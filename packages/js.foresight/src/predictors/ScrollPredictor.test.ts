@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest"
+import { describe, it, expect, vi } from "vite-plus/test"
 import { ScrollPredictor } from "./ScrollPredictor"
 import type { ForesightModuleDependencies } from "../core/BaseForesightModule"
 import type {
