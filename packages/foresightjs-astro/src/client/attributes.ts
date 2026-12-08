@@ -31,7 +31,7 @@ const optionsFromDataset = (anchor: HTMLAnchorElement): ForesightLinkOptions => 
     parsed.name = dataset.foresightName
   }
 
-  if (dataset.foresightReactivateAfter !== undefined) {
+  if (dataset.foresightReactivateAfter?.trim()) {
     const reactivateAfter = Number(dataset.foresightReactivateAfter)
 
     if (!Number.isNaN(reactivateAfter)) {
