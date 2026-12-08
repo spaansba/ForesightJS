@@ -23,11 +23,10 @@ jobs:
         with:
           node-version-file: .node-version
           cache: true
-          run-install: false
+          run-install: |
+            args: ['--frozen-lockfile']
 
       - run: npm install -g npm@latest
-
-      - run: vp install --frozen-lockfile
 
       - uses: changesets/action@v1
         with:

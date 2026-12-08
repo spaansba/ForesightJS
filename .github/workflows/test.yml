@@ -19,9 +19,8 @@ jobs:
         with:
           node-version-file: .node-version
           cache: true
-          run-install: false
-
-      - run: vp install --frozen-lockfile
+          run-install: |
+            args: ['--frozen-lockfile']
 
       - name: Install Playwright browser
         working-directory: packages/js.foresight
