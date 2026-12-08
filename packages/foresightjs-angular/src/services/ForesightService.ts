@@ -31,20 +31,25 @@ export class ForesightService {
     const state = signal<Readonly<ForesightElementState>>(UNREGISTERED_STATE)
     let optionsRef = options
 
-    // NgZone wraps every boundary where the manager calls back into Angular
-    // (user callback, state writes). The manager fires from rAF and pointer
-    // listeners outside the zone, and Angular 17 does not schedule change
-    // detection for signal writes made there (18+ does via the hybrid
-    // scheduler). zone.run is a passthrough in zoneless apps.
+    // Run ForesightManager calls outside Angular's zone so its global
+    // pointermove listener, rAF loop, MutationObserver, and reactivation
+    // timers do not trigger 60 Hz change detection or keep NgZone.isStable
+    // false in Zone.js apps. Re-enter via zone.run at every boundary where
+    // the manager calls back into Angular (user callback, state writes,
+    // event listeners); Angular 17 does not schedule change detection for
+    // signal writes made outside the zone (18+ does via the hybrid
+    // scheduler). Both methods are passthroughs in zoneless apps.
     const callback: ForesightCallback = (...args) =>
       this.zone.run(() => optionsRef.callback(...args))
     const setState = (s: Readonly<ForesightElementState>) => this.zone.run(() => state.set(s))
 
-    let result: ForesightRegisterResult | null = ForesightManager.instance.register({
-      ...optionsRef,
-      element,
-      callback,
-    })
+    let result: ForesightRegisterResult | null = this.zone.runOutsideAngular(() =>
+      ForesightManager.instance.register({
+        ...optionsRef,
+        element,
+        callback,
+      })
+    )
     setState(result.getSnapshot())
     let unsubscribe: (() => void) | null = result.subscribe(() => {
       if (result) {
@@ -57,13 +62,15 @@ export class ForesightService {
       update: nextOptions => {
         optionsRef = nextOptions
 
-        if (!result || !ForesightManager.instance.registeredElements.has(element)) {
-          return
-        }
+        this.zone.runOutsideAngular(() => {
+          if (!result || !ForesightManager.instance.registeredElements.has(element)) {
+            return
+          }
 
-        ForesightManager.instance.replaceElementOptions(element, {
-          ...optionsRef,
-          callback,
+          ForesightManager.instance.replaceElementOptions(element, {
+            ...optionsRef,
+            callback,
+          })
         })
       },
       unregister: () => {
@@ -71,10 +78,11 @@ export class ForesightService {
           return
         }
 
+        const current = result
+        result = null
         unsubscribe?.()
         unsubscribe = null
-        result.unregister()
-        result = null
+        this.zone.runOutsideAngular(() => current.unregister())
         setState(UNREGISTERED_STATE)
       },
       getSnapshot: () => result?.getSnapshot() ?? UNREGISTERED_STATE,
@@ -92,8 +100,10 @@ export class ForesightService {
     const controller = new AbortController()
     const stableListener = (event: ForesightEventMap[K]) => this.zone.run(() => listener(event))
 
-    ForesightManager.instance.addEventListener(eventType, stableListener, {
-      signal: controller.signal,
+    this.zone.runOutsideAngular(() => {
+      ForesightManager.instance.addEventListener(eventType, stableListener, {
+        signal: controller.signal,
+      })
     })
 
     return () => controller.abort()

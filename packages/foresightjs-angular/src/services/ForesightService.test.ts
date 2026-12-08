@@ -5,6 +5,7 @@ import {
   addEventListenerSpy,
   mockState,
   registerSpy,
+  replaceElementOptionsSpy,
   unregisterSpy,
   HOVER_CONTEXT,
 } from "../tests/setup"
@@ -12,12 +13,19 @@ import { createInContext } from "../tests/helpers"
 import { ForesightService } from "./ForesightService"
 
 const createService = () => createInContext(() => new ForesightService())
-const createServiceWithZone = (zone: Pick<NgZone, "run">) =>
-  createInContext(() => new ForesightService(), { zone })
+const createServiceWithZone = (zone: Partial<Pick<NgZone, "run" | "runOutsideAngular">>) =>
+  createInContext(() => new ForesightService(), {
+    zone: {
+      run: fn => fn(),
+      runOutsideAngular: fn => fn(),
+      ...zone,
+    },
+  })
 
 beforeEach(() => {
   addEventListenerSpy.mockClear()
   registerSpy.mockClear()
+  replaceElementOptionsSpy.mockClear()
   unregisterSpy.mockClear()
   mockState.listeners = []
   mockState.lastCallbackWrapper = null
@@ -47,6 +55,49 @@ describe("ForesightService", () => {
     mockState.listeners.forEach(listener => listener())
 
     expect(registration.state().isPredicted).toBe(true)
+  })
+
+  it("runs ForesightManager calls outside the Angular zone", () => {
+    let outsideDepth = 0
+    const runOutsideAngular = vi.fn(<T>(fn: () => T): T => {
+      outsideDepth++
+      try {
+        return fn()
+      } finally {
+        outsideDepth--
+      }
+    })
+    const recordedDepths: Record<string, number> = {}
+
+    registerSpy.mockImplementationOnce(() => {
+      recordedDepths["register"] = outsideDepth
+    })
+    replaceElementOptionsSpy.mockImplementationOnce(() => {
+      recordedDepths["replaceElementOptions"] = outsideDepth
+    })
+    unregisterSpy.mockImplementationOnce(() => {
+      recordedDepths["unregister"] = outsideDepth
+    })
+    addEventListenerSpy.mockImplementationOnce(() => {
+      recordedDepths["addEventListener"] = outsideDepth
+    })
+
+    const service = createServiceWithZone({
+      runOutsideAngular: runOutsideAngular as NgZone["runOutsideAngular"],
+    })
+    const element = document.createElement("button")
+    const registration = service.register(element, { callback: vi.fn() })
+    registration.update({ callback: vi.fn(), name: "updated" })
+    registration.unregister()
+    service.listen("callbackCompleted", vi.fn())
+
+    expect(recordedDepths).toEqual({
+      register: 1,
+      replaceElementOptions: 1,
+      unregister: 1,
+      addEventListener: 1,
+    })
+    expect(outsideDepth).toBe(0)
   })
 
   it("runs user callbacks inside the Angular zone", () => {
