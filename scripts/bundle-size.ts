@@ -29,12 +29,14 @@ const gzipSize = (root: string, dir: string) => {
 
 const kb = (bytes: number) => `${(bytes / 1024).toFixed(2)} kB`
 
+const bytesOrKb = (bytes: number) => (bytes < 1024 ? `${bytes} B` : kb(bytes))
+
 const change = (size: number, base: number | undefined) => {
   if (base === undefined) return values.base ? "new" : "-"
   const diff = size - base
   if (diff === 0) return "-"
   const sign = diff > 0 ? "+" : "-"
-  return `${sign}${kb(Math.abs(diff))} (${sign}${((Math.abs(diff) / base) * 100).toFixed(1)}%)`
+  return `${sign}${bytesOrKb(Math.abs(diff))} (${sign}${((Math.abs(diff) / base) * 100).toFixed(1)}%)`
 }
 
 const rows = Object.entries(budgetsKb).map(([dir, budgetKb]) => {
