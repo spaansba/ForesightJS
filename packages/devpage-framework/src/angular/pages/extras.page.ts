@@ -69,7 +69,7 @@ export class ExtrasPage implements AfterViewInit, OnDestroy {
   private readonly manual = viewChild.required<ElementRef<HTMLButtonElement>>("manual")
   private readonly registration = signal<ForesightRegistration | null>(null)
   protected readonly serviceState = computed(
-    () => this.registration()?.state() ?? createUnregisteredSnapshot(false)
+    () => this.registration()?.state() ?? createUnregisteredSnapshot()
   )
 
   ngAfterViewInit() {

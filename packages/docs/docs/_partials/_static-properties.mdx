@@ -41,7 +41,7 @@ Checks whether the ForesightManager has been initialized without initializing it
 
 ## ForesightManager.instance.reactivate(element)
 
-Manually reactivates an element (or all elements in a `NodeList`), allowing its callback to be triggered again. This is useful when you want to re-enable prefetching for an element before its `reactivateAfter` timeout expires.
+Re-arms a finished element (or all elements in a `NodeList`), setting its `status` back to `"idle"` so its callback can fire again. Useful to re-enable prefetching before its `reactivateAfter` cooldown expires. Does nothing while the callback is still running.
 
 **Parameters:**
 
@@ -74,7 +74,7 @@ If you register elements yourself (vanilla JS) and permanently remove one from t
 **Parameters:**
 
 - `element` - The DOM element or `NodeList` to unregister
-- `reason` (optional) - A string describing why the element was unregistered (useful for debugging via events)
+- `reason` (optional) - A string describing why the element was unregistered (useful for debugging via events). Defaults to `"apiCall"`
 
 **Example:**
 
@@ -90,13 +90,14 @@ ForesightManager.instance.unregister(navLinks)
 
 ## ForesightManager.instance.getManagerData {#foresightmanagerinstancegetmanagerdata}
 
-Snapshot of the current `ForesightManager` state: registered elements, global settings and the current device strategy. This is primarily used for debugging, monitoring, and development purposes.
+Snapshot of the current `ForesightManager` state: registered elements, global settings, the current device strategy and the connection state. This is primarily used for debugging, monitoring, and development purposes.
 
 **Properties:**
 
 - `registeredElements` - `Map` of all currently registered elements and their associated [`ForesightElementState`](../getting-started/typescript.md#foresightelementstate)
 - `globalSettings` - Current global configuration settings
 - `currentDeviceStrategy` - Which strategy is being used: `mouse`, `touch`, or `pen`. This changes dynamically as the input method changes
+- `isLimitedConnection` - `true` when the connection is below `minimumConnectionType` or data saver is on. While `true` no element is active
 
 **Returns:** `Readonly<ForesightManagerData>`
 
@@ -109,6 +110,7 @@ The return will look something like this:
     "entries": "<all your currently registered elements>"
   },
   "currentDeviceStrategy": "mouse",
+  "isLimitedConnection": false,
   "globalSettings": {
     "defaultHitSlop": {
       "bottom": 0,

@@ -6,7 +6,7 @@ import { mockState } from "./setup"
 // subscriber, like the real manager does on a state change.
 export const emitSnapshot = async (partial: Partial<ForesightElementState>) => {
   await act(async () => {
-    mockState.currentSnapshot = { ...createUnregisteredSnapshot(false), ...partial }
+    mockState.currentSnapshot = { ...createUnregisteredSnapshot(), ...partial }
     mockState.listeners.forEach(l => l())
   })
 }

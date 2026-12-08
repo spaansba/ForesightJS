@@ -1,4 +1,5 @@
 import type { ForesightEventEmitter } from "../core/ForesightEventEmitter"
+import type { ElementPatch } from "../helpers/elementState"
 import type {
   CallbackHitType,
   ElementBounds,
@@ -17,7 +18,7 @@ export type PredictorContext = {
   callCallback: (entry: ForesightElementInternal, hitType: CallbackHitType) => void
   updateElementState: (
     entry: ForesightElementInternal,
-    patch: Partial<ForesightElementState>
+    patch: ElementPatch
   ) => ForesightElementState
   updateElementBounds: (entry: ForesightElementInternal, next: ElementBounds) => ElementBounds
 }

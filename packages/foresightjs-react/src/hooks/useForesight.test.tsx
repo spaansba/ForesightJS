@@ -1,13 +1,7 @@
 import { act, render } from "@testing-library/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 import { createUnregisteredSnapshot, type ForesightCallback } from "js.foresight"
-import {
-  mockState,
-  registerSpy,
-  replaceElementOptionsSpy,
-  unregisterSpy,
-  HOVER_CONTEXT,
-} from "../tests/setup"
+import { mockState, registerSpy, setOptionsSpy, unregisterSpy, HOVER_CONTEXT } from "../tests/setup"
 import { emitSnapshot } from "../tests/helpers"
 import type { ForesightOptions } from "../types"
 import { useForesight } from "./useForesight"
@@ -18,32 +12,20 @@ type ProbeProps = {
 }
 
 const ButtonProbe = ({ options, attach = true }: ProbeProps) => {
-  const { elementRef, isPredicted, isRegistered } = useForesight<HTMLButtonElement>(options)
+  const { elementRef, status, isRegistered } = useForesight<HTMLButtonElement>(options)
   if (!attach) {
     return null
   }
 
   return (
-    <button
-      data-testid="el"
-      data-predicted={isPredicted}
-      data-registered={isRegistered}
-      ref={elementRef}
-    />
+    <button data-testid="el" data-status={status} data-registered={isRegistered} ref={elementRef} />
   )
 }
 
 const AnchorProbe = ({ options }: ProbeProps) => {
-  const { elementRef, isPredicted, isRegistered } = useForesight<HTMLAnchorElement>(options)
+  const { elementRef, status, isRegistered } = useForesight<HTMLAnchorElement>(options)
 
-  return (
-    <a
-      data-testid="el"
-      data-predicted={isPredicted}
-      data-registered={isRegistered}
-      ref={elementRef}
-    />
-  )
+  return <a data-testid="el" data-status={status} data-registered={isRegistered} ref={elementRef} />
 }
 
 describe("useForesight", () => {
@@ -72,7 +54,7 @@ describe("useForesight", () => {
     const { rerender } = render(<ButtonProbe options={{ name: "x", callback: cb1 }} />)
     rerender(<ButtonProbe options={{ name: "x", callback: cb2 }} />)
 
-    const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
+    const fired = { ...createUnregisteredSnapshot(), status: "succeeded" as const }
     act(() => {
       mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
     })
@@ -88,9 +70,8 @@ describe("useForesight", () => {
 
     rerender(<ButtonProbe options={{ name: "y", callback: vi.fn() }} />)
 
-    expect(replaceElementOptionsSpy).toHaveBeenCalled()
-    const lastCall =
-      replaceElementOptionsSpy.mock.calls[replaceElementOptionsSpy.mock.calls.length - 1]
+    expect(setOptionsSpy).toHaveBeenCalled()
+    const lastCall = setOptionsSpy.mock.calls[setOptionsSpy.mock.calls.length - 1]
     expect(lastCall?.[1].name).toBe("y")
     expect(unregisterSpy).not.toHaveBeenCalled()
   })
@@ -110,11 +91,11 @@ describe("useForesight", () => {
 
   it("reflects manager state updates pushed through subscribe", async () => {
     const { getByTestId } = render(<ButtonProbe options={{ callback: vi.fn() }} />)
-    expect(getByTestId("el").getAttribute("data-predicted")).toBe("false")
+    expect(getByTestId("el").getAttribute("data-status")).toBe("idle")
 
-    await emitSnapshot({ isPredicted: true })
+    await emitSnapshot({ status: "succeeded" })
 
-    expect(getByTestId("el").getAttribute("data-predicted")).toBe("true")
+    expect(getByTestId("el").getAttribute("data-status")).toBe("succeeded")
   })
 
   it("returns the unregistered initial snapshot before any node attaches", () => {
@@ -154,7 +135,7 @@ describe("useForesight", () => {
 
       rerender(<ButtonProbe options={{ callback: vi.fn(), name: "x", enabled: true }} />)
       expect(registerSpy).toHaveBeenCalledTimes(1)
-      expect(replaceElementOptionsSpy.mock.calls.at(-1)?.[1].enabled).toBe(true)
+      expect(setOptionsSpy.mock.calls.at(-1)?.[1].enabled).toBe(true)
     })
 
     it("patches enabled (true → false) without unregistering", () => {
@@ -165,7 +146,7 @@ describe("useForesight", () => {
 
       rerender(<ButtonProbe options={{ callback: vi.fn(), name: "x", enabled: false }} />)
       expect(unregisterSpy).not.toHaveBeenCalled()
-      expect(replaceElementOptionsSpy.mock.calls.at(-1)?.[1].enabled).toBe(false)
+      expect(setOptionsSpy.mock.calls.at(-1)?.[1].enabled).toBe(false)
     })
   })
 
@@ -175,11 +156,11 @@ describe("useForesight", () => {
       const { rerender } = render(
         <ButtonProbe options={{ name: "x", callback: cb, meta: { v: 1 } }} />
       )
-      replaceElementOptionsSpy.mockClear()
+      setOptionsSpy.mockClear()
 
       rerender(<ButtonProbe options={{ name: "x", callback: cb, meta: { v: 2 } }} />)
 
-      const metaCalls = replaceElementOptionsSpy.mock.calls.filter(
+      const metaCalls = setOptionsSpy.mock.calls.filter(
         c => (c[1].meta as { v?: number } | undefined)?.v === 2
       )
       expect(metaCalls.length).toBeGreaterThan(0)
@@ -190,12 +171,12 @@ describe("useForesight", () => {
       const { rerender } = render(
         <ButtonProbe options={{ name: "x", callback: cb, meta: { v: 1 } }} />
       )
-      replaceElementOptionsSpy.mockClear()
+      setOptionsSpy.mockClear()
 
       // New object, identical content - must not trigger a patch.
       rerender(<ButtonProbe options={{ name: "x", callback: cb, meta: { v: 1 } }} />)
 
-      expect(replaceElementOptionsSpy).not.toHaveBeenCalled()
+      expect(setOptionsSpy).not.toHaveBeenCalled()
     })
 
     it("does not re-patch when only a function inside meta changes identity", () => {
@@ -203,11 +184,11 @@ describe("useForesight", () => {
       const { rerender } = render(
         <ButtonProbe options={{ name: "x", callback: cb, meta: { track: () => "a" } }} />
       )
-      replaceElementOptionsSpy.mockClear()
+      setOptionsSpy.mockClear()
 
       rerender(<ButtonProbe options={{ name: "x", callback: cb, meta: { track: () => "b" } }} />)
 
-      expect(replaceElementOptionsSpy).not.toHaveBeenCalled()
+      expect(setOptionsSpy).not.toHaveBeenCalled()
     })
 
     it("does not re-patch when circular array meta content is unchanged", () => {
@@ -221,11 +202,11 @@ describe("useForesight", () => {
       const { rerender } = render(
         <ButtonProbe options={{ name: "x", callback: cb, meta: circularList() }} />
       )
-      replaceElementOptionsSpy.mockClear()
+      setOptionsSpy.mockClear()
 
       rerender(<ButtonProbe options={{ name: "x", callback: cb, meta: circularList() }} />)
 
-      expect(replaceElementOptionsSpy).not.toHaveBeenCalled()
+      expect(setOptionsSpy).not.toHaveBeenCalled()
     })
 
     it("patches when circular meta content changes", () => {
@@ -239,12 +220,12 @@ describe("useForesight", () => {
       const { rerender } = render(
         <ButtonProbe options={{ name: "x", callback: cb, meta: circular(1) }} />
       )
-      replaceElementOptionsSpy.mockClear()
+      setOptionsSpy.mockClear()
 
       const next = circular(2)
       rerender(<ButtonProbe options={{ name: "x", callback: cb, meta: next }} />)
 
-      expect(replaceElementOptionsSpy.mock.calls.at(-1)?.[1].meta).toBe(next)
+      expect(setOptionsSpy.mock.calls.at(-1)?.[1].meta).toBe(next)
     })
 
     it("does not re-patch when circular meta content is unchanged", () => {
@@ -258,11 +239,11 @@ describe("useForesight", () => {
       const { rerender } = render(
         <ButtonProbe options={{ name: "x", callback: cb, meta: circular() }} />
       )
-      replaceElementOptionsSpy.mockClear()
+      setOptionsSpy.mockClear()
 
       rerender(<ButtonProbe options={{ name: "x", callback: cb, meta: circular() }} />)
 
-      expect(replaceElementOptionsSpy).not.toHaveBeenCalled()
+      expect(setOptionsSpy).not.toHaveBeenCalled()
     })
 
     it("does not re-patch when a Map or class instance inside meta is content-equal", () => {
@@ -279,7 +260,7 @@ describe("useForesight", () => {
           }}
         />
       )
-      replaceElementOptionsSpy.mockClear()
+      setOptionsSpy.mockClear()
 
       rerender(
         <ButtonProbe
@@ -291,7 +272,7 @@ describe("useForesight", () => {
         />
       )
 
-      expect(replaceElementOptionsSpy).not.toHaveBeenCalled()
+      expect(setOptionsSpy).not.toHaveBeenCalled()
     })
 
     it("patches when circular meta changes shape", () => {
@@ -311,20 +292,20 @@ describe("useForesight", () => {
       const { rerender } = render(
         <ButtonProbe options={{ name: "x", callback: cb, meta: selfLoop() }} />
       )
-      replaceElementOptionsSpy.mockClear()
+      setOptionsSpy.mockClear()
 
       const next = twoStepLoop()
       rerender(<ButtonProbe options={{ name: "x", callback: cb, meta: next }} />)
 
-      expect(replaceElementOptionsSpy.mock.calls.at(-1)?.[1].meta).toBe(next)
+      expect(setOptionsSpy.mock.calls.at(-1)?.[1].meta).toBe(next)
     })
 
     it("does not loop when an inline meta object causes patches to replace the snapshot", () => {
       // Mimic the real manager: meta is compared by identity, so every patch
       // with a fresh meta object replaces the snapshot and notifies subscribers.
-      replaceElementOptionsSpy.mockImplementation(() => {
+      setOptionsSpy.mockImplementation(() => {
         mockState.currentSnapshot = {
-          ...(mockState.currentSnapshot ?? createUnregisteredSnapshot(false)),
+          ...(mockState.currentSnapshot ?? createUnregisteredSnapshot()),
         }
         mockState.listeners.forEach(l => l())
       })
@@ -346,9 +327,9 @@ describe("useForesight", () => {
         // and React throws "Maximum update depth exceeded".
         render(<InlineMetaProbe />)
 
-        expect(replaceElementOptionsSpy.mock.calls.length).toBeLessThanOrEqual(2)
+        expect(setOptionsSpy.mock.calls.length).toBeLessThanOrEqual(2)
       } finally {
-        replaceElementOptionsSpy.mockReset()
+        setOptionsSpy.mockReset()
       }
     })
   })
@@ -359,11 +340,11 @@ describe("useForesight", () => {
       const { rerender } = render(
         <ButtonProbe options={{ name: "x", callback: cb, hitSlop: 10 }} />
       )
-      replaceElementOptionsSpy.mockClear()
+      setOptionsSpy.mockClear()
 
       rerender(<ButtonProbe options={{ name: "x", callback: cb, hitSlop: 50 }} />)
 
-      const hitSlopCalls = replaceElementOptionsSpy.mock.calls.filter(c => c[1].hitSlop === 50)
+      const hitSlopCalls = setOptionsSpy.mock.calls.filter(c => c[1].hitSlop === 50)
       expect(hitSlopCalls.length).toBeGreaterThan(0)
     })
 
@@ -374,7 +355,7 @@ describe("useForesight", () => {
           options={{ name: "x", callback: cb, hitSlop: { top: 1, left: 2, right: 3, bottom: 4 } }}
         />
       )
-      replaceElementOptionsSpy.mockClear()
+      setOptionsSpy.mockClear()
 
       // New object, identical content - must not trigger a patch.
       rerender(
@@ -383,7 +364,7 @@ describe("useForesight", () => {
         />
       )
 
-      expect(replaceElementOptionsSpy).not.toHaveBeenCalled()
+      expect(setOptionsSpy).not.toHaveBeenCalled()
     })
   })
 })

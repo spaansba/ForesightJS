@@ -65,12 +65,8 @@ export class ReactivateCountdown extends LitElement {
       return
     }
 
-    // Show countdown when:
-    // 1. Callback is inactive (not currently active)
-    // 2. Callback has completed at least once (has a status)
-    // 3. reactivateAfter is not 0 (otherwise instant reactivation)
-    const hasCallbackHistory = state.status !== undefined
-    const shouldShowCountdown = !state.isActive && hasCallbackHistory && state.reactivateAfter > 0
+    const isSettled = state.status === "succeeded" || state.status === "failed"
+    const shouldShowCountdown = isSettled && state.reactivateAfter > 0
 
     if (shouldShowCountdown) {
       this.startCountdown()

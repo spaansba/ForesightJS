@@ -24,7 +24,7 @@ beforeEach(() => {
 })
 
 export const registerSpy = vi.fn<(opts: ForesightRegisterOptions) => void>()
-export const replaceElementOptionsSpy =
+export const setOptionsSpy =
   vi.fn<(element: unknown, opts: Partial<ForesightRegisterOptionsWithoutElement>) => void>()
 export const unregisterSpy = vi.fn<() => void>()
 /* oxlint-disable @typescript-eslint/no-explicit-any */
@@ -49,10 +49,19 @@ vi.mock("js.foresight", async importOriginal => {
           mockState.registeredElements.add(opts.element)
 
           return {
-            ...(mockState.currentSnapshot ?? actual.createUnregisteredSnapshot(false)),
             unregister: () => {
               mockState.registeredElements.delete(opts.element)
               unregisterSpy()
+            },
+            setOptions: (next: ForesightRegisterOptionsWithoutElement) => {
+              if (!mockState.registeredElements.has(opts.element)) {
+                return
+              }
+
+              setOptionsSpy(opts.element, next)
+              if (next.callback) {
+                mockState.lastCallbackWrapper = next.callback
+              }
             },
             subscribe: (fn: () => void) => {
               mockState.listeners.push(fn)
@@ -61,17 +70,7 @@ vi.mock("js.foresight", async importOriginal => {
                 mockState.listeners = mockState.listeners.filter(l => l !== fn)
               }
             },
-            getSnapshot: () =>
-              mockState.currentSnapshot ?? actual.createUnregisteredSnapshot(false),
-          }
-        },
-        replaceElementOptions: (
-          _element: unknown,
-          opts: Partial<{ callback: ForesightCallback }>
-        ) => {
-          replaceElementOptionsSpy(_element, opts)
-          if (opts.callback) {
-            mockState.lastCallbackWrapper = opts.callback
+            getSnapshot: () => mockState.currentSnapshot ?? actual.createUnregisteredSnapshot(),
           }
         },
         addEventListener: addEventListenerSpy,

@@ -2,22 +2,16 @@ import { defineComponent, h, ref, withDirectives } from "vue"
 import { mount } from "@vue/test-utils"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createUnregisteredSnapshot } from "js.foresight"
-import {
-  mockState,
-  registerSpy,
-  replaceElementOptionsSpy,
-  unregisterSpy,
-  HOVER_CONTEXT,
-} from "../tests/setup"
+import { mockState, registerSpy, setOptionsSpy, unregisterSpy, HOVER_CONTEXT } from "../tests/setup"
 import { vForesight } from "./vForesight"
 
 beforeEach(() => {
   registerSpy.mockClear()
-  replaceElementOptionsSpy.mockClear()
+  setOptionsSpy.mockClear()
   unregisterSpy.mockClear()
   mockState.listeners = []
   mockState.lastCallbackWrapper = null
-  mockState.currentSnapshot = createUnregisteredSnapshot(false)
+  mockState.currentSnapshot = createUnregisteredSnapshot()
 })
 
 describe("vForesight directive", () => {
@@ -82,9 +76,8 @@ describe("vForesight directive", () => {
     wrapper.vm.name = "second"
     await wrapper.vm.$nextTick()
 
-    expect(replaceElementOptionsSpy).toHaveBeenCalled()
-    const lastCall =
-      replaceElementOptionsSpy.mock.calls[replaceElementOptionsSpy.mock.calls.length - 1]
+    expect(setOptionsSpy).toHaveBeenCalled()
+    const lastCall = setOptionsSpy.mock.calls[setOptionsSpy.mock.calls.length - 1]
     expect(lastCall?.[1].name).toBe("second")
     expect(unregisterSpy).not.toHaveBeenCalled()
   })
@@ -102,7 +95,7 @@ describe("vForesight directive", () => {
 
     mount(Component, { attachTo: document.body })
 
-    const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
+    const fired = { ...createUnregisteredSnapshot(), status: "succeeded" as const }
     mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(cb).toHaveBeenCalledWith(fired, HOVER_CONTEXT)
@@ -123,7 +116,7 @@ describe("vForesight directive", () => {
 
     expect(registerSpy).toHaveBeenCalledTimes(1)
 
-    const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
+    const fired = { ...createUnregisteredSnapshot(), status: "succeeded" as const }
     mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(cb).toHaveBeenCalled()
@@ -152,7 +145,7 @@ describe("vForesight directive", () => {
     expect(arg.name).toBe("svg-circle")
   })
 
-  it("skips replaceElementOptions when binding value has not changed", async () => {
+  it("skips setOptions when binding value has not changed", async () => {
     const options = { name: "stable", callback: vi.fn() }
     const Component = defineComponent({
       setup() {
@@ -169,13 +162,13 @@ describe("vForesight directive", () => {
     })
 
     const wrapper = mount(Component, { attachTo: document.body })
-    replaceElementOptionsSpy.mockClear()
+    setOptionsSpy.mockClear()
 
     // Trigger a re-render without changing the directive value
     wrapper.vm.counter = 1
     await wrapper.vm.$nextTick()
 
-    expect(replaceElementOptionsSpy).not.toHaveBeenCalled()
+    expect(setOptionsSpy).not.toHaveBeenCalled()
   })
 
   describe("enabled option", () => {
@@ -218,7 +211,7 @@ describe("vForesight directive", () => {
       await wrapper.vm.$nextTick()
 
       expect(registerSpy).toHaveBeenCalledTimes(1)
-      const lastCall = replaceElementOptionsSpy.mock.calls.at(-1)
+      const lastCall = setOptionsSpy.mock.calls.at(-1)
       expect(lastCall?.[1].enabled).toBe(true)
     })
 
@@ -243,12 +236,12 @@ describe("vForesight directive", () => {
       await wrapper.vm.$nextTick()
 
       expect(unregisterSpy).not.toHaveBeenCalled()
-      const lastCall = replaceElementOptionsSpy.mock.calls.at(-1)
+      const lastCall = setOptionsSpy.mock.calls.at(-1)
       expect(lastCall?.[1].enabled).toBe(false)
     })
   })
 
-  it("calls replaceElementOptions when binding value changes reference", async () => {
+  it("calls setOptions when binding value changes reference", async () => {
     const cb = vi.fn()
     const Component = defineComponent({
       setup() {
@@ -262,15 +255,14 @@ describe("vForesight directive", () => {
     })
 
     const wrapper = mount(Component, { attachTo: document.body })
-    replaceElementOptionsSpy.mockClear()
+    setOptionsSpy.mockClear()
 
     // Assign a new object (different reference)
     wrapper.vm.opts = { name: "second", callback: cb }
     await wrapper.vm.$nextTick()
 
-    expect(replaceElementOptionsSpy).toHaveBeenCalledTimes(1)
-    const lastCall =
-      replaceElementOptionsSpy.mock.calls[replaceElementOptionsSpy.mock.calls.length - 1]
+    expect(setOptionsSpy).toHaveBeenCalledTimes(1)
+    const lastCall = setOptionsSpy.mock.calls[setOptionsSpy.mock.calls.length - 1]
     expect(lastCall?.[1].name).toBe("second")
   })
 })

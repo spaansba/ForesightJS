@@ -30,7 +30,7 @@ export const createScrollPredictor = (
   return {
     predict(entry: ForesightElementInternal, newRect: DOMRect): void {
       const state = entry.state
-      if (!state.isIntersectingWithViewport || state.isPredicted || !state.isActive) {
+      if (!state.isIntersectingWithViewport || !state.isActive) {
         return
       }
 

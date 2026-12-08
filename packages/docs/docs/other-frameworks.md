@@ -53,7 +53,7 @@ const reg = ForesightManager.instance.register({
 
 const unsubscribe = reg.subscribe(() => {
   const state = reg.getSnapshot()
-  element.classList.toggle("predicted", state.isPredicted)
+  element.classList.toggle("predicted", state.status !== "idle")
 })
 
 // when the component is destroyed

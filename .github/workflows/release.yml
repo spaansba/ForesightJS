@@ -24,7 +24,7 @@ jobs:
 
       - run: npm install -g npm@latest
 
-      - uses: changesets/action@v1.9.0
+      - uses: changesets/action@v2.1.2
         with:
           version: vp run version-packages
           publish: vp run release

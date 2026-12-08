@@ -76,7 +76,7 @@ Export the directive as `foresight` to read its Angular signal state in the temp
   fsForesightName="pricing-link"
   #foresight="foresight"
 >
-  {{ foresight.state().isPredicted ? "Pricing ready" : "Pricing" }}
+  {{ foresight.state().status === "succeeded" ? "Pricing ready" : "Pricing" }}
 </a>
 ```
 

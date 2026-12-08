@@ -131,7 +131,7 @@ ForesightManager.initialize({
 - **Default:** `{top: 0, left: 0, right: 0, bottom: 0}`
 - **Clamped between:** `0-2000` pixels (per side)
 - **Description:** Default fully invisible "slop" around elements for all registered elements. Basically increases the hover hitbox.
-- **Note:** This can be overridden per element by setting its `hitSlop`. Changing `defaultHitSlop` at runtime does not replace existing elements' hit slop. Use `updateElementOptions` to change it, or `replaceElementOptions` with `hitSlop` omitted to restore the current default.
+- **Note:** This can be overridden per element by setting its `hitSlop`. Changing `defaultHitSlop` at runtime does not replace existing elements' hit slop. Use `updateElementOptions` to change it, or `setOptions` on the registration with `hitSlop` omitted to restore the current default.
 
 ```javascript
 // Uniform hit slop
@@ -195,10 +195,8 @@ ForesightManager.initialize({
 - **Type:** `boolean`
 - **Default:** `true`
 - **Description:** When `true`, the manager mirrors every registered element's prediction state onto `data-*` attributes via direct DOM mutation, so plain CSS can style predictions without any framework re-render. The attributes are kept in sync on every state change and removed when an element unregisters. Toggling this at runtime applies or removes the attributes on all currently-registered elements.
-  - `data-predicted` — present while `isPredicted` is `true`
+  - `data-status` — the element's `status`: `"idle"`, `"running"`, `"succeeded"` or `"failed"`
   - `data-active` — present while `isActive` is `true` (eligible to fire)
-  - `data-callback-running` — present while `isCallbackRunning` is `true`
-  - `data-status` — set to `"success"` or `"error"` once a callback completes
 
 ```javascript
 ForesightManager.initialize({
@@ -207,7 +205,7 @@ ForesightManager.initialize({
 ```
 
 ```css
-[data-predicted] {
+[data-status="succeeded"] {
   outline: 2px solid orange;
 }
 ```

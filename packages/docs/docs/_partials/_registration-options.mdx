@@ -175,17 +175,16 @@ ForesightManager.instance.register({
 
 ## Registration Return Value
 
-The `register()` method returns the full `ForesightElementState` snapshot of the element at registration time, plus five functions: `unregister()`, `subscribe(listener)`, `getSnapshot()`, `subscribeToBounds(listener)`, and `getBounds()`. When a single element is passed, it returns a `ForesightRegisterResult`. When a `NodeList` is passed, it returns `ForesightRegisterResult[]`.
+The `register()` method returns the element's registration: `unregister()`, `setOptions(options)`, `subscribe(listener)`, `getSnapshot()`, `subscribeToBounds(listener)`, and `getBounds()`. Registering the same element again returns the same registration. When a single element is passed, it returns a `ForesightRegisterResult`. When a `NodeList` is passed, it returns `ForesightRegisterResult[]`.
 
 **TypeScript Type:** `ForesightRegisterResult` or `ForesightRegisterResult[]`
 
 ```javascript
 // Single element returns ForesightRegisterResult
-const { unregister, subscribe, getSnapshot, isLimitedConnection } =
-  ForesightManager.instance.register({
-    element: myElement,
-    callback: () => {},
-  })
+const { unregister, setOptions, subscribe, getSnapshot } = ForesightManager.instance.register({
+  element: myElement,
+  callback: () => {},
+})
 
 // NodeList returns ForesightRegisterResult[]
 const results = ForesightManager.instance.register({
@@ -202,13 +201,17 @@ const results = ForesightManager.instance.register({
 
 Removes the element from `ForesightManager`'s tracking. Call this when you permanently remove the element from the DOM, see [unregister](../debugging/static-properties.md#foresightmanagerinstanceunregisterelement-reason).
 
+#### `setOptions(options)`
+
+Replaces all options of the registration. Omitted options reset to their registration defaults. Does nothing once the element is unregistered.
+
 #### `subscribe(listener)`
 
 Subscribes to logical state changes for this element. The listener is called every time the state snapshot is replaced - never for geometry-only changes during scroll/resize, which live on the separate bounds channel (`subscribeToBounds`). Returns an unsubscribe function. Together with `getSnapshot` this makes the state usable as an external store without any scroll-induced re-renders.
 
 #### `getSnapshot()`
 
-Returns the current immutable `ForesightElementState` snapshot for this element. The snapshot reference is replaced (never mutated) on every logical change, so the properties spread on the return value itself are only current as of registration; use `getSnapshot()` (optionally with `subscribe`) for the up-to-date state.
+Returns the current immutable `ForesightElementState` snapshot for this element. The snapshot reference is replaced (never mutated) on every logical change.
 
 #### `subscribeToBounds(listener)`
 
@@ -226,26 +229,23 @@ Elements are measured right after the task that registered them, in one batch, s
 
 The `ForesightElementState` fields, also passed to your [`callback`](#callback):
 
-| Field                        | Type                                | Description                                                                                                                                                                                                                                                             |
-| ---------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                         | `string`                            | Unique identifier assigned during registration.                                                                                                                                                                                                                         |
-| `name`                       | `string`                            | Human-readable name for debugging, set via the [`name`](#name) option.                                                                                                                                                                                                  |
-| `meta`                       | `ForesightMeta`                     | Arbitrary user-supplied metadata, set via the [`meta`](#meta) option.                                                                                                                                                                                                   |
-| `hitSlop`                    | `Exclude<HitSlop, number>`          | The normalized hit slop applied to this element, set via the [`hitSlop`](#hitslop) option. The element's rects are not part of the state, read them via `getBounds()`.                                                                                                  |
-| `isRegistered`               | `boolean`                           | Whether the element is currently tracked by the manager. Stays `true` from registration until it is explicitly unregistered. Detaching the element from the DOM does **not** unregister it: it is parked (kept registered but inactive) and resumes when it reconnects. |
-| `isActive`                   | `boolean`                           | Whether the element is currently eligible to fire its callback. `false` when the element is disabled (`isEnabled: false`), on a limited connection, or parked (`isParked: true`).                                                                                       |
-| `isParked`                   | `boolean`                           | `true` while the element is detached from the DOM and parked: kept registered but inactive. Becomes `false` again when the element reconnects and resumes.                                                                                                              |
-| `isEnabled`                  | `boolean`                           | Whether prediction is enabled for this element, set via the [`enabled`](#enabled) option. When `false` the element stays registered but inactive.                                                                                                                       |
-| `isPredicted`                | `boolean`                           | `true` once the element's callback has been triggered by a prediction hit. Stays `true` until the element is reactivated or unregistered.                                                                                                                               |
-| `isCallbackRunning`          | `boolean`                           | `true` while the callback is executing (between invocation and completion). The callback is awaited, so this stays `true` for async callbacks until they resolve or reject.                                                                                             |
-| `isLimitedConnection`        | `boolean`                           | `true` when the user's connection is slower than the configured `minimumConnectionType` global setting (defaults to `"3g"`) or data saver is enabled. The element is still registered, but stays inactive so no data is consumed.                                       |
-| `isIntersectingWithViewport` | `boolean`                           | Whether the element is currently intersecting the viewport.                                                                                                                                                                                                             |
-| `hitCount`                   | `number`                            | Number of times the callback has fired for this element.                                                                                                                                                                                                                |
-| `durationMs`                 | `number \| undefined`               | Duration in ms of the most recent callback run.                                                                                                                                                                                                                         |
-| `status`                     | `"success" \| "error" \| undefined` | Status of the most recently completed callback.                                                                                                                                                                                                                         |
-| `error`                      | `string \| null`                    | Error message from the most recently completed callback.                                                                                                                                                                                                                |
-| `reactivateAfter`            | `number`                            | Time in ms after which the callback can be fired again (`Infinity` = never), set via the [`reactivateAfter`](#reactivateafter) option.                                                                                                                                  |
+| Field                        | Type                                             | Description                                                                                                                                                                                                                                                             |
+| ---------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                         | `string`                                         | Unique identifier assigned during registration.                                                                                                                                                                                                                         |
+| `name`                       | `string`                                         | Human-readable name for debugging, set via the [`name`](#name) option.                                                                                                                                                                                                  |
+| `meta`                       | `ForesightMeta`                                  | Arbitrary user-supplied metadata, set via the [`meta`](#meta) option.                                                                                                                                                                                                   |
+| `hitSlop`                    | `Exclude<HitSlop, number>`                       | The normalized hit slop applied to this element, set via the [`hitSlop`](#hitslop) option. The element's rects are not part of the state, read them via `getBounds()`.                                                                                                  |
+| `isRegistered`               | `boolean`                                        | Whether the element is currently tracked by the manager. Stays `true` from registration until it is explicitly unregistered. Detaching the element from the DOM does **not** unregister it: it is parked (kept registered but inactive) and resumes when it reconnects. |
+| `isActive`                   | `boolean`                                        | `true` when a prediction hit fires the callback right now: `status` is `"idle"`, the element is registered, enabled and not parked, and the connection is not limited.                                                                                                  |
+| `isParked`                   | `boolean`                                        | `true` while the element is detached from the DOM and parked: kept registered but inactive. Becomes `false` again when the element reconnects and resumes.                                                                                                              |
+| `isEnabled`                  | `boolean`                                        | Whether prediction is enabled for this element, set via the [`enabled`](#enabled) option. When `false` the element stays registered but inactive.                                                                                                                       |
+| `status`                     | `"idle" \| "running" \| "succeeded" \| "failed"` | Prediction lifecycle. `"idle"` waits for a hit, `"running"` while the (awaited) callback executes, `"succeeded"` or `"failed"` once it completed. Back to `"idle"` after `reactivateAfter` or `reactivate()`. Toggling `enabled` or parking never changes it.           |
+| `isIntersectingWithViewport` | `boolean`                                        | Whether the element is currently intersecting the viewport.                                                                                                                                                                                                             |
+| `hitCount`                   | `number`                                         | Number of times the callback has fired for this element.                                                                                                                                                                                                                |
+| `durationMs`                 | `number \| undefined`                            | Duration in ms of the most recent callback run.                                                                                                                                                                                                                         |
+| `error`                      | `string \| null`                                 | Error message of the most recent completed callback run, `null` when it succeeded.                                                                                                                                                                                      |
+| `reactivateAfter`            | `number`                                         | Time in ms after which the callback can be fired again (`Infinity` = never), set via the [`reactivateAfter`](#reactivateafter) option.                                                                                                                                  |
 
 :::note
-The `isLimitedConnection` detection relies on the [Network Information API](https://developer.mozilla.org/en-US/docs/Web/API/NetworkInformation) which is not supported in all major browsers. When the API is not available, ForesightJS treats the connection as unlimited.
+Limited connection detection (`ForesightManager.instance.getManagerData.isLimitedConnection`) relies on the [Network Information API](https://developer.mozilla.org/en-US/docs/Web/API/NetworkInformation) which is not supported in all major browsers. When the API is not available, ForesightJS treats the connection as unlimited.
 :::

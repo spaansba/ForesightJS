@@ -1,11 +1,20 @@
 import { DerivedMapView } from "../helpers/DerivedMapView"
 import { areRectsEqual, getExpandedRect, normalizeHitSlop } from "../helpers/rectAndHitSlop"
 import { hasConnectionLimitations, userUsesTouchDevice } from "../helpers/shouldRegister"
-import { createElementInternal, resolveElementOptions } from "../helpers/createInitialState"
+import {
+  createElementInternal,
+  createUnregisteredSnapshot,
+  resolveElementOptions,
+} from "../helpers/createInitialState"
 import { applyDataAttributes, removeDataAttributes } from "../helpers/dataAttributes"
-import { isScannable } from "../helpers/isScannable"
 import { initialViewportState } from "../helpers/initialViewportState"
-import { canBeActive } from "../helpers/canBeActive"
+import {
+  deriveState,
+  isScannable,
+  isSettled,
+  reactivateDelay,
+  type ElementPatch,
+} from "../helpers/elementState"
 import { ForesightEventEmitter } from "../core/ForesightEventEmitter"
 import { applySettingsChanges, createSettings } from "./SettingsManager"
 import type {
@@ -31,6 +40,8 @@ import type { Predictor, PredictorContext } from "../predictors/types"
 import { startDesktopPredictor } from "../predictors/DesktopPredictor"
 import { startViewportPredictor } from "../predictors/ViewportPredictor"
 import { startTouchStartPredictor } from "../predictors/TouchStartPredictor"
+
+const UNREGISTERED_STATE = createUnregisteredSnapshot()
 
 const startPredictor = (
   strategy: CurrentDeviceStrategy,
@@ -75,8 +86,7 @@ export class ForesightManager {
   /**
    * Precomputed subset of {@link elementEntries} that the mouse trajectory scan
    * iterates every pointer move (see {@link isScannable}). Kept in sync by
-   * {@link updateElementState} plus unregister, so the hot loop skips
-   * the full registry and its per-element flag checks.
+   * {@link applyStateEffects}, so the hot loop skips the full registry.
    */
   private scannableElements: Set<ForesightElementInternal> = new Set()
   /** Registered this task and not yet measured, see {@link measureNewElements}. */
@@ -86,11 +96,13 @@ export class ForesightManager {
     new DerivedMapView(this.elementEntries, (entry: ForesightElementInternal) => entry.state)
 
   private idCounter: number = 0
+  private activeCount = 0
+  private isLimitedConnection = false
 
   private predictor: Predictor | null = null
   private predictorContext: PredictorContext
 
-  private isSetup: boolean = false
+  private isPredicting = false
   private pendingPointerEvent: PointerEvent | null = null
   private rafId: number | null = null
   private domObserver: MutationObserver | null = null
@@ -101,6 +113,7 @@ export class ForesightManager {
 
   private constructor(initialSettings?: Partial<UpdateForsightManagerSettings>) {
     this._globalSettings = createSettings(initialSettings)
+    this.isLimitedConnection = hasConnectionLimitations(this._globalSettings.minimumConnectionType)
 
     this.predictorContext = {
       elements: this.elementEntries,
@@ -112,8 +125,6 @@ export class ForesightManager {
       updateElementBounds: this.updateElementBounds.bind(this),
       settings: this._globalSettings,
     }
-
-    this.initializeGlobalListeners()
   }
 
   public static initialize(props?: Partial<UpdateForsightManagerSettings>): ForesightManager {
@@ -134,17 +145,6 @@ export class ForesightManager {
 
   private generateId(): string {
     return `foresight-${++this.idCounter}`
-  }
-
-  private countElements(flag: "isActive" | "isParked"): number {
-    let count = 0
-    for (const { state } of this.elementEntries.values()) {
-      if (state[flag]) {
-        count++
-      }
-    }
-
-    return count
   }
 
   public addEventListener<K extends ForesightEvent>(
@@ -219,6 +219,7 @@ export class ForesightManager {
       registeredElements: this.registeredElements,
       globalSettings: this._globalSettings,
       currentDeviceStrategy: this.currentDeviceStrategy,
+      isLimitedConnection: this.isLimitedConnection,
     }
   }
 
@@ -237,45 +238,34 @@ export class ForesightManager {
   }
 
   private registerElement(options: ForesightRegisterOptions): ForesightRegisterResult {
-    // On a limited connection (data saver / slow network) the element is
-    // registered so it can be patched and tracked, but stays inactive (never
-    // predicted, never fires its callback) to avoid consuming data.
-    // See createElementInternal / setElementEligibility.
-    const isLimitedConnection = hasConnectionLimitations(this._globalSettings.minimumConnectionType)
-
     const previousEntry = this.elementEntries.get(options.element)
 
     if (previousEntry) {
-      this.updateElementOptions(options.element, options)
+      this.setElementOptions(previousEntry, options)
 
-      return this.buildRegisterResult(previousEntry)
+      return this.getHandle(previousEntry)
     }
 
-    this.initializeGlobalListeners()
+    this.refreshConnection()
 
     const entry = createElementInternal(
       options,
       this.generateId(),
       this._globalSettings.defaultHitSlop,
-      isLimitedConnection
+      this.isLimitedConnection
     )
 
     this.elementEntries.set(options.element, entry)
+    if (this.elementEntries.size === 1) {
+      this.startDomObserver()
+    }
+
     if (this.unmeasuredElements.size === 0) {
       queueMicrotask(this.measureNewElements)
     }
 
     this.unmeasuredElements.add(entry)
-
-    if (this._globalSettings.setDataAttributes) {
-      applyDataAttributes(entry.element, entry.state)
-    }
-
-    // Inactive elements (disabled or limited connection) are not observed or
-    // counted as active until they are (re)activated.
-    if (entry.state.isActive) {
-      this.predictor?.observe(options.element)
-    }
+    this.applyStateEffects(entry, UNREGISTERED_STATE, entry.state)
 
     this.eventEmitter.emit({
       type: "elementRegistered",
@@ -284,7 +274,7 @@ export class ForesightManager {
       state: entry.state,
     })
 
-    return this.buildRegisterResult(entry)
+    return this.getHandle(entry)
   }
 
   /**
@@ -313,25 +303,32 @@ export class ForesightManager {
     }
   }
 
-  private buildRegisterResult(entry: ForesightElementInternal): ForesightRegisterResult {
-    return {
-      ...entry.state,
+  private isCurrent(entry: ForesightElementInternal): boolean {
+    return this.elementEntries.get(entry.element) === entry
+  }
+
+  private getHandle(entry: ForesightElementInternal): ForesightRegisterResult {
+    return (entry.handle ??= {
       unregister: () => {
-        if (this.elementEntries.get(entry.element) === entry) {
+        if (this.isCurrent(entry)) {
           this.unregisterElement(entry.element)
+        }
+      },
+      setOptions: options => {
+        if (this.isCurrent(entry)) {
+          this.setElementOptions(entry, options)
         }
       },
       subscribe: this.makeSubscribe(entry, "subscribers"),
       getSnapshot: () => entry.state,
       subscribeToBounds: this.makeSubscribe(entry, "boundsSubscribers"),
       getBounds: () => entry.bounds,
-    }
+    })
   }
 
   /**
    * Updates the options of an already-registered element.
    * Only the provided fields are updated; omitted fields keep their current values.
-   * If a reactivation timeout is pending and reactivateAfter changed, the timeout is rescheduled.
    *
    * @throws Error if the element is not registered.
    */
@@ -344,24 +341,41 @@ export class ForesightManager {
       throw new Error("Cannot update options: element is not registered.")
     }
 
+    return this.patchElementOptions(entry, options)
+  }
+
+  private setElementOptions(
+    entry: ForesightElementInternal,
+    options: ForesightRegisterOptionsWithoutElement
+  ): void {
+    this.patchElementOptions(
+      entry,
+      resolveElementOptions(
+        { ...options, element: entry.element },
+        this._globalSettings.defaultHitSlop
+      )
+    )
+  }
+
+  private patchElementOptions(
+    entry: ForesightElementInternal,
+    options: Partial<ForesightRegisterOptionsWithoutElement>
+  ): ForesightElementState {
     if (options.callback) {
       entry.callback = options.callback
     }
 
-    if (options.enabled !== undefined) {
-      this.setElementEligibility(entry, { isEnabled: options.enabled !== false })
-      this.removeGlobalListenersIfIdle()
-    }
+    const current = entry.state
 
     // Keep the current hitSlop reference when it is omitted or content-equal,
     // so updateElementState sees no change; otherwise remeasure and re-expand.
     // Bounds are updated BEFORE state so state subscribers read fresh geometry.
-    let hitSlop = entry.state.hitSlop
+    let hitSlop = current.hitSlop
     if (options.hitSlop !== undefined) {
       const normalized = normalizeHitSlop(options.hitSlop)
       if (!areRectsEqual(normalized, hitSlop)) {
         hitSlop = normalized
-        const originalRect = element.getBoundingClientRect()
+        const originalRect = entry.element.getBoundingClientRect()
         this.updateElementBounds(entry, {
           originalRect,
           expandedRect: getExpandedRect(originalRect, hitSlop),
@@ -369,45 +383,13 @@ export class ForesightManager {
       }
     }
 
-    const prevReactivateAfter = entry.state.reactivateAfter
-    const reactivateAfter = options.reactivateAfter ?? prevReactivateAfter
-    const next = this.updateElementState(entry, {
-      name: options.name || entry.state.name,
-      meta: options.meta ?? entry.state.meta,
-      reactivateAfter,
+    return this.updateElementState(entry, {
+      name: options.name || current.name,
+      meta: options.meta ?? current.meta,
+      reactivateAfter: options.reactivateAfter ?? current.reactivateAfter,
       hitSlop,
+      isEnabled: options.enabled ?? current.isEnabled,
     })
-
-    // Only clear and reschedule the reactivation timeout if reactivateAfter actually changed
-    if (reactivateAfter !== prevReactivateAfter) {
-      if (entry.reactivateTimeoutId !== undefined) {
-        this.clearReactivateTimeout(entry)
-      }
-
-      if (reactivateAfter !== Infinity && next.isPredicted) {
-        this.scheduleReactivateTimeout(entry, reactivateAfter)
-      }
-    }
-
-    return next
-  }
-
-  /**
-   * Replaces all options of an already-registered element. Unlike
-   * {@link updateElementOptions}, omitted fields reset to their registration
-   * defaults. Used by the framework integrations, whose props always describe
-   * the full options.
-   *
-   * @throws Error if the element is not registered.
-   */
-  public replaceElementOptions(
-    element: ForesightElement,
-    options: ForesightRegisterOptionsWithoutElement
-  ): ForesightElementState {
-    return this.updateElementOptions(
-      element,
-      resolveElementOptions({ ...options, element }, this._globalSettings.defaultHitSlop)
-    )
   }
 
   /**
@@ -426,40 +408,33 @@ export class ForesightManager {
   }
 
   /**
-   * Replace the immutable state ref for an element and notify subscribers.
-   * No-op when every patch value already matches current state - preserves the
-   * stable-reference contract relied on by useSyncExternalStore and shallowRef.
+   * The single write path for element state. Merges the patch into the stored
+   * inputs, derives `isActive` and applies every side effect. An empty patch
+   * re-derives `isActive` after a manager-level change (connection).
+   * No-op when nothing changed - preserves the stable-reference contract relied
+   * on by useSyncExternalStore and shallowRef.
    */
   private updateElementState(
     entry: ForesightElementInternal,
-    patch: Partial<ForesightElementState>
+    patch: ElementPatch
   ): ForesightElementState {
     const current = entry.state
-    let changed = false
-    for (const key in patch) {
-      if (
-        patch[key as keyof ForesightElementState] !== current[key as keyof ForesightElementState]
-      ) {
-        changed = true
+    const next = deriveState({ ...current, ...patch }, this.isLimitedConnection)
+    let key: keyof ElementPatch
+    let changed = next.isActive !== current.isActive
+    for (key in patch) {
+      if (changed) {
         break
       }
+
+      changed = patch[key] !== current[key]
     }
     if (!changed) {
       return current
     }
 
-    const next = { ...current, ...patch }
     entry.state = next
-
-    if (isScannable(next)) {
-      this.scannableElements.add(entry)
-    } else {
-      this.scannableElements.delete(entry)
-    }
-
-    if (this._globalSettings.setDataAttributes) {
-      applyDataAttributes(entry.element, next)
-    }
+    this.applyStateEffects(entry, current, next)
 
     if (entry.subscribers) {
       for (const listener of entry.subscribers) {
@@ -472,6 +447,51 @@ export class ForesightManager {
     }
 
     return next
+  }
+
+  private applyStateEffects(
+    entry: ForesightElementInternal,
+    prev: ForesightElementState,
+    next: ForesightElementState
+  ): void {
+    if (isScannable(next)) {
+      this.scannableElements.add(entry)
+    } else {
+      this.scannableElements.delete(entry)
+    }
+
+    if (this._globalSettings.setDataAttributes) {
+      if (next.isRegistered) {
+        applyDataAttributes(entry.element, next)
+      } else {
+        removeDataAttributes(entry.element)
+      }
+    }
+
+    const delay = reactivateDelay(next)
+    if (delay !== reactivateDelay(prev)) {
+      clearTimeout(entry.reactivateTimeoutId)
+      entry.reactivateTimeoutId =
+        delay === undefined
+          ? undefined
+          : setTimeout(() => this.updateElementState(entry, { status: "idle" }), delay)
+    }
+
+    if (prev.isActive === next.isActive) {
+      return
+    }
+
+    if (next.isActive) {
+      this.activeCount++
+      this.startPrediction()
+      this.predictor?.observe(entry.element)
+    } else {
+      this.activeCount--
+      this.predictor?.unobserve(entry.element)
+      if (this.activeCount === 0) {
+        this.stopPrediction()
+      }
+    }
   }
 
   /**
@@ -526,38 +546,27 @@ export class ForesightManager {
       return
     }
 
-    this.clearReactivateTimeout(entry)
-    this.predictor?.unobserve(element)
+    this.elementEntries.delete(element)
+    if (this.elementEntries.size === 0) {
+      this.stopDomObserver()
+    }
 
     const finalState = this.updateElementState(entry, {
       isRegistered: false,
-      isActive: false,
       isParked: false,
-      isPredicted: false,
-      isCallbackRunning: false,
+      status: "idle",
     })
 
-    this.elementEntries.delete(element)
-    this.scannableElements.delete(entry)
     entry.subscribers?.clear()
     entry.boundsSubscribers?.clear()
-
-    if (this._globalSettings.setDataAttributes) {
-      removeDataAttributes(element)
-    }
-
-    const wasLastRegisteredElement = this.elementEntries.size === 0 && this.isSetup
-    if (wasLastRegisteredElement) {
-      this.removeGlobalListeners()
-    }
 
     this.eventEmitter.emit({
       type: "elementUnregistered",
       element: element,
       state: finalState,
       timestamp: Date.now(),
-      unregisterReason: unregisterReason ?? "by user",
-      wasLastRegisteredElement,
+      unregisterReason: unregisterReason ?? "apiCall",
+      wasLastRegisteredElement: this.elementEntries.size === 0,
     })
   }
 
@@ -571,89 +580,18 @@ export class ForesightManager {
 
   private reactivateElement(element: ForesightElement): void {
     const entry = this.elementEntries.get(element)
-    if (!entry || !canBeActive(entry.state)) {
-      return
+    if (entry && isSettled(entry.state.status)) {
+      this.updateElementState(entry, { status: "idle" })
     }
-
-    this.initializeGlobalListeners()
-
-    this.clearReactivateTimeout(entry)
-
-    if (entry.state.isCallbackRunning || entry.state.isActive) {
-      return
-    }
-
-    this.updateElementState(entry, { isActive: true, isPredicted: false })
-    this.predictor?.observe(element)
-  }
-
-  /**
-   * Apply a change to an element's activation eligibility (enabled flag or
-   * connection limitation). Becoming ineligible deactivates and stops observing,
-   * becoming eligible reactivates it.
-   */
-  private setElementEligibility(
-    entry: ForesightElementInternal,
-    patch: Partial<Pick<ForesightElementState, "isEnabled" | "isLimitedConnection">>
-  ): void {
-    const next = { ...entry.state, ...patch }
-    if (
-      next.isEnabled === entry.state.isEnabled &&
-      next.isLimitedConnection === entry.state.isLimitedConnection
-    ) {
-      return
-    }
-
-    const isActive = canBeActive(next)
-
-    if (isActive) {
-      // Global listeners may have been torn down when the active count last hit
-      // zero; re-arm them so prediction actually resumes.
-      this.initializeGlobalListeners()
-
-      this.predictor?.observe(entry.element)
-    } else {
-      this.clearReactivateTimeout(entry)
-      this.predictor?.unobserve(entry.element)
-    }
-
-    this.updateElementState(entry, {
-      ...patch,
-      isActive,
-      isPredicted: false,
-      isCallbackRunning: false,
-    })
-  }
-
-  private clearReactivateTimeout(entry: ForesightElementInternal): void {
-    clearTimeout(entry.reactivateTimeoutId)
-    entry.reactivateTimeoutId = undefined
-  }
-
-  private scheduleReactivateTimeout(entry: ForesightElementInternal, delay: number): void {
-    this.clearReactivateTimeout(entry)
-    entry.reactivateTimeoutId = setTimeout(() => {
-      this.reactivate(entry.element)
-    }, delay)
   }
 
   private callCallback(entry: ForesightElementInternal, callbackHitType: CallbackHitType): void {
-    if (entry.state.isPredicted || !entry.state.isActive) {
+    if (!entry.state.isActive) {
       return
     }
 
-    this.markElementAsRunning(entry)
+    this.updateElementState(entry, { status: "running", hitCount: entry.state.hitCount + 1 })
     void this.executeCallbackAsync(entry, callbackHitType)
-  }
-
-  private markElementAsRunning(entry: ForesightElementInternal): void {
-    this.clearReactivateTimeout(entry)
-
-    this.updateElementState(entry, {
-      isPredicted: true,
-      isCallbackRunning: true,
-      hitCount: entry.state.hitCount + 1,
-    })
   }
 
   private async executeCallbackAsync(
@@ -680,38 +618,15 @@ export class ForesightManager {
       console.error(`Error in callback for element ${entry.state.name}:`, error)
     }
 
-    const status: callbackStatus = errorMessage !== null ? "error" : "success"
-    this.finalizeCallback(entry, callbackHitType, start, status, errorMessage)
-  }
+    const elapsed = performance.now() - start
+    const status: callbackStatus = errorMessage === null ? "succeeded" : "failed"
 
-  private finalizeCallback(
-    entry: ForesightElementInternal,
-    callbackHitType: CallbackHitType,
-    startTime: number,
-    status: callbackStatus,
-    errorMessage: string | null
-  ): void {
-    const elapsed = performance.now() - startTime
-
-    // Unregistered while the callback ran (the element may even be registered
-    // again under a new entry): leave its state, attributes and observation alone
-    // and only report the completion.
-    if (this.elementEntries.get(entry.element) === entry) {
-      this.predictor?.unobserve(entry.element)
-
-      const next = this.updateElementState(entry, {
-        isCallbackRunning: false,
-        isActive: false,
-        durationMs: elapsed,
+    if (entry.state.status === "running") {
+      this.updateElementState(entry, {
         status,
+        durationMs: elapsed,
         error: errorMessage,
       })
-
-      if (next.reactivateAfter !== Infinity) {
-        this.scheduleReactivateTimeout(entry, next.reactivateAfter)
-      }
-
-      this.removeGlobalListenersIfIdle()
     }
 
     if (this.eventEmitter.hasListeners("callbackCompleted")) {
@@ -724,7 +639,7 @@ export class ForesightManager {
         elapsed,
         status,
         errorMessage,
-        wasLastActiveElement: this.countElements("isActive") === 0,
+        wasLastActiveElement: this.activeCount === 0,
       })
     }
   }
@@ -768,34 +683,22 @@ export class ForesightManager {
     })
   }
 
-  private initializeGlobalListeners(): void {
-    if (this.isSetup || typeof document === "undefined") {
+  private startPrediction(): void {
+    if (this.isPredicting || typeof document === "undefined") {
       return
     }
 
+    this.isPredicting = true
     this.restartPredictor()
-
     document.addEventListener("pointermove", this.handlePointerMove, { passive: true })
-
-    this.domObserver = new MutationObserver(this.handleDomMutations)
-    this.domObserver.observe(document.documentElement, {
-      childList: true,
-      subtree: true,
-      attributes: false,
-    })
-
-    this.isSetup = true
   }
 
-  private removeGlobalListeners(): void {
-    if (typeof document === "undefined") {
+  private stopPrediction(): void {
+    if (!this.isPredicting) {
       return
     }
 
-    this.isSetup = false
-    this.domObserver?.disconnect()
-    this.domObserver = null
-
+    this.isPredicting = false
     document.removeEventListener("pointermove", this.handlePointerMove)
     this.predictor?.stop()
     this.predictor = null
@@ -806,6 +709,32 @@ export class ForesightManager {
     }
 
     this.pendingPointerEvent = null
+  }
+
+  private startDomObserver(): void {
+    if (typeof document === "undefined") {
+      return
+    }
+
+    this.domObserver = new MutationObserver(this.handleDomMutations)
+    this.domObserver.observe(document.documentElement, { childList: true, subtree: true })
+  }
+
+  private stopDomObserver(): void {
+    this.domObserver?.disconnect()
+    this.domObserver = null
+  }
+
+  private refreshConnection(): void {
+    const isLimitedConnection = hasConnectionLimitations(this._globalSettings.minimumConnectionType)
+    if (isLimitedConnection === this.isLimitedConnection) {
+      return
+    }
+
+    this.isLimitedConnection = isLimitedConnection
+    for (const entry of this.elementEntries.values()) {
+      this.updateElementState(entry, {})
+    }
   }
 
   private handleDomMutations = (mutationsList: MutationRecord[]): void => {
@@ -833,74 +762,8 @@ export class ForesightManager {
     }
 
     for (const entry of this.elementEntries.values()) {
-      if (entry.state.isParked) {
-        if (entry.element.isConnected) {
-          this.resumeReconnected(entry)
-        }
-      } else if (!entry.element.isConnected) {
-        this.parkDisconnected(entry)
-      }
+      this.updateElementState(entry, { isParked: !entry.element.isConnected })
     }
-  }
-
-  /**
-   * Deactivate an element that was detached from the DOM. It is kept in
-   * {@link elementEntries} (still registered) and flagged `isParked` so it can be
-   * resumed when it reconnects.
-   */
-  private parkDisconnected(entry: ForesightElementInternal): void {
-    this.clearReactivateTimeout(entry)
-    this.predictor?.unobserve(entry.element)
-
-    // Preserve `isPredicted`: an element that already fired its callback must stay
-    // "fired" so it is not treated as fresh (and reactivated) when it reconnects.
-    this.updateElementState(entry, {
-      isActive: false,
-      isCallbackRunning: false,
-      isParked: true,
-    })
-  }
-
-  /**
-   * Re-activate a previously parked element once it is back in the DOM. Mirrors
-   * the activation rules used everywhere else: disabled / limited connections stay
-   * inactive, and an element that already fired its callback stays inactive too
-   * (it resumes the same state it had before it detached).
-   */
-  private resumeReconnected(entry: ForesightElementInternal): void {
-    const eligible = canBeActive({ ...entry.state, isParked: false })
-    // Only resume as active if it was active before detaching. A fired element
-    // (isPredicted) was already inactive, so it stays inactive on reconnect.
-    const isActive = eligible && !entry.state.isPredicted
-    if (isActive) {
-      this.initializeGlobalListeners()
-
-      this.predictor?.observe(entry.element)
-    }
-
-    this.updateElementState(entry, { isActive, isParked: false })
-
-    // If it fired with a finite reactivateAfter, resume the reactivation timer that
-    // was cleared when it parked, so the cooldown continues from reconnect.
-    if (eligible && entry.state.isPredicted && entry.state.reactivateAfter !== Infinity) {
-      this.scheduleReactivateTimeout(entry, entry.state.reactivateAfter)
-    }
-  }
-
-  /**
-   * Tear down global listeners only when nothing needs them: no active elements
-   * to predict on, no parked elements waiting to reconnect (which need the
-   * MutationObserver to detect their return), and no elements in a reactivation
-   * cooldown (which need the MutationObserver to park them if they detach).
-   */
-  private removeGlobalListenersIfIdle(): void {
-    for (const { state, reactivateTimeoutId } of this.elementEntries.values()) {
-      if (state.isActive || state.isParked || reactivateTimeoutId !== undefined) {
-        return
-      }
-    }
-
-    this.removeGlobalListeners()
   }
 
   public alterGlobalSettings(props?: Partial<UpdateForsightManagerSettings>): void {
@@ -912,21 +775,16 @@ export class ForesightManager {
     for (const change of changedSettings) {
       switch (change.setting) {
         case "touchDeviceStrategy":
-          if (this.isSetup && this.currentDeviceStrategy === "touch") {
+          if (this.isPredicting && this.currentDeviceStrategy === "touch") {
             this.restartPredictor()
           }
           break
         case "defaultHitSlop":
           this.forceUpdateAllElementBounds()
           break
-        case "minimumConnectionType": {
-          const isLimitedConnection = hasConnectionLimitations(change.newValue)
-          for (const entry of this.elementEntries.values()) {
-            this.setElementEligibility(entry, { isLimitedConnection })
-          }
-          this.removeGlobalListenersIfIdle()
+        case "minimumConnectionType":
+          this.refreshConnection()
           break
-        }
         case "setDataAttributes": {
           const syncAttributes = change.newValue ? applyDataAttributes : removeDataAttributes
           for (const entry of this.elementEntries.values()) {

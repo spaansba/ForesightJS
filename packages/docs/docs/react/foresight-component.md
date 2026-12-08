@@ -47,8 +47,8 @@ To use the [reactive state](./useForesight.md#reactive-state) in this form, pass
 <Foresight
   as="button"
   callback={() => prefetch("/checkout")}
-  className={({ isPredicted }) => (isPredicted ? "predicted" : "")}
-  style={({ isCallbackRunning }) => ({ opacity: isCallbackRunning ? 0.5 : 1 })}
+  className={({ status }) => (status !== "idle" ? "predicted" : "")}
+  style={({ status }) => ({ opacity: status === "running" ? 0.5 : 1 })}
 >
   {({ hitCount }) => <>Checkout ({hitCount})</>}
 </Foresight>
@@ -66,8 +66,8 @@ import { Foresight } from "@foresightjs/react"
 function CheckoutButton() {
   return (
     <Foresight foresightName="checkout" callback={() => prefetch("/checkout")}>
-      {({ elementRef, isPredicted }) => (
-        <button ref={elementRef} className={isPredicted ? "predicted" : ""}>
+      {({ elementRef, status }) => (
+        <button ref={elementRef} className={status !== "idle" ? "predicted" : ""}>
           Checkout
         </button>
       )}

@@ -6,7 +6,7 @@ import {
 import { attachForesight } from "./attachForesight.svelte.js"
 import type { ForesightOptionsInput, ForesightResult } from "./types.js"
 
-const UNREGISTERED = createUnregisteredSnapshot(false)
+const UNREGISTERED = createUnregisteredSnapshot()
 
 /**
  * Registers one element and exposes its reactive state. Call during component

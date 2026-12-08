@@ -1,13 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createUnregisteredSnapshot, type ForesightCallback } from "js.foresight"
 import { createInContext } from "../tests/helpers"
-import {
-  mockState,
-  registerSpy,
-  replaceElementOptionsSpy,
-  unregisterSpy,
-  HOVER_CONTEXT,
-} from "../tests/setup"
+import { mockState, registerSpy, setOptionsSpy, unregisterSpy, HOVER_CONTEXT } from "../tests/setup"
 import { ForesightDirective } from "./ForesightDirective"
 
 const createDirective = (element: HTMLElement | SVGElement = document.createElement("button")) =>
@@ -15,11 +9,11 @@ const createDirective = (element: HTMLElement | SVGElement = document.createElem
 
 beforeEach(() => {
   registerSpy.mockClear()
-  replaceElementOptionsSpy.mockClear()
+  setOptionsSpy.mockClear()
   unregisterSpy.mockClear()
   mockState.listeners = []
   mockState.lastCallbackWrapper = null
-  mockState.currentSnapshot = createUnregisteredSnapshot(false)
+  mockState.currentSnapshot = createUnregisteredSnapshot()
 })
 
 describe("ForesightDirective", () => {
@@ -82,7 +76,7 @@ describe("ForesightDirective", () => {
 
     expect(registerSpy).toHaveBeenCalledTimes(1)
     expect(unregisterSpy).not.toHaveBeenCalled()
-    expect(replaceElementOptionsSpy.mock.calls.at(-1)?.[1].name).toBe("second")
+    expect(setOptionsSpy.mock.calls.at(-1)?.[1].name).toBe("second")
   })
 
   it("forwards the latest callback after an options patch", () => {
@@ -95,7 +89,7 @@ describe("ForesightDirective", () => {
     directive.fsForesight = { callback: second, name: "callback" }
     directive.ngOnChanges()
 
-    const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
+    const fired = { ...createUnregisteredSnapshot(), status: "succeeded" as const }
     mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(first).not.toHaveBeenCalled()
@@ -107,12 +101,12 @@ describe("ForesightDirective", () => {
     directive.fsForesight = vi.fn<ForesightCallback>()
     directive.ngOnChanges()
 
-    expect(directive.state().isPredicted).toBe(false)
+    expect(directive.state().status).toBe("idle")
 
-    mockState.currentSnapshot = { ...createUnregisteredSnapshot(false), isPredicted: true }
+    mockState.currentSnapshot = { ...createUnregisteredSnapshot(), status: "succeeded" }
     mockState.listeners.forEach(listener => listener())
 
-    expect(directive.state().isPredicted).toBe(true)
+    expect(directive.state().status).toBe("succeeded")
   })
 
   it("registers SVG elements", () => {

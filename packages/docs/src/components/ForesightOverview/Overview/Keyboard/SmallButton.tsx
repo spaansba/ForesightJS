@@ -16,9 +16,9 @@ const SmallButton = ({ index }: { index: number }) => {
       className={styles.smallButton}
       id={`button-${index}`}
     >
-      {({ isCallbackRunning, isPredicted, durationMs }) => {
-        const isLoading = isCallbackRunning
-        const isLoaded = isPredicted && !isCallbackRunning
+      {({ status, durationMs }) => {
+        const isLoading = status === "running"
+        const isLoaded = status === "succeeded"
 
         const state = isLoading ? "Fetching..." : isLoaded ? "Fetched" : "Element"
 

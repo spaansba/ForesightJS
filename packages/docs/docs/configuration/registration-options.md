@@ -24,7 +24,7 @@ When registering elements with the `ForesightManager`, you can provide configura
 ```javascript
 const myElement = document.getElementById("my-element")
 
-const { unregister, isLimitedConnection, isRegistered } = ForesightManager.instance.register({
+const { unregister, setOptions, getSnapshot } = ForesightManager.instance.register({
   element: myElement, // Required: The element to monitor
   callback: () => {
     // Required: Function that executes when interaction is predicted
@@ -52,14 +52,16 @@ ForesightManager.instance.updateElementOptions(myElement, {
 })
 ```
 
-To replace all options instead, use `replaceElementOptions`. It takes the same options as `register` and resets every omitted field to its default.
+To replace all options instead, call `setOptions` on the registration. It takes the same options as `register` and resets every omitted field to its default. Calling `register` again for the same element does the same and returns the same registration.
 
 ```javascript
-ForesightManager.instance.replaceElementOptions(myElement, {
+const registration = ForesightManager.instance.register({ element: myElement, callback })
+
+registration.setOptions({
   callback: () => console.log("new callback"),
 })
 ```
 
-The framework integrations use `replaceElementOptions` under the hood: the React hooks, Vue composables/directive, and Angular directive/service/component update the registration in place whenever your options change, and removing an option resets it to its default.
+The framework integrations use `setOptions` under the hood: the React hooks, Vue composables/directive, Svelte attachments and Angular directive/service/component update the registration in place whenever your options change, and removing an option resets it to its default.
 
 <ElementSettings />
