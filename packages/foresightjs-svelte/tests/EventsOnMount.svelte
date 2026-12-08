@@ -9,5 +9,5 @@
 </script>
 
 <a href="/a" {@attach foresight({ callback: () => {} })}>A</a>
-<a href="/b" {@attach result.elementRef}>B</a>
+<a href="/b" {@attach result.attach}>B</a>
 <output>{registered}</output>

@@ -112,12 +112,12 @@
       <EventTarget label="Slow callback" color="bg-amber-200" target={slow} />
       <EventTarget label="Error callback" color="bg-red-200" target={error} />
 
-      <div class="flex flex-col items-center gap-2">
+      <div class="flex flex-col items-center gap-2 w-56">
         {#if toggleableMounted}
           <button
             type="button"
             class="w-28 h-28 flex items-center justify-center text-xs font-medium text-gray-800 border border-gray-300 bg-blue-200 cursor-default select-none"
-            {@attach toggle.elementRef}
+            {@attach toggle.attach}
           >
             Toggleable
           </button>

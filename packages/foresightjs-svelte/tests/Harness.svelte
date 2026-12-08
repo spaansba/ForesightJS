@@ -26,7 +26,7 @@
   {#key key}
     <a
       href="/about"
-      {@attach mode === "hook" ? result.elementRef : foresight(() => ({ callback, ...options }))}
+      {@attach mode === "hook" ? result.attach : foresight(() => ({ callback, ...options }))}
       >About</a
     >
   {/key}

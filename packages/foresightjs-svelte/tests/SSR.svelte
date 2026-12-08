@@ -5,5 +5,5 @@
   useForesightEvent("elementRegistered", () => {})
 </script>
 
-<a href="/about" {@attach result.elementRef}>{String(result.state.isRegistered)}</a>
+<a href="/about" {@attach result.attach}>{String(result.state.isRegistered)}</a>
 <button {@attach foresight({ callback: () => {} })}>Plain</button>

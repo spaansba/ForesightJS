@@ -60,7 +60,7 @@ To configure the element, add more [registration options](./configuration/regist
 
 ## Reading prediction state
 
-When you want to read the element's prediction state, use [`useForesight`](./useForesight.md). It returns the reactive `state` plus an `elementRef` attachment to bind to the element:
+When you want to read the element's prediction state, use [`useForesight`](./useForesight.md). It returns the reactive `state` plus an `attach` function to put on the element:
 
 ```svelte
 <script lang="ts">
@@ -72,7 +72,7 @@ When you want to read the element's prediction state, use [`useForesight`](./use
   })
 </script>
 
-<button {@attach button.elementRef}>
+<button {@attach button.attach}>
   {button.state.isPredicted ? "Predicted!" : "Prefetch"}
 </button>
 ```

@@ -7,8 +7,8 @@ export type ForesightOptions = ForesightRegisterOptionsWithoutElement
 export type ForesightOptionsInput = ForesightOptions | (() => ForesightOptions)
 
 export type ForesightResult = {
-  /** Attach to one element with `{@attach elementRef}`. */
-  elementRef: Attachment
+  /** Attach to one element with `{@attach result.attach}`. */
+  attach: Attachment
   /** Reactive state snapshot. Read it through the result to keep reactivity. */
   readonly state: Readonly<ForesightElementState>
 }

@@ -10,7 +10,7 @@ const UNREGISTERED = createUnregisteredSnapshot(false)
 
 /**
  * Registers one element and exposes its reactive state. Call during component
- * initialization, then `{@attach result.elementRef}` and read `result.state`.
+ * initialization, then `{@attach result.attach}` and read `result.state`.
  */
 export const useForesight = (options: ForesightOptionsInput): ForesightResult => {
   let state = $state.raw<ForesightElementState>(UNREGISTERED)
@@ -20,7 +20,7 @@ export const useForesight = (options: ForesightOptionsInput): ForesightResult =>
     get state() {
       return state
     },
-    elementRef: element => {
+    attach: element => {
       const registration = attachForesight(element, options)
       const sync = () => {
         if (current === registration) {

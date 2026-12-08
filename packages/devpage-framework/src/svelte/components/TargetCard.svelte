@@ -28,7 +28,7 @@
   <button
     type="button"
     class={["flex items-center justify-center size-40 text-white text-sm font-medium", color]}
-    {@attach target.elementRef}
+    {@attach target.attach}
   >
     {label}
   </button>

@@ -14,7 +14,7 @@
       ? "bg-emerald-500 text-white border-emerald-600"
       : "bg-white text-gray-700 border-gray-300",
   ]}
-  {@attach target.elementRef}
+  {@attach target.attach}
 >
   {index}
 </button>

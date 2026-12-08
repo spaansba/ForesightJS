@@ -17,7 +17,7 @@ last_updated:
 
 # useForesight
 
-`useForesight` registers a single element and gives you back its reactive prediction `state`, plus an `elementRef` attachment to bind to the element. Use it over the [`foresight`](./foresight.md) attachment when you want to read state like `isPredicted` in your markup.
+`useForesight` registers a single element and gives you back its reactive prediction `state`, plus an `attach` function to put on the element. Use it over the [`foresight`](./foresight.md) attachment when you want to read state like `isPredicted` in your markup.
 
 ```svelte
 <script lang="ts">
@@ -30,14 +30,14 @@ last_updated:
   })
 </script>
 
-<a {@attach about.elementRef} href="/about" class:predicted={about.state.isPredicted}>About</a>
+<a {@attach about.attach} href="/about" class:predicted={about.state.isPredicted}>About</a>
 ```
 
-Call `useForesight` during component initialization and attach `elementRef` with `{@attach}`. It registers the element when it mounts and unregisters it when the element is removed. If `elementRef` is attached to a new element (for example inside a `{#key}` block), the latest element wins and the state follows it. Like [`foresight`](./foresight.md#on-components), `elementRef` also works on components that spread their props onto an element.
+Call `useForesight` during component initialization and put `{@attach result.attach}` on the element. It registers the element when it mounts and unregisters it when the element is removed. If it is attached to a new element (for example inside a `{#key}` block), the latest element wins and the state follows it. Like [`foresight`](./foresight.md#on-components), `attach` also works on components that spread their props onto an element.
 
 ## Options
 
-The options are the [registration options](./configuration/registration-options.md), minus the `element` (`elementRef` handles that). `callback` is the only required field.
+The options are the [registration options](./configuration/registration-options.md), minus the `element` (`attach` provides that). `callback` is the only required field.
 
 A plain options object is read once. To make options reactive, pass a getter. The registration is updated in place when options change. Each options object describes the full configuration, so omitted fields reset to their defaults:
 
@@ -77,7 +77,7 @@ A plain options object is read once. To make options reactive, pass a getter. Th
   })
 </script>
 
-<a {@attach about.elementRef} href="/about" class:predicted={about.state.isPredicted}>
+<a {@attach about.attach} href="/about" class:predicted={about.state.isPredicted}>
   About
   {#if about.state.isCallbackRunning}…{/if}
 </a>

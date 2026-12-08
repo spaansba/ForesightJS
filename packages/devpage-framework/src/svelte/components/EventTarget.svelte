@@ -10,14 +10,14 @@
   }: { label: string; color: string; target: ForesightResult; children?: Snippet } = $props()
 </script>
 
-<div class="flex flex-col items-center gap-2">
+<div class="flex flex-col items-center gap-2 w-56">
   <button
     type="button"
     class={[
       "w-28 h-28 flex items-center justify-center text-xs font-medium text-gray-800 border border-gray-300 cursor-default select-none",
       color,
     ]}
-    {@attach target.elementRef}
+    {@attach target.attach}
   >
     {label}
   </button>

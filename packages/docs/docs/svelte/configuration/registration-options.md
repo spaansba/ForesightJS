@@ -40,7 +40,7 @@ In Svelte, the registration options are what you pass to the [`foresight`](../fo
   })
 </script>
 
-<a {@attach about.elementRef} href="/about">About</a>
+<a {@attach about.attach} href="/about">About</a>
 ```
 
 The attachment takes the same options:

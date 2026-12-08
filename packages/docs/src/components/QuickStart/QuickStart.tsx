@@ -156,7 +156,7 @@ const button = useForesight({
 })
 </script>
 
-<button {@attach button.elementRef}>Prefetch</button>`,
+<button {@attach button.attach}>Prefetch</button>`,
       },
     ],
   },

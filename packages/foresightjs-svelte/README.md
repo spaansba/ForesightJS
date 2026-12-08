@@ -58,7 +58,7 @@ Need the element's state? Use `useForesight`:
   const about = useForesight({ callback: () => fetch("/about") })
 </script>
 
-<a href="/about" {@attach about.elementRef}>
+<a href="/about" {@attach about.attach}>
   {about.state.isPredicted ? "Predicted" : "About"}
 </a>
 ```

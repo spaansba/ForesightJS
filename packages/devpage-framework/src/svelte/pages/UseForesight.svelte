@@ -97,7 +97,7 @@
   <h1 class="text-xl font-semibold mb-1">useForesight</h1>
   <p class="mb-8 text-sm text-gray-600">
     Pass a plain options object or a getter. Attach with
-    <code>{"{@attach target.elementRef}"}</code> and read <code>target.state</code>.
+    <code>{"{@attach target.attach}"}</code> and read <code>target.state</code>.
   </p>
 
   <section class="border-t border-gray-300 py-8 flex flex-wrap gap-x-6 gap-y-8">
@@ -162,7 +162,7 @@
       </p>
       <ForesightButton
         class="flex items-center justify-center size-40 text-white text-sm font-medium bg-rose-500 hover:bg-rose-600"
-        {@attach composed.elementRef}
+        {@attach composed.attach}
       >
         Hover to predict
       </ForesightButton>
