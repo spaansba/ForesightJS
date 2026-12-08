@@ -15,7 +15,7 @@ import TypeScriptTypes from "../\_partials/\_typescript.mdx"
 
 # TypeScript
 
-`@foresightjs/angular` exports its binding types and common core types such as `ForesightElementState`, `ForesightCallback`, and `ForesightRegisterOptionsWithoutElement`:
+`@foresightjs/angular` exports its binding types and common core types such as `ForesightElementState`, `ForesightCallback`, and `ForesightOptions`:
 
 ```ts
 import type { ForesightOptions, ForesightRegistration } from "@foresightjs/angular"

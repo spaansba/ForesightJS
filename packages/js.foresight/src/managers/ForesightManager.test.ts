@@ -6,7 +6,7 @@ import type {
   ForesightCallback,
   ForesightElement,
   ForesightElementState,
-  ForesightRegisterOptionsWithoutElement,
+  ForesightOptions,
 } from "../types/types"
 
 const device = vi.hoisted(() => ({
@@ -57,7 +57,7 @@ const createNodeList = (count: number) => {
   return container.querySelectorAll<ForesightElement>(".foresight-item")
 }
 
-const setup = (options: Partial<ForesightRegisterOptionsWithoutElement> = {}) => {
+const setup = (options: Partial<ForesightOptions> = {}) => {
   const manager = ForesightManager.initialize()
   const element = createElement()
   const callback = vi.fn<ForesightCallback>()

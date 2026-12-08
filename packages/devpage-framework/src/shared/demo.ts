@@ -1,8 +1,4 @@
-import {
-  ForesightManager,
-  type ForesightElementState,
-  type ForesightRegisterOptionsWithoutElement,
-} from "js.foresight"
+import { ForesightManager, type ForesightElementState, type ForesightOptions } from "js.foresight"
 import { createStore } from "./store"
 
 const FLAG_DEFAULTS = {
@@ -55,7 +51,7 @@ export type ButtonSpec = {
   className: string
   label: string
   labelClass?: string
-  options: ForesightRegisterOptionsWithoutElement
+  options: ForesightOptions
 }
 
 type ButtonLook = Omit<ButtonSpec, "options" | "label"> & { label?: string }
@@ -68,7 +64,7 @@ type Card = {
   toggle?: Toggle
   mounted?: (state: DemoState) => boolean
   visible?: (state: DemoState) => boolean
-  button: (state: DemoState) => ButtonLook & { options: ForesightRegisterOptionsWithoutElement }
+  button: (state: DemoState) => ButtonLook & { options: ForesightOptions }
 }
 
 export type Section = { title: string; toggle?: Toggle; cards: Card[] }

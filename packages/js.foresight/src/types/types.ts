@@ -110,7 +110,7 @@ export type ForesightRegisterResult = {
    * Replaces all options of the registration. Omitted options reset to their
    * registration defaults. No-op once the element is unregistered.
    */
-  setOptions: (options: ForesightRegisterOptionsWithoutElement) => void
+  setOptions: (options: ForesightOptions) => void
   /**
    * Subscribe to logical state changes for this element. Never fires for
    * geometry-only changes (scroll/resize), use `subscribeToBounds` for those.
@@ -159,11 +159,7 @@ export type ForesightHandle = {
    * emitting a state update). When detached, stores the options for the next
    * `attach()`.
    */
-  setOptions: (
-    options:
-      | ForesightRegisterOptionsWithoutElement
-      | ((prev: ForesightRegisterOptionsWithoutElement) => ForesightRegisterOptionsWithoutElement)
-  ) => void
+  setOptions: (options: ForesightOptions | ((prev: ForesightOptions) => ForesightOptions)) => void
   /**
    * Re-arms a settled (`succeeded` / `failed`) element so prediction can fire
    * again without waiting for `reactivateAfter`. No-op while detached.
@@ -337,22 +333,22 @@ export type UpdateForsightManagerSettings = BaseForesightManagerSettings & {
 /**
  * Type used to register elements to the foresight manager
  */
-export type ForesightRegisterOptions = ForesightRegisterOptionsWithoutElement & {
+export type ForesightRegisterOptions = ForesightOptions & {
   element: ForesightElement
 }
 
-export type ForesightRegisterNodeListOptions = ForesightRegisterOptionsWithoutElement & {
+export type ForesightRegisterNodeListOptions = ForesightOptions & {
   element: NodeListOf<ForesightElement>
 }
 
 /**
- * Use full for if you want to create a custom button component in a modern framework (for example React).
- * And you want to have the ForesightRegisterOptions used in ForesightManager.instance.register({})
- * without the element as the element will be the ref of the component.
+ * Registration options without the DOM `element`. Used by {@link createForesightHandle},
+ * `setOptions()`, `updateElementOptions()`, and all framework bindings (`useForesight`,
+ * `<Foresight>`, `foresight`, `[fsForesight]`).
  *
- * @link https://foresightjs.com/docs/getting_started/typescript#foresightregisteroptionswithoutelement
+ * @link https://foresightjs.com/docs/getting_started/typescript#foresightoptions
  */
-export type ForesightRegisterOptionsWithoutElement = {
+export type ForesightOptions = {
   callback: ForesightCallback
   hitSlop?: HitSlop
   name?: string

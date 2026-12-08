@@ -33,7 +33,7 @@ import type {
   ForesightManagerSettings,
   ForesightRegisterNodeListOptions,
   ForesightRegisterOptions,
-  ForesightRegisterOptionsWithoutElement,
+  ForesightOptions,
   ForesightRegisterResult,
   UpdateForsightManagerSettings,
 } from "../types/types"
@@ -324,7 +324,7 @@ export class ForesightManager {
    */
   public updateElementOptions(
     element: ForesightElement,
-    options: Partial<ForesightRegisterOptionsWithoutElement>
+    options: Partial<ForesightOptions>
   ): ForesightElementState {
     const entry = this.elementEntries.get(element)
     if (!entry) {
@@ -334,10 +334,7 @@ export class ForesightManager {
     return this.patchElementOptions(entry, options)
   }
 
-  private setElementOptions(
-    entry: ForesightElementInternal,
-    options: ForesightRegisterOptionsWithoutElement
-  ): void {
+  private setElementOptions(entry: ForesightElementInternal, options: ForesightOptions): void {
     this.patchElementOptions(
       entry,
       resolveElementOptions(
@@ -349,7 +346,7 @@ export class ForesightManager {
 
   private patchElementOptions(
     entry: ForesightElementInternal,
-    options: Partial<ForesightRegisterOptionsWithoutElement>
+    options: Partial<ForesightOptions>
   ): ForesightElementState {
     if (options.callback) {
       entry.callback = options.callback

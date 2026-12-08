@@ -4,7 +4,7 @@ import type {
   ForesightElementState,
   ForesightMeta,
   ForesightRegisterOptions,
-  ForesightRegisterOptionsWithoutElement,
+  ForesightOptions,
   HitSlop,
 } from "../types/types"
 import { normalizeHitSlop } from "./rectAndHitSlop"
@@ -47,7 +47,7 @@ export const resolveElementOptions = (
     hitSlop: options.hitSlop !== undefined ? normalizeHitSlop(options.hitSlop) : defaultHitSlop,
     reactivateAfter: options.reactivateAfter ?? DEFAULT_REACTIVATE_AFTER,
     enabled: options.enabled !== false,
-  }) satisfies Required<ForesightRegisterOptionsWithoutElement>
+  }) satisfies Required<ForesightOptions>
 
 /**
  * Creates the internal record for a newly registered element, including the

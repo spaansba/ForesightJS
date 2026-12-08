@@ -34,7 +34,7 @@ The integration only handles link prefetching. For everything else (custom callb
 It is a thin wrapper over `ForesightManager.instance.register` that accepts a CSS selector or an element:
 
 ```ts
-registerForesight(target: string | Element, options: ForesightRegisterOptionsWithoutElement): ForesightRegisterResult[]
+registerForesight(target: string | Element, options: ForesightOptions): ForesightRegisterResult[]
 ```
 
 A selector registers every matching element with the same options. The options are the regular [registration options](./configuration/registration-options.md), `callback` is the only required field. Each returned [`ForesightRegisterResult`](./configuration/registration-options.md#registration-return-value) contains the element's state snapshot plus `unregister`, `subscribe`, and `getSnapshot`.

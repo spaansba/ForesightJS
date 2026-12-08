@@ -3,7 +3,7 @@ import type {
   ForesightCallback,
   ForesightElementState,
   ForesightRegisterOptions,
-  ForesightRegisterOptionsWithoutElement,
+  ForesightOptions,
   ForesightCallbackContext,
 } from "js.foresight"
 
@@ -22,8 +22,7 @@ export const mockState = {
 const EMPTY_RECT = { top: 0, left: 0, right: 0, bottom: 0 }
 
 export const registerSpy = vi.fn<(opts: ForesightRegisterOptions) => void>()
-export const setOptionsSpy =
-  vi.fn<(element: unknown, opts: ForesightRegisterOptionsWithoutElement) => void>()
+export const setOptionsSpy = vi.fn<(element: unknown, opts: ForesightOptions) => void>()
 export const unregisterSpy = vi.fn<() => void>()
 /* oxlint-disable @typescript-eslint/no-explicit-any */
 export const addEventListenerSpy =
@@ -63,7 +62,7 @@ vi.mock("js.foresight", async importOriginal => {
           mockState.registeredElements.delete(opts.element)
           unregisterSpy()
         },
-        setOptions: (next: ForesightRegisterOptionsWithoutElement) => {
+        setOptions: (next: ForesightOptions) => {
           if (!mockState.registeredElements.has(opts.element)) {
             return
           }

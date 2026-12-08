@@ -1,6 +1,6 @@
-import type { ForesightElementState, ForesightRegisterOptionsWithoutElement } from "js.foresight"
+import type { ForesightElementState, ForesightOptions } from "js.foresight"
 
-export type ForesightOptions = ForesightRegisterOptionsWithoutElement
+export type { ForesightOptions }
 
 export type ForesightResult<T extends HTMLElement> = ForesightElementState & {
   elementRef: (node: T | null) => void

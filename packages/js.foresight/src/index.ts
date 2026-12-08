@@ -17,7 +17,7 @@ export type {
   ForesightCallbackContext,
   ForesightRegisterOptions,
   ForesightRegisterNodeListOptions,
-  ForesightRegisterOptionsWithoutElement,
+  ForesightOptions,
   ForesightEvent,
   ForesightEventMap,
   ElementRegisteredEvent,

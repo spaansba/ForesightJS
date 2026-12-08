@@ -33,14 +33,12 @@ This wrapper accepts string `href` values. Include query parameters in the strin
 
 ```tsx
 "use client"
-import { useForesight, type ForesightRegisterOptionsWithoutElement } from "@foresightjs/react"
+import { useForesight, type ForesightOptions } from "@foresightjs/react"
 import Link, { type LinkProps } from "next/link"
 import { useRouter } from "next/navigation"
 
 interface ForesightLinkProps
-  extends
-    Omit<LinkProps, "prefetch" | "href">,
-    Omit<ForesightRegisterOptionsWithoutElement, "callback"> {
+  extends Omit<LinkProps, "prefetch" | "href">, Omit<ForesightOptions, "callback"> {
   href: string
   children: React.ReactNode
   className?: string

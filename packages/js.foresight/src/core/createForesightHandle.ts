@@ -5,7 +5,7 @@ import type {
   ForesightElement,
   ForesightElementState,
   ForesightHandle,
-  ForesightRegisterOptionsWithoutElement,
+  ForesightOptions,
   ForesightRegisterResult,
 } from "../types/types"
 
@@ -21,7 +21,7 @@ type Binding = {
  * `ForesightManager.instance` or the DOM until `attach(element)` is called).
  */
 export const createForesightHandle = (
-  initialOptions: ForesightRegisterOptionsWithoutElement,
+  initialOptions: ForesightOptions,
   manager?: ForesightManager
 ): ForesightHandle => {
   let currentOptions = { ...initialOptions }

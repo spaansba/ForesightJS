@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, shallowRef } from "vue"
-import { useForesight, type ForesightRegisterOptionsWithoutElement } from "@foresightjs/vue"
+import { useForesight, type ForesightOptions } from "@foresightjs/vue"
 import { demoState, statsRows } from "../../shared/demo"
 import Rows from "../Rows.vue"
 import { useStore } from "../useStore"
@@ -9,8 +9,8 @@ const state = useStore(demoState)
 
 const fixed = reactive(useForesight({ callback: () => {}, name: "fixed-options" }))
 
-const optionsA: ForesightRegisterOptionsWithoutElement = { callback: () => {}, name: "ref-a" }
-const optionsB: ForesightRegisterOptionsWithoutElement = { callback: () => {}, name: "ref-b" }
+const optionsA: ForesightOptions = { callback: () => {}, name: "ref-a" }
+const optionsB: ForesightOptions = { callback: () => {}, name: "ref-b" }
 const swappable = shallowRef(optionsA)
 const swapped = reactive(useForesight(swappable))
 

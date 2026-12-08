@@ -15,10 +15,10 @@ import TypeScriptTypes from "../\_partials/\_typescript.mdx"
 
 # TypeScript
 
-`@foresightjs/vue` exports its binding types and common core types such as `ForesightElementState`, `ForesightCallback`, and `ForesightRegisterOptionsWithoutElement`:
+`@foresightjs/vue` exports its binding types and common core types such as `ForesightElementState`, `ForesightCallback`, and `ForesightOptions`:
 
 ```ts
-import type { ForesightRegisterOptionsWithoutElement } from "@foresightjs/vue"
+import type { ForesightOptions } from "@foresightjs/vue"
 ```
 
 Other core types come from `js.foresight` directly:
