@@ -1,7 +1,6 @@
 // react-scan must load before React does. React is imported lazily in
 // mountReact(), so importing react-scan here keeps it first.
 import { scan, setOptions } from "react-scan"
-import "./index.css"
 import { ForesightManager } from "js.foresight"
 import { ForesightDevtools } from "js.foresight-devtools"
 import { getReactivateAfter, setReactivateAfter, triggerReset } from "./shared/controls"
