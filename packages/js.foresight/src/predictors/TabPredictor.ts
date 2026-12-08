@@ -31,7 +31,7 @@ export const startTabPredictor = (ctx: PredictorContext, signal: AbortSignal) =>
       }
 
       const entry = ctx.elements.get(element)
-      if (entry && entry.state.isActive) {
+      if (entry) {
         ctx.callCallback(entry, { kind: "tab", subType })
       }
     }

@@ -16,7 +16,6 @@ export const createScrollPredictor = (
 ) => {
   // Reused across the batch to avoid allocating a point per scroll change
   const predictedScrollPoint: Point = { x: 0, y: 0 }
-  let hasPredictedScrollPoint = false
   let scrollDirection: Exclude<ScrollDirection, "none"> | null = null
 
   // Pre-allocated event object to avoid creating a new object every scroll frame
@@ -34,11 +33,11 @@ export const createScrollPredictor = (
         return
       }
 
-      // ONCE per position-change batch we lock in a real scroll direction.
-      // A "none" element (e.g. position:fixed) does not move, so we must keep
-      // probing later elements instead of caching "none" for the whole batch.
-      // entry.bounds still holds the PRE-scroll rect here - the desktop predictor only
-      // updates bounds after this runs (see handlePositionChange ordering).
+      // ONCE per position-change batch we lock in a real scroll direction and
+      // predicted point. A "none" element (e.g. position:fixed) does not move,
+      // so we must keep probing later elements instead of caching "none".
+      // entry.bounds still holds the PRE-scroll rect here - the desktop predictor
+      // only updates bounds after this runs.
       if (!scrollDirection) {
         const direction = getScrollDirection(entry.bounds.originalRect, newRect)
         if (direction === "none") {
@@ -46,17 +45,12 @@ export const createScrollPredictor = (
         }
 
         scrollDirection = direction
-      }
-
-      // ONCE per position-change batch we decide the predicted scroll point
-      if (!hasPredictedScrollPoint) {
         predictNextScrollPosition(
           currentPoint,
           scrollDirection,
           ctx.settings.scrollMargin,
           predictedScrollPoint
         )
-        hasPredictedScrollPoint = true
       }
 
       if (
@@ -67,17 +61,11 @@ export const createScrollPredictor = (
     },
 
     endBatch(): void {
-      if (
-        scrollDirection &&
-        hasPredictedScrollPoint &&
-        ctx.hasListeners("scrollTrajectoryUpdate")
-      ) {
+      if (scrollDirection) {
         scrollTrajectoryEvent.scrollDirection = scrollDirection
         ctx.emit(scrollTrajectoryEvent)
+        scrollDirection = null
       }
-
-      scrollDirection = null
-      hasPredictedScrollPoint = false
     },
   }
 }

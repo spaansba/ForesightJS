@@ -64,6 +64,12 @@ export const startDesktopPredictor = (ctx: PredictorContext): Predictor => {
     }
   })
 
+  const listenForFirstTab = () =>
+    document.addEventListener("keydown", handleFirstTab, {
+      signal: abortController.signal,
+      passive: true,
+    })
+
   const handleFirstTab = (e: KeyboardEvent) => {
     if (e.key !== "Tab" || !ctx.settings.enableTabPrediction) {
       return
@@ -71,32 +77,36 @@ export const startDesktopPredictor = (ctx: PredictorContext): Predictor => {
 
     document.removeEventListener("keydown", handleFirstTab)
 
-    void import("./TabPredictor").then(({ startTabPredictor }) => {
-      if (abortController.signal.aborted) {
-        return
-      }
+    void import("./TabPredictor").then(
+      ({ startTabPredictor }) => {
+        if (abortController.signal.aborted) {
+          return
+        }
 
-      tabPredictor = startTabPredictor(ctx, abortController.signal)
+        tabPredictor = startTabPredictor(ctx, abortController.signal)
 
-      const focused = document.activeElement
-      if (
-        ctx.settings.enableTabPrediction &&
-        focused instanceof HTMLElement &&
-        focused !== document.body
-      ) {
-        tabPredictor.predict(focused, e.shiftKey)
+        const focused = document.activeElement
+        if (
+          ctx.settings.enableTabPrediction &&
+          focused instanceof HTMLElement &&
+          focused !== document.body
+        ) {
+          tabPredictor.predict(focused, e.shiftKey)
+        }
+      },
+      () => {
+        if (!abortController.signal.aborted) {
+          listenForFirstTab()
+        }
       }
-    })
+    )
   }
 
-  document.addEventListener("keydown", handleFirstTab, {
-    signal: abortController.signal,
-    passive: true,
-  })
+  listenForFirstTab()
 
   return {
-    observe: element => positionObserver.observe(element),
-    unobserve: element => positionObserver.unobserve(element),
+    observe: positionObserver.observe,
+    unobserve: positionObserver.unobserve,
     stop: () => {
       abortController.abort()
       positionObserver.disconnect()

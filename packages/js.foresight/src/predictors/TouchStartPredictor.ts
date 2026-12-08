@@ -5,31 +5,20 @@ import type { Predictor, PredictorContext } from "./types"
 export const startTouchStartPredictor = (ctx: PredictorContext): Predictor => {
   const abortController = new AbortController()
 
-  const unobserve = (element: ForesightElement) => {
-    if (element instanceof HTMLElement) {
-      element.removeEventListener("pointerdown", handleTouchStart)
-    }
-  }
-
-  const handleTouchStart = (e: PointerEvent) => {
-    const element = e.currentTarget as ForesightElement
-    const data = ctx.elements.get(element)
-
+  const handleTouchStart = (e: Event) => {
+    const data = ctx.elements.get(e.currentTarget as ForesightElement)
     if (data) {
       ctx.callCallback(data, { kind: "touch" })
-      unobserve(element)
     }
   }
 
   return {
-    observe: element => {
-      if (element instanceof HTMLElement) {
-        element.addEventListener("pointerdown", handleTouchStart, {
-          signal: abortController.signal,
-        })
-      }
-    },
-    unobserve,
+    observe: element =>
+      element.addEventListener("pointerdown", handleTouchStart, {
+        signal: abortController.signal,
+        once: true,
+      }),
+    unobserve: element => element.removeEventListener("pointerdown", handleTouchStart),
     stop: () => abortController.abort(),
   }
 }

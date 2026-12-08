@@ -120,7 +120,6 @@ export class ForesightManager {
       scannableElements: this.scannableElements,
       callCallback: this.callCallback.bind(this),
       emit: this.eventEmitter.emit.bind(this.eventEmitter),
-      hasListeners: this.eventEmitter.hasListeners.bind(this.eventEmitter),
       updateElementState: this.updateElementState.bind(this),
       updateElementBounds: this.updateElementBounds.bind(this),
       settings: this._globalSettings,
@@ -180,11 +179,7 @@ export class ForesightManager {
     listener: () => void
   ): (() => void) | undefined {
     const entry = this.elementEntries.get(element)
-    if (!entry) {
-      return undefined
-    }
-
-    return this.makeSubscribe(entry, "subscribers")(listener)
+    return entry && this.makeSubscribe(entry, "subscribers")(listener)
   }
 
   /**
@@ -199,11 +194,7 @@ export class ForesightManager {
     listener: () => void
   ): (() => void) | undefined {
     const entry = this.elementEntries.get(element)
-    if (!entry) {
-      return undefined
-    }
-
-    return this.makeSubscribe(entry, "boundsSubscribers")(listener)
+    return entry && this.makeSubscribe(entry, "boundsSubscribers")(listener)
   }
 
   /**
@@ -407,6 +398,24 @@ export class ForesightManager {
     }
   }
 
+  private notifySubscribers(
+    subscribers: Set<() => void> | undefined,
+    label: string,
+    name: string
+  ): void {
+    if (!subscribers) {
+      return
+    }
+
+    for (const listener of subscribers) {
+      try {
+        listener()
+      } catch (error) {
+        console.error(`Error in ${label} for ${name}:`, error)
+      }
+    }
+  }
+
   /**
    * The single write path for element state. Merges the patch into the stored
    * inputs, derives `isActive` and applies every side effect. An empty patch
@@ -435,16 +444,7 @@ export class ForesightManager {
 
     entry.state = next
     this.applyStateEffects(entry, current, next)
-
-    if (entry.subscribers) {
-      for (const listener of entry.subscribers) {
-        try {
-          listener()
-        } catch (error) {
-          console.error(`Error in element subscriber for ${next.name}:`, error)
-        }
-      }
-    }
+    this.notifySubscribers(entry.subscribers, "element subscriber", next.name)
 
     return next
   }
@@ -483,8 +483,11 @@ export class ForesightManager {
 
     if (next.isActive) {
       this.activeCount++
-      this.startPrediction()
-      this.predictor?.observe(entry.element)
+      if (this.isPredicting) {
+        this.predictor?.observe(entry.element)
+      } else {
+        this.startPrediction()
+      }
     } else {
       this.activeCount--
       this.predictor?.unobserve(entry.element)
@@ -513,15 +516,7 @@ export class ForesightManager {
     }
 
     entry.bounds = next
-    if (entry.boundsSubscribers) {
-      for (const listener of entry.boundsSubscribers) {
-        try {
-          listener()
-        } catch (error) {
-          console.error(`Error in element bounds subscriber for ${entry.state.name}:`, error)
-        }
-      }
-    }
+    this.notifySubscribers(entry.boundsSubscribers, "element bounds subscriber", entry.state.name)
 
     return next
   }
@@ -647,10 +642,13 @@ export class ForesightManager {
   private restartPredictor(): void {
     this.predictor?.stop()
     this.predictor = startPredictor(this.currentDeviceStrategy, this.predictorContext)
+    if (!this.predictor) {
+      return
+    }
 
     for (const [element, entry] of this.elementEntries) {
       if (entry.state.isActive) {
-        this.predictor?.observe(element)
+        this.predictor.observe(element)
       }
     }
   }
@@ -658,19 +656,23 @@ export class ForesightManager {
   private handlePointerMove = (e: PointerEvent): void => {
     this.pendingPointerEvent = e
 
-    if (e.pointerType !== this.currentDeviceStrategy) {
+    if (e.pointerType && e.pointerType !== this.currentDeviceStrategy) {
+      const prevStrategy = this.currentDeviceStrategy
+      const nextStrategy = e.pointerType as CurrentDeviceStrategy
       this.eventEmitter.emit({
         type: "deviceStrategyChanged",
         timestamp: Date.now(),
-        newStrategy: e.pointerType as CurrentDeviceStrategy,
-        oldStrategy: this.currentDeviceStrategy,
+        newStrategy: nextStrategy,
+        oldStrategy: prevStrategy,
       })
 
-      this.currentDeviceStrategy = e.pointerType as CurrentDeviceStrategy
-      this.restartPredictor()
+      this.currentDeviceStrategy = nextStrategy
+      if ((prevStrategy === "touch") !== (nextStrategy === "touch")) {
+        this.restartPredictor()
+      }
     }
 
-    if (this.rafId) {
+    if (this.rafId || !this.predictor?.onPointerMove) {
       return
     }
 
@@ -744,20 +746,11 @@ export class ForesightManager {
 
     this.predictor?.invalidateTabCache?.()
 
-    let hasChildListChange = false
-    for (let i = 0; i < mutationsList.length; i++) {
-      const mutation = mutationsList[i]
-      if (
-        mutation &&
-        mutation.type === "childList" &&
-        (mutation.removedNodes.length > 0 || mutation.addedNodes.length > 0)
-      ) {
-        hasChildListChange = true
-        break
-      }
-    }
-
-    if (!hasChildListChange) {
+    if (
+      !mutationsList.some(
+        m => m.type === "childList" && (m.removedNodes.length > 0 || m.addedNodes.length > 0)
+      )
+    ) {
       return
     }
 

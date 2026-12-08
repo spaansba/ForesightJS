@@ -33,7 +33,6 @@ const setupPredictor = (entries: ForesightElementInternal[]) => {
     scannableElements,
     callCallback,
     emit,
-    hasListeners: vi.fn(() => true),
     updateElementState: vi.fn(),
     updateElementBounds: vi.fn(),
     settings: {

@@ -697,7 +697,7 @@ describe("ForesightManager", () => {
     })
 
     it("only keeps the latest device strategy predictor", async () => {
-      const { manager, element, callback } = setup()
+      const { element, callback } = setup()
       await settle()
 
       pointerMove(-999, -999, "touch")
@@ -706,6 +706,53 @@ describe("ForesightManager", () => {
 
       element.dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch" }))
       expect(callback).not.toHaveBeenCalled()
+    })
+
+    it("keeps the desktop predictor alive when switching between mouse and pen", async () => {
+      const { manager } = setup()
+      await settle()
+
+      const initialObserver = [...positionObservers][0]
+      const strategyListener = vi.fn()
+      manager.addEventListener("deviceStrategyChanged", strategyListener)
+
+      pointerMove(10, 10, "pen")
+      await settle()
+
+      expect(strategyListener).toHaveBeenCalledWith(
+        expect.objectContaining({ oldStrategy: "mouse", newStrategy: "pen" })
+      )
+      expect([...positionObservers][0]).toBe(initialObserver)
+    })
+
+    it("does not schedule animation frames for pointermove on touch devices", async () => {
+      const manager = ForesightManager.initialize({ touchDeviceStrategy: "onTouchStart" })
+      manager.register({ element: createElement(), callback: vi.fn() })
+      await settle()
+
+      pointerMove(10, 10, "touch")
+      await settle()
+
+      const rafSpy = vi.spyOn(globalThis, "requestAnimationFrame")
+      pointerMove(20, 20, "touch")
+
+      expect(rafSpy).not.toHaveBeenCalled()
+      rafSpy.mockRestore()
+    })
+
+    it("triggers onTouchStart for SVG elements", async () => {
+      const manager = ForesightManager.initialize({ touchDeviceStrategy: "onTouchStart" })
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
+      document.body.appendChild(svg)
+      const callback = vi.fn<ForesightCallback>()
+      manager.register({ element: svg, callback })
+      await settle()
+
+      pointerMove(0, 0, "touch")
+      svg.dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch" }))
+
+      expect(callback).toHaveBeenCalledTimes(1)
+      expect(callback.mock.calls[0]?.[1].hitType).toEqual({ kind: "touch" })
     })
 
     it("does not predict tab focus before the user presses Tab", async () => {

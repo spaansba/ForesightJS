@@ -31,7 +31,6 @@ const setupPredictor = (currentPoint = { x: 150, y: 150 }) => {
     scannableElements: new Set<ForesightElementInternal>(),
     callCallback,
     emit: vi.fn(),
-    hasListeners: vi.fn(() => false),
     updateElementState: vi.fn(),
     updateElementBounds: vi.fn(),
     settings: {

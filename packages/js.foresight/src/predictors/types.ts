@@ -14,7 +14,6 @@ export type PredictorContext = {
   scannableElements: ReadonlySet<ForesightElementInternal>
   settings: ForesightManagerSettings
   emit: ForesightEventEmitter["emit"]
-  hasListeners: ForesightEventEmitter["hasListeners"]
   callCallback: (entry: ForesightElementInternal, hitType: CallbackHitType) => void
   updateElementState: (
     entry: ForesightElementInternal,

@@ -51,9 +51,7 @@ export const createMousePredictor = (
       }
     }
 
-    if (ctx.hasListeners("mouseTrajectoryUpdate")) {
-      mouseTrajectoryEvent.predictionEnabled = enablePrediction
-      ctx.emit(mouseTrajectoryEvent)
-    }
+    mouseTrajectoryEvent.predictionEnabled = enablePrediction
+    ctx.emit(mouseTrajectoryEvent)
   }
 }
