@@ -1,4 +1,11 @@
 import {
+  DEFAULT_ENABLE_MOUSE_PREDICTION,
+  DEFAULT_ENABLE_SCROLL_PREDICTION,
+  DEFAULT_ENABLE_TAB_PREDICTION,
+  DEFAULT_HITSLOP,
+  DEFAULT_SCROLL_MARGIN,
+  DEFAULT_TAB_OFFSET,
+  DEFAULT_TRAJECTORY_PREDICTION_TIME,
   MAX_SCROLL_MARGIN,
   MAX_TAB_OFFSET,
   MAX_TRAJECTORY_PREDICTION_TIME,
@@ -9,72 +16,80 @@ import {
 import { areRectsEqual, normalizeHitSlop } from "../helpers/rectAndHitSlop"
 import type {
   ForesightManagerSettings,
+  HitSlop,
   NumericSettingKeys,
+  Rect,
   UpdatedManagerSetting,
   UpdateForsightManagerSettings,
 } from "../types/types"
 
-const NUMERIC_SETTING_RANGES = {
+const NUMERIC_RANGES = {
   trajectoryPredictionTime: [MIN_TRAJECTORY_PREDICTION_TIME, MAX_TRAJECTORY_PREDICTION_TIME],
   scrollMargin: [MIN_SCROLL_MARGIN, MAX_SCROLL_MARGIN],
   tabOffset: [MIN_TAB_OFFSET, MAX_TAB_OFFSET],
-} satisfies Record<NumericSettingKeys, [min: number, max: number]>
+} satisfies Record<NumericSettingKeys, readonly [min: number, max: number]>
 
-const NUMERIC_SETTING_KEYS = Object.keys(NUMERIC_SETTING_RANGES) as NumericSettingKeys[]
+export const createSettings = (
+  initial?: Partial<UpdateForsightManagerSettings>
+): ForesightManagerSettings => {
+  const settings: ForesightManagerSettings = {
+    enableMousePrediction: DEFAULT_ENABLE_MOUSE_PREDICTION,
+    enableScrollPrediction: DEFAULT_ENABLE_SCROLL_PREDICTION,
+    enableTabPrediction: DEFAULT_ENABLE_TAB_PREDICTION,
+    trajectoryPredictionTime: DEFAULT_TRAJECTORY_PREDICTION_TIME,
+    scrollMargin: DEFAULT_SCROLL_MARGIN,
+    tabOffset: DEFAULT_TAB_OFFSET,
+    defaultHitSlop: normalizeHitSlop(DEFAULT_HITSLOP),
+    touchDeviceStrategy: "onTouchStart",
+    minimumConnectionType: "3g",
+    setDataAttributes: true,
+  }
 
-const PLAIN_SETTING_KEYS = [
-  "enableMousePrediction",
-  "enableScrollPrediction",
-  "enableTabPrediction",
-  "setDataAttributes",
-  "touchDeviceStrategy",
-  "minimumConnectionType",
-] satisfies Exclude<keyof ForesightManagerSettings, NumericSettingKeys | "defaultHitSlop">[]
+  applySettingsChanges(settings, initial)
+  return settings
+}
 
 /**
- * Apply settings changes at runtime. Numeric settings are clamped to their
- * range. Returns the list of changed settings; the caller derives which side
- * effects to run from the set of changed keys.
+ * Apply settings changes in-place, clamping numeric settings to their valid
+ * ranges and normalizing `defaultHitSlop`. Returns only the settings whose
+ * value actually changed.
  */
 export const applySettingsChanges = (
   settings: ForesightManagerSettings,
-  props: Partial<UpdateForsightManagerSettings> | undefined
+  props?: Partial<UpdateForsightManagerSettings>
 ): UpdatedManagerSetting[] => {
-  const changedSettings: UpdatedManagerSetting[] = []
-
+  const changes: UpdatedManagerSetting[] = []
   if (!props) {
-    return changedSettings
+    return changes
   }
 
-  const apply = <K extends keyof ForesightManagerSettings>(
-    setting: K,
-    newValue: ForesightManagerSettings[K] | undefined
-  ): void => {
-    const oldValue = settings[setting]
-    if (newValue === undefined || newValue === oldValue) {
-      return
+  for (const key in props) {
+    const raw = props[key as keyof UpdateForsightManagerSettings]
+    if (!Object.hasOwn(settings, key) || raw === undefined) {
+      continue
     }
 
-    settings[setting] = newValue
-    changedSettings.push({ setting, oldValue, newValue } as UpdatedManagerSetting)
-  }
+    const oldValue = settings[key as keyof ForesightManagerSettings]
+    let newValue: unknown = raw
 
-  for (const key of NUMERIC_SETTING_KEYS) {
-    const value = props[key]
-    const [min, max] = NUMERIC_SETTING_RANGES[key]
-    apply(key, value === undefined ? value : Math.min(Math.max(value, min), max))
-  }
-
-  for (const key of PLAIN_SETTING_KEYS) {
-    apply(key, props[key])
-  }
-
-  if (props.defaultHitSlop !== undefined) {
-    const normalized = normalizeHitSlop(props.defaultHitSlop)
-    if (!areRectsEqual(settings.defaultHitSlop, normalized)) {
-      apply("defaultHitSlop", normalized)
+    if (key === "defaultHitSlop") {
+      newValue = normalizeHitSlop(raw as HitSlop)
+      if (areRectsEqual(oldValue as Rect, newValue as Rect)) {
+        continue
+      }
+    } else {
+      const range = NUMERIC_RANGES[key as NumericSettingKeys]
+      if (range) {
+        newValue = Math.min(Math.max(raw as number, range[0]), range[1])
+      }
+      if (newValue === oldValue) {
+        continue
+      }
     }
+
+    ;(settings as Record<string, unknown>)[key] = newValue
+    changes.push({ setting: key, oldValue, newValue } as UpdatedManagerSetting)
   }
 
-  return changedSettings
+  return changes
 }
