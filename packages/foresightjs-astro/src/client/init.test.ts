@@ -104,6 +104,36 @@ describe("initForesight", () => {
     expect(registerSpy).toHaveBeenCalledTimes(1)
   })
 
+  it("skips same-page hash and self links in takeover mode while keeping cross-page hash links", async () => {
+    addLink("#section")
+    addLink("#")
+    addLink(`${location.pathname}#top`)
+    addLink(location.pathname)
+    const crossPageHash = addLink("/other#section")
+    const queryLink = addLink("?tab=2")
+
+    const { initForesight } = await importInit()
+
+    initForesight({ prefetchAll: true, defaultStrategy: "foresight" })
+
+    expect(registerSpy).toHaveBeenCalledTimes(2)
+    expect(registerSpy.mock.calls.map(call => call[0].element)).toEqual([crossPageHash, queryLink])
+  })
+
+  it("skips download links", async () => {
+    addLink("/report.pdf", { download: "" })
+    addLink("/archive.zip", { download: "archive.zip" })
+    addLink("/explicit.pdf", { download: "", "data-astro-prefetch": "foresight" })
+    const normal = addLink("/about")
+
+    const { initForesight } = await importInit()
+
+    initForesight({ prefetchAll: true, defaultStrategy: "foresight" })
+
+    expect(registerSpy).toHaveBeenCalledTimes(1)
+    expect(registerSpy.mock.calls[0][0].element).toBe(normal)
+  })
+
   it("re-scans after astro:page-load without double registering", async () => {
     addLink("/a", { "data-astro-prefetch": "foresight" })
 

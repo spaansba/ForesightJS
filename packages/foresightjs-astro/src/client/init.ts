@@ -31,6 +31,8 @@ export const initForesight = (options: ForesightClientOptions = {}): void => {
       if (
         manager.registeredElements.has(anchor) ||
         anchor.origin !== location.origin ||
+        anchor.hasAttribute("download") ||
+        (anchor.pathname === location.pathname && anchor.search === location.search) ||
         !shouldRegister(anchor, options)
       ) {
         continue
