@@ -85,25 +85,6 @@ type ForesightRegisterResult = {
 }
 ```
 
-### ForesightHandle
-
-What `createForesightHandle(options, manager?)` returns: a detachable, SSR-safe registration handle that can be created before a DOM element mounts and survive element swaps. Framework adapters build on this primitive.
-
-```TS
-type ForesightHandle = {
-  attach: (element: ForesightElement | null | undefined) => void
-  detach: (element?: ForesightElement) => void
-  setOptions: (
-    options:
-      | ForesightOptions
-      | ((prev: ForesightOptions) => ForesightOptions)
-  ) => void
-  reactivate: () => void
-  subscribe: (listener: () => void) => () => void
-  getSnapshot: () => ForesightElementState // returns UNREGISTERED_SNAPSHOT while detached
-}
-```
-
 ### CallbackHitType
 
 ```typescript
@@ -169,5 +150,28 @@ This type is the options object you pass to the [`useForesight`](../react/useFor
 ```typescript
 type ForesightButtonProps = {
   registerOptions: ForesightOptions
+}
+```
+
+## Framework Wrapper Primitives
+
+Low-level APIs exported from `js.foresight` for building framework wrappers (such as `@foresightjs/react`, `@foresightjs/vue`, `@foresightjs/svelte`, `@foresightjs/angular`, or custom bindings for Solid/Preact/Web Components). In application code, use your framework package or `ForesightManager.instance.register()` instead.
+
+### ForesightHandle
+
+What `createForesightHandle(options, manager?)` returns: a detachable, SSR-safe registration handle that can be created before a DOM element mounts and survive element swaps. While detached, `getSnapshot()` returns the shared frozen `UNREGISTERED_SNAPSHOT`.
+
+```TS
+type ForesightHandle = {
+  attach: (element: ForesightElement | null | undefined) => void
+  detach: (element?: ForesightElement) => void
+  setOptions: (
+    options:
+      | ForesightOptions
+      | ((prev: ForesightOptions) => ForesightOptions)
+  ) => void
+  reactivate: () => void
+  subscribe: (listener: () => void) => () => void
+  getSnapshot: () => ForesightElementState
 }
 ```
