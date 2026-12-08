@@ -20,6 +20,7 @@ export class DesktopHandler extends BaseForesightModule {
   private tabPredictor: TabPredictor | null = null
   private scrollPredictor: ScrollPredictor
   private positionObserver: PositionObserver | null = null
+  private hasPointer = false
 
   public trajectoryPositions: TrajectoryPositions = {
     currentPoint: { x: 0, y: 0 },
@@ -49,7 +50,8 @@ export class DesktopHandler extends BaseForesightModule {
   }
 
   private handlePositionChange = (entries: PositionEntry[]) => {
-    const enableScrollPosition = this.deps.settings.enableScrollPrediction
+    const predictScroll = this.hasPointer && this.deps.settings.enableScrollPrediction
+    const checkHover = this.hasPointer && !this.deps.settings.enableScrollPrediction
 
     for (const positionEntry of entries) {
       const entry = this.deps.elements.get(positionEntry.target)
@@ -58,27 +60,30 @@ export class DesktopHandler extends BaseForesightModule {
         continue
       }
 
-      if (enableScrollPosition) {
+      // Must run BEFORE handlePositionChangeDataUpdates - scroll direction is
+      // derived from the difference between the old and new originalRect.
+      if (predictScroll) {
         this.scrollPredictor.handleScrollPrefetch(entry, positionEntry.boundingClientRect)
-      } else {
-        // If we dont check for scroll prediction, check if the user is hovering over the element during a scroll instead
-        this.checkForMouseHover(entry)
       }
 
-      // Must run AFTER handleScrollPrefetch/checkForMouseHover - scroll
-      // direction is derived from the difference between the old and new
-      // originalRect, so entry.bounds must not be updated before they read it.
       this.handlePositionChangeDataUpdates(entry, positionEntry)
+
+      if (checkHover) {
+        this.checkForMouseHover(entry)
+      }
     }
 
-    if (enableScrollPosition) {
+    if (predictScroll) {
       this.scrollPredictor.emitTrajectoryUpdate()
       this.scrollPredictor.resetScrollProps()
     }
   }
 
   private checkForMouseHover = (entry: ForesightElementInternal) => {
-    if (isPointInRectangle(this.trajectoryPositions.currentPoint, entry.bounds.expandedRect)) {
+    if (
+      entry.state.isIntersectingWithViewport &&
+      isPointInRectangle(this.trajectoryPositions.currentPoint, entry.bounds.expandedRect)
+    ) {
       this.deps.callCallback(entry, {
         kind: "mouse",
         subType: "hover",
@@ -179,8 +184,10 @@ export class DesktopHandler extends BaseForesightModule {
 
   public invalidateTabCache = () => this.tabPredictor?.invalidateCache()
 
-  public processMouseMovement = (event: PointerEvent) =>
+  public processMouseMovement = (event: PointerEvent) => {
+    this.hasPointer = true
     this.mousePredictor.processMouseMovement(event)
+  }
 
   public observeElement(element: ForesightElement): void {
     this.positionObserver?.observe(element)
