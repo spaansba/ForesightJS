@@ -50,7 +50,7 @@ const toggle = useForesight({
   <div class="border border-gray-300 bg-white p-4 space-y-3">
     <h2 class="text-sm font-medium text-gray-900">Interactive elements</h2>
     <div class="flex flex-wrap gap-6">
-      <div class="flex flex-col items-center gap-2">
+      <div class="flex flex-col items-center gap-2 w-56">
         <button
           type="button"
           :ref="fast.elementRef"
@@ -75,7 +75,7 @@ const toggle = useForesight({
         </div>
       </div>
 
-      <div class="flex flex-col items-center gap-2">
+      <div class="flex flex-col items-center gap-2 w-56">
         <button
           type="button"
           :ref="slow.elementRef"
@@ -97,7 +97,7 @@ const toggle = useForesight({
         </div>
       </div>
 
-      <div class="flex flex-col items-center gap-2">
+      <div class="flex flex-col items-center gap-2 w-56">
         <button
           type="button"
           :ref="error.elementRef"
@@ -119,7 +119,7 @@ const toggle = useForesight({
         </div>
       </div>
 
-      <div class="flex flex-col items-center gap-2">
+      <div class="flex flex-col items-center gap-2 w-56">
         <button
           type="button"
           v-if="toggleableMounted"

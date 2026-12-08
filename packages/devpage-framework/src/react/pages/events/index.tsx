@@ -50,7 +50,7 @@ const DemoElement = ({
     })
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex flex-col items-center gap-2 w-56">
       <button
         type="button"
         ref={elementRef}
@@ -80,7 +80,7 @@ const ToggleElement = () => {
   })
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex flex-col items-center gap-2 w-56">
       {mounted && (
         <button
           type="button"

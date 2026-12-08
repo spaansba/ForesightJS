@@ -7,7 +7,8 @@
     "dev": "vp dev",
     "build": "vp build",
     "preview": "vp preview",
-    "type-check": "vue-tsc --noEmit"
+    "type-check": "vue-tsc --noEmit",
+    "check:svelte": "svelte-check --tsconfig ./tsconfig.svelte.json"
   },
   "dependencies": {
     "@angular/common": "^22.2.6",
@@ -17,6 +18,7 @@
     "@angular/router": "^22.2.6",
     "@foresightjs/angular": "workspace:*",
     "@foresightjs/react": "workspace:*",
+    "@foresightjs/svelte": "workspace:*",
     "@foresightjs/vue": "workspace:*",
     "@tanstack/react-query": "^5.107.1",
     "js.foresight": "workspace:*",
@@ -24,6 +26,7 @@
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.5",
     "rxjs": "^7.8.2",
+    "svelte": "^5.57.3",
     "tslib": "^2.9.1",
     "vue": "^3.5.45",
     "vue-router": "^5.5.1",
@@ -33,6 +36,7 @@
     "@analogjs/vite-plugin-angular": "^2.9.7",
     "@angular/build": "^22.2.7",
     "@angular/compiler-cli": "^22.2.6",
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
@@ -40,6 +44,7 @@
     "@vitejs/plugin-vue": "^6.0.11",
     "js.foresight-devtools": "workspace:*",
     "react-scan": "^0.5.7",
+    "svelte-check": "^4.7.8",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
     "vite": "catalog:",

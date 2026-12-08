@@ -1,0 +1,70 @@
+{
+  "name": "@foresightjs/svelte",
+  "version": "0.0.0",
+  "description": "Svelte 5 attachments and runes for ForesightJS - register elements with the ForesightManager from Svelte components.",
+  "type": "module",
+  "sideEffects": false,
+  "scripts": {
+    "build": "svelte-package --input src",
+    "build:prod": "svelte-package --input src",
+    "dev": "svelte-package --input src --watch",
+    "lint": "vp lint . --fix",
+    "test": "vp test",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json",
+    "test:run": "vp test run",
+    "test:watch": "vp test --watch",
+    "prepublishOnly": "vp run test:run && vp run build:prod"
+  },
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "svelte": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "homepage": "https://foresightjs.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/spaansba/ForesightJS",
+    "directory": "packages/foresightjs-svelte"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "svelte",
+    "sveltekit",
+    "foresight",
+    "js.foresight",
+    "foresightjs",
+    "svelte-attachment",
+    "prefetch",
+    "interaction-prediction",
+    "mouse-trajectory",
+    "useForesight"
+  ],
+  "author": "Bart Spaans",
+  "license": "MIT",
+  "llms": "https://foresightjs.com/llms.txt",
+  "llmsFull": "https://foresightjs.com/llms-full.txt",
+  "peerDependencies": {
+    "js.foresight": "^4.3.0",
+    "svelte": "^5.29.0"
+  },
+  "devDependencies": {
+    "@sveltejs/package": "^3.0.2",
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "js.foresight": "workspace:*",
+    "jsdom": "^30.1.3",
+    "svelte": "^5.57.3",
+    "svelte-check": "^4.7.8",
+    "typescript": "^6.0.3",
+    "vite-plus": "catalog:"
+  }
+}

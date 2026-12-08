@@ -58,7 +58,7 @@ import { sleep } from "../shared/foresight-controls"
       <div class="border border-gray-300 bg-white p-4 space-y-3">
         <h2 class="text-sm font-medium text-gray-900">Interactive elements</h2>
         <div class="flex flex-wrap gap-6">
-          <div class="flex flex-col items-center gap-2">
+          <div class="flex flex-col items-center gap-2 w-56">
             <button
               type="button"
               #fast="foresight"
@@ -79,7 +79,7 @@ import { sleep } from "../shared/foresight-controls"
               <div>hitType: {{ hit() ?? "waiting" }}</div>
             </div>
           </div>
-          <div class="flex flex-col items-center gap-2">
+          <div class="flex flex-col items-center gap-2 w-56">
             <button
               type="button"
               [fsForesight]="{
@@ -93,7 +93,7 @@ import { sleep } from "../shared/foresight-controls"
               Slow callback
             </button>
           </div>
-          <div class="flex flex-col items-center gap-2">
+          <div class="flex flex-col items-center gap-2 w-56">
             <button
               type="button"
               [fsForesight]="{
@@ -107,7 +107,7 @@ import { sleep } from "../shared/foresight-controls"
               Error callback
             </button>
           </div>
-          <div class="flex flex-col items-center gap-2">
+          <div class="flex flex-col items-center gap-2 w-56">
             @if (toggleMounted()) {
               <button
                 type="button"

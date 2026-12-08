@@ -5,6 +5,7 @@ const frameworks = [
   { name: "JavaScript", command: "pnpm add js.foresight" },
   { name: "React", command: "pnpm add @foresightjs/react" },
   { name: "Vue", command: "pnpm add @foresightjs/vue" },
+  { name: "Svelte", command: "pnpm add @foresightjs/svelte js.foresight" },
   { name: "Angular", command: "pnpm add @foresightjs/angular js.foresight" },
   { name: "Astro", command: "pnpm add @foresightjs/astro js.foresight" },
 ]

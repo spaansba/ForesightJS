@@ -111,6 +111,42 @@ const sidebars: SidebarsConfig = {
     "vue/behind-the-scenes",
     "vue/ai-context",
   ],
+  svelteSidebar: [
+    {
+      type: "category",
+      label: "Getting Started",
+      items: [
+        "svelte/what-is-foresightjs",
+        "svelte/installation",
+        "svelte/initialize-the-manager",
+        "svelte/quick-start",
+      ],
+    },
+    {
+      type: "category",
+      label: "API",
+      items: ["svelte/foresight", "svelte/useForesight", "svelte/useForesightEvent"],
+    },
+    {
+      type: "category",
+      label: "Guides",
+      items: ["svelte/sveltekit"],
+    },
+    {
+      type: "category",
+      label: "Configuration",
+      items: ["svelte/configuration/global-settings", "svelte/configuration/registration-options"],
+    },
+    "svelte/typescript",
+    "svelte/events",
+    {
+      type: "category",
+      label: "Debugging",
+      items: ["svelte/devtools", "svelte/static-properties"],
+    },
+    "svelte/behind-the-scenes",
+    "svelte/ai-context",
+  ],
   angularSidebar: [
     {
       type: "category",

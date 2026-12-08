@@ -22,6 +22,10 @@ foresightjs-astro:
   - changed-files:
       - any-glob-to-any-file: "packages/foresightjs-astro/**"
 
+foresightjs-svelte:
+  - changed-files:
+      - any-glob-to-any-file: "packages/foresightjs-svelte/**"
+
 docs:
   - changed-files:
       - any-glob-to-any-file: "packages/docs/**"

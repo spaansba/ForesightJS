@@ -14,6 +14,7 @@ export default defineConfig({
       "packages/foresightjs-vue",
       "packages/foresightjs-astro",
       "packages/foresightjs-angular",
+      "packages/foresightjs-svelte",
     ],
   },
   lint: {
