@@ -565,6 +565,38 @@ describe("ForesightManager", () => {
     })
   })
 
+  describe("Position changes", () => {
+    it.each([true, false])(
+      "does not predict from an unknown cursor before the first pointermove (enableScrollPrediction: %s)",
+      async enableScrollPrediction => {
+        const manager = ForesightManager.initialize({ enableScrollPrediction })
+        const element = createElement("corner", rectAt(0, 0))
+        const callback = vi.fn<ForesightCallback>()
+        manager.register({ element, callback })
+        await settle()
+
+        reportPosition(element, rectAt(0, -20))
+        await settle()
+
+        expect(callback).not.toHaveBeenCalled()
+      }
+    )
+
+    it("hovers an element that scrolls under a stationary cursor", async () => {
+      const manager = ForesightManager.initialize({ enableScrollPrediction: false })
+      const element = createElement("below", rectAt(100, 500))
+      const callback = vi.fn<ForesightCallback>()
+      manager.register({ element, callback })
+      await settle()
+      pointerMove(150, 150)
+
+      reportPosition(element, rectAt(100, 100))
+      await settle()
+
+      expect(callback.mock.calls[0]?.[1].hitType).toEqual({ kind: "mouse", subType: "hover" })
+    })
+  })
+
   describe("Settings", () => {
     it("clamps numeric settings to valid ranges", () => {
       const manager = ForesightManager.initialize({
