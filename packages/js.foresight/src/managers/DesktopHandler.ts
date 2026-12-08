@@ -36,7 +36,7 @@ export class DesktopHandler extends BaseForesightModule {
 
   protected onConnect(): void {
     if (this.deps.settings.enableTabPrediction) {
-      void this.connectTabPredictor()
+      this.enableTabPrediction()
     }
 
     this.positionObserver = createPositionObserver(this.handlePositionChange)
@@ -110,7 +110,7 @@ export class DesktopHandler extends BaseForesightModule {
   }
 
   protected onDisconnect(): void {
-    this.tabPredictor?.disconnect()
+    this.disableTabPrediction()
     this.positionObserver?.disconnect()
     this.positionObserver = null
   }
@@ -121,21 +121,59 @@ export class DesktopHandler extends BaseForesightModule {
     }
 
     if (this.deps.settings.enableTabPrediction) {
-      void this.connectTabPredictor()
+      this.enableTabPrediction()
     } else {
-      this.tabPredictor?.disconnect()
+      this.disableTabPrediction()
     }
   }
 
-  private async connectTabPredictor(): Promise<void> {
+  private enableTabPrediction(): void {
+    if (this.tabPredictor) {
+      this.tabPredictor.connect()
+    } else if (typeof document !== "undefined") {
+      document.addEventListener("keydown", this.handleFirstTab, {
+        signal: this.abortController.signal,
+        passive: true,
+      })
+    }
+  }
+
+  private disableTabPrediction(): void {
+    if (typeof document !== "undefined") {
+      document.removeEventListener("keydown", this.handleFirstTab)
+    }
+
+    this.tabPredictor?.disconnect()
+  }
+
+  private handleFirstTab = (e: KeyboardEvent): void => {
+    if (e.key !== "Tab") {
+      return
+    }
+
+    document.removeEventListener("keydown", this.handleFirstTab)
+    void this.connectTabPredictor(e.shiftKey)
+  }
+
+  private async connectTabPredictor(initialShiftKey?: boolean): Promise<void> {
     if (!this.tabPredictor) {
       const { TabPredictor } = await import("../predictors/TabPredictor")
       this.tabPredictor ??= new TabPredictor(this.deps)
     }
 
     // The handler may have disconnected, or the setting flipped off, while the dynamic import was resolving.
-    if (this.isConnected && this.deps.settings.enableTabPrediction) {
-      this.tabPredictor.connect()
+    if (!this.isConnected || !this.deps.settings.enableTabPrediction) {
+      return
+    }
+
+    this.tabPredictor.connect()
+
+    if (
+      initialShiftKey !== undefined &&
+      document.activeElement instanceof HTMLElement &&
+      document.activeElement !== document.body
+    ) {
+      this.tabPredictor.predictForFocusedElement(document.activeElement, initialShiftKey)
     }
   }
 

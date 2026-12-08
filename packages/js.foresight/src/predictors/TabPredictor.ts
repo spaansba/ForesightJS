@@ -64,13 +64,17 @@ export class TabPredictor extends BaseForesightModule {
     const isReversed = this.lastKeyDown.shiftKey
     this.lastKeyDown = null
 
+    this.predictForFocusedElement(e.target, isReversed)
+  }
+
+  public predictForFocusedElement(target: HTMLElement, isReversed: boolean): void {
     this.ensureTabbableCache()
 
     const currentIndex = getFocusedElementIndex(
       isReversed,
       this.lastFocusedIndex,
       this.tabbableElementsCache,
-      e.target
+      target
     )
     this.lastFocusedIndex = currentIndex
 
