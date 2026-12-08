@@ -7,7 +7,6 @@
 [![Bundle Size](https://img.shields.io/bundlejs/size/js.foresight?style=flat&colorA=000000&colorB=000000)](https://bundlejs.com/?q=js.foresight)
 [![GitHub stars](https://img.shields.io/github/stars/spaansba/ForesightJS?style=flat&logo=github&logoColor=white&colorA=000000&colorB=000000)](https://github.com/spaansba/ForesightJS)
 [![Best of JS](https://img.shields.io/endpoint?url=https://bestofjs-serverless.now.sh/api/project-badge?fullName=spaansba%2FForesightJS%26since=daily&style=flat&colorA=000000&colorB=000000)](https://bestofjs.org/projects/foresightjs)
-[![Demo](https://img.shields.io/badge/demo-live-000000?style=flat&colorA=000000)](https://foresightjs.com#playground)
 
 ForesightJS 是一个轻量级的 JavaScript 库，通过预测用户意图，在内容被需要之前就进行预取。它比悬停（hover）预取启动得更早，比视口（viewport）预取加载得更少，并且对键盘用户同样有效。它无需任何配置即可开箱即用，同时为桌面端和移动端提供不同的预测策略。
 
