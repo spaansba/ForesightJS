@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vite-plus/test"
-import { ScrollPredictor } from "./ScrollPredictor"
-import type { ForesightModuleDependencies } from "../core/BaseForesightModule"
+import { createScrollPredictor } from "./ScrollPredictor"
+import type { PredictorContext } from "./types"
 import type {
   ForesightElement,
   ForesightElementInternal,
@@ -26,7 +26,7 @@ const createInternalEntry = (
 
 const setupPredictor = (currentPoint = { x: 150, y: 150 }) => {
   const callCallback = vi.fn()
-  const dependencies: ForesightModuleDependencies = {
+  const ctx: PredictorContext = {
     elements: new Map<ForesightElement, ForesightElementInternal>(),
     scannableElements: new Set<ForesightElementInternal>(),
     callCallback,
@@ -45,7 +45,7 @@ const setupPredictor = (currentPoint = { x: 150, y: 150 }) => {
     predictedPoint: { x: 0, y: 0 },
   }
 
-  const predictor = new ScrollPredictor({ dependencies, trajectoryPositions })
+  const predictor = createScrollPredictor(ctx, trajectoryPositions)
 
   return { predictor, callCallback }
 }
@@ -62,7 +62,7 @@ describe("ScrollPredictor", () => {
 
     // The cursor (150,150) scrolled 100px down lands at (150,250) - inside expandedRect
     // only because direction was derived from the old originalRect still in bounds.
-    predictor.handleScrollPrefetch(entry, newRect)
+    predictor.predict(entry, newRect)
 
     expect(callCallback).toHaveBeenCalledWith(entry, { kind: "scroll", subType: "down" })
   })
@@ -73,7 +73,7 @@ describe("ScrollPredictor", () => {
     const rect: Rect = { top: 300, left: 100, right: 200, bottom: 400 }
     const entry = createInternalEntry("a", rect, rect)
 
-    predictor.handleScrollPrefetch(entry, { ...rect } as DOMRect)
+    predictor.predict(entry, { ...rect } as DOMRect)
 
     expect(callCallback).not.toHaveBeenCalled()
   })

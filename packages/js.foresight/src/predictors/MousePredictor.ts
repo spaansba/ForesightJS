@@ -1,82 +1,59 @@
 import { lineSegmentIntersectsRect } from "../helpers/lineSegmentIntersectsRect"
 import { createMouseHistory, predictNextMousePosition } from "../helpers/predictNextMousePosition"
 import { isPointInRectangle } from "../helpers/rectAndHitSlop"
-import { BaseForesightModule, type ForesightModuleDependencies } from "../core/BaseForesightModule"
 import type { MouseTrajectoryUpdateEvent, TrajectoryPositions } from "../types/types"
+import type { PredictorContext } from "./types"
 
-interface MousePredictorConfig {
-  dependencies: ForesightModuleDependencies
+export const createMousePredictor = (
+  ctx: PredictorContext,
   trajectoryPositions: TrajectoryPositions
-}
-
-export class MousePredictor extends BaseForesightModule {
-  private trajectoryPositions: TrajectoryPositions
-  private history = createMouseHistory()
+) => {
+  const history = createMouseHistory()
+  const { currentPoint, predictedPoint } = trajectoryPositions
 
   // Pre-allocated event object to avoid creating a new object every frame (~60/sec)
-  private readonly mouseTrajectoryEvent: MouseTrajectoryUpdateEvent
-
-  constructor(config: MousePredictorConfig) {
-    super(config.dependencies)
-
-    this.trajectoryPositions = config.trajectoryPositions
-    this.mouseTrajectoryEvent = {
-      type: "mouseTrajectoryUpdate",
-      predictionEnabled: false,
-      trajectoryPositions: this.trajectoryPositions,
-    }
+  const mouseTrajectoryEvent: MouseTrajectoryUpdateEvent = {
+    type: "mouseTrajectoryUpdate",
+    predictionEnabled: false,
+    trajectoryPositions,
   }
 
-  private updatePointerState(e: MouseEvent): void {
+  return (e: MouseEvent): void => {
+    const enablePrediction = ctx.settings.enableMousePrediction
+
     // Mutate existing point objects instead of creating new ones (perf optimization)
-    const currentPoint = this.trajectoryPositions.currentPoint
     currentPoint.x = e.clientX
     currentPoint.y = e.clientY
 
-    if (this.deps.settings.enableMousePrediction) {
+    if (enablePrediction) {
       predictNextMousePosition(
         currentPoint,
         e.timeStamp,
-        this.history,
-        this.deps.settings.trajectoryPredictionTime,
-        this.trajectoryPositions.predictedPoint // reuse existing object
+        history,
+        ctx.settings.trajectoryPredictionTime,
+        predictedPoint
       )
     } else {
-      this.trajectoryPositions.predictedPoint.x = currentPoint.x
-      this.trajectoryPositions.predictedPoint.y = currentPoint.y
+      predictedPoint.x = currentPoint.x
+      predictedPoint.y = currentPoint.y
     }
-  }
 
-  public processMouseMovement(e: MouseEvent): void {
-    this.updatePointerState(e)
-    const enablePrediction = this.deps.settings.enableMousePrediction
-    const currentPoint = this.trajectoryPositions.currentPoint
-
-    for (const internal of this.deps.scannableElements) {
+    for (const internal of ctx.scannableElements) {
       const expandedRect = internal.bounds.expandedRect
 
+      // when enable mouse prediction is off, we only check if the mouse is physically hovering over the element
       if (!enablePrediction) {
         if (isPointInRectangle(currentPoint, expandedRect)) {
-          this.deps.callCallback(internal, { kind: "mouse", subType: "hover" })
-
-          continue
+          ctx.callCallback(internal, { kind: "mouse", subType: "hover" })
         }
-
-        // when enable mouse prediction is off, we only check if the mouse is physically hovering over the element
-      } else if (
-        lineSegmentIntersectsRect(
-          currentPoint,
-          this.trajectoryPositions.predictedPoint,
-          expandedRect
-        )
-      ) {
-        this.deps.callCallback(internal, { kind: "mouse", subType: "trajectory" })
+      } else if (lineSegmentIntersectsRect(currentPoint, predictedPoint, expandedRect)) {
+        ctx.callCallback(internal, { kind: "mouse", subType: "trajectory" })
       }
     }
 
-    if (this.deps.hasListeners("mouseTrajectoryUpdate")) {
-      this.mouseTrajectoryEvent.predictionEnabled = enablePrediction
-      this.deps.emit(this.mouseTrajectoryEvent)
+    if (ctx.hasListeners("mouseTrajectoryUpdate")) {
+      mouseTrajectoryEvent.predictionEnabled = enablePrediction
+      ctx.emit(mouseTrajectoryEvent)
     }
   }
 }

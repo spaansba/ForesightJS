@@ -7,7 +7,6 @@ import { isScannable } from "../helpers/isScannable"
 import { initialViewportState } from "../helpers/initialViewportState"
 import { canBeActive } from "../helpers/canBeActive"
 import { ForesightEventEmitter } from "../core/ForesightEventEmitter"
-import type { ForesightModuleDependencies } from "../core/BaseForesightModule"
 import { applySettingsChanges, createSettings } from "./SettingsManager"
 import type {
   CallbackHitType,
@@ -28,11 +27,28 @@ import type {
   ForesightRegisterResult,
   UpdateForsightManagerSettings,
 } from "../types/types"
-import type { DesktopHandler } from "./DesktopHandler"
-import type { TouchDeviceHandler } from "./TouchDeviceHandler"
+import type { Predictor, PredictorContext } from "../predictors/types"
+import { startDesktopPredictor } from "../predictors/DesktopPredictor"
+import { startViewportPredictor } from "../predictors/ViewportPredictor"
+import { startTouchStartPredictor } from "../predictors/TouchStartPredictor"
 
-const isDesktopStrategy = (strategy: CurrentDeviceStrategy) =>
-  strategy === "mouse" || strategy === "pen"
+const startPredictor = (
+  strategy: CurrentDeviceStrategy,
+  ctx: PredictorContext
+): Predictor | null => {
+  if (strategy === "mouse" || strategy === "pen") {
+    return startDesktopPredictor(ctx)
+  }
+
+  switch (ctx.settings.touchDeviceStrategy) {
+    case "viewport":
+      return startViewportPredictor(ctx)
+    case "onTouchStart":
+      return startTouchStartPredictor(ctx)
+    case "none":
+      return null
+  }
+}
 
 /**
  * Manages the prediction of user intent based on mouse trajectory and element interactions.
@@ -44,7 +60,7 @@ const isDesktopStrategy = (strategy: CurrentDeviceStrategy) =>
  * - Invoking callbacks associated with elements upon predicted or actual interaction.
  * - Deactivating elements after their callback completes, with optional reactivation via `reactivateAfter`.
  * - Handling global settings for prediction behavior (e.g., prediction time, tab offset).
- * - Delegating element bounds observation to device handlers ({@link DesktopHandler}, {@link TouchDeviceHandler}).
+ * - Delegating element observation to the predictor for the current device strategy.
  * - Automatically unregistering elements removed from the DOM using {@link MutationObserver}.
  * - Detecting broader layout shifts via {@link MutationObserver} to update element positions.
  *
@@ -71,12 +87,8 @@ export class ForesightManager {
 
   private idCounter: number = 0
 
-  private desktopHandler: DesktopHandler | null = null
-  private touchDeviceHandler: TouchDeviceHandler | null = null
-  private currentlyActiveHandler: DesktopHandler | TouchDeviceHandler | null = null
-  /** Bumped per strategy switch and on teardown so a stale lazy load never connects. */
-  private deviceStrategyRequest = 0
-  private handlerDependencies: ForesightModuleDependencies
+  private predictor: Predictor | null = null
+  private predictorContext: PredictorContext
 
   private isSetup: boolean = false
   private pendingPointerEvent: PointerEvent | null = null
@@ -90,7 +102,7 @@ export class ForesightManager {
   private constructor(initialSettings?: Partial<UpdateForsightManagerSettings>) {
     this._globalSettings = createSettings(initialSettings)
 
-    this.handlerDependencies = {
+    this.predictorContext = {
       elements: this.elementEntries,
       scannableElements: this.scannableElements,
       callCallback: this.callCallback.bind(this),
@@ -102,24 +114,6 @@ export class ForesightManager {
     }
 
     this.initializeGlobalListeners()
-  }
-
-  private async getOrCreateDesktopHandler(): Promise<DesktopHandler> {
-    if (!this.desktopHandler) {
-      const { DesktopHandler } = await import("./DesktopHandler")
-      this.desktopHandler ??= new DesktopHandler(this.handlerDependencies)
-    }
-
-    return this.desktopHandler
-  }
-
-  private async getOrCreateTouchHandler(): Promise<TouchDeviceHandler> {
-    if (!this.touchDeviceHandler) {
-      const { TouchDeviceHandler } = await import("./TouchDeviceHandler")
-      this.touchDeviceHandler ??= new TouchDeviceHandler(this.handlerDependencies)
-    }
-
-    return this.touchDeviceHandler
   }
 
   public static initialize(props?: Partial<UpdateForsightManagerSettings>): ForesightManager {
@@ -280,7 +274,7 @@ export class ForesightManager {
     // Inactive elements (disabled or limited connection) are not observed or
     // counted as active until they are (re)activated.
     if (entry.state.isActive) {
-      this.currentlyActiveHandler?.observeElement(options.element)
+      this.predictor?.observe(options.element)
     }
 
     this.eventEmitter.emit({
@@ -533,7 +527,7 @@ export class ForesightManager {
     }
 
     this.clearReactivateTimeout(entry)
-    this.currentlyActiveHandler?.unobserveElement(element)
+    this.predictor?.unobserve(element)
 
     const finalState = this.updateElementState(entry, {
       isRegistered: false,
@@ -590,7 +584,7 @@ export class ForesightManager {
     }
 
     this.updateElementState(entry, { isActive: true, isPredicted: false })
-    this.currentlyActiveHandler?.observeElement(element)
+    this.predictor?.observe(element)
   }
 
   /**
@@ -617,10 +611,10 @@ export class ForesightManager {
       // zero; re-arm them so prediction actually resumes.
       this.initializeGlobalListeners()
 
-      this.currentlyActiveHandler?.observeElement(entry.element)
+      this.predictor?.observe(entry.element)
     } else {
       this.clearReactivateTimeout(entry)
-      this.currentlyActiveHandler?.unobserveElement(entry.element)
+      this.predictor?.unobserve(entry.element)
     }
 
     this.updateElementState(entry, {
@@ -703,7 +697,7 @@ export class ForesightManager {
     // again under a new entry): leave its state, attributes and observation alone
     // and only report the completion.
     if (this.elementEntries.get(entry.element) === entry) {
-      this.currentlyActiveHandler?.unobserveElement(entry.element)
+      this.predictor?.unobserve(entry.element)
 
       const next = this.updateElementState(entry, {
         isCallbackRunning: false,
@@ -735,22 +729,15 @@ export class ForesightManager {
     }
   }
 
-  private async setDeviceStrategy(strategy: CurrentDeviceStrategy): Promise<void> {
-    const request = ++this.deviceStrategyRequest
+  private restartPredictor(): void {
+    this.predictor?.stop()
+    this.predictor = startPredictor(this.currentDeviceStrategy, this.predictorContext)
 
-    this.currentlyActiveHandler?.disconnect()
-
-    const handler = isDesktopStrategy(strategy)
-      ? await this.getOrCreateDesktopHandler()
-      : await this.getOrCreateTouchHandler()
-
-    // A newer switch or a teardown happened while the handler was loading.
-    if (request !== this.deviceStrategyRequest) {
-      return
+    for (const [element, entry] of this.elementEntries) {
+      if (entry.state.isActive) {
+        this.predictor?.observe(element)
+      }
     }
-
-    this.currentlyActiveHandler = handler
-    handler.connect()
   }
 
   private handlePointerMove = (e: PointerEvent): void => {
@@ -765,7 +752,7 @@ export class ForesightManager {
       })
 
       this.currentDeviceStrategy = e.pointerType as CurrentDeviceStrategy
-      void this.setDeviceStrategy(this.currentDeviceStrategy)
+      this.restartPredictor()
     }
 
     if (this.rafId) {
@@ -775,8 +762,8 @@ export class ForesightManager {
     this.rafId = requestAnimationFrame(() => {
       this.rafId = null
 
-      if (this.pendingPointerEvent && isDesktopStrategy(this.currentDeviceStrategy)) {
-        this.desktopHandler?.processMouseMovement(this.pendingPointerEvent)
+      if (this.pendingPointerEvent) {
+        this.predictor?.onPointerMove?.(this.pendingPointerEvent)
       }
     })
   }
@@ -786,7 +773,7 @@ export class ForesightManager {
       return
     }
 
-    void this.setDeviceStrategy(this.currentDeviceStrategy)
+    this.restartPredictor()
 
     document.addEventListener("pointermove", this.handlePointerMove, { passive: true })
 
@@ -806,12 +793,12 @@ export class ForesightManager {
     }
 
     this.isSetup = false
-    this.deviceStrategyRequest++
     this.domObserver?.disconnect()
     this.domObserver = null
 
     document.removeEventListener("pointermove", this.handlePointerMove)
-    this.currentlyActiveHandler?.disconnect()
+    this.predictor?.stop()
+    this.predictor = null
 
     if (this.rafId) {
       cancelAnimationFrame(this.rafId)
@@ -826,7 +813,7 @@ export class ForesightManager {
       return
     }
 
-    this.desktopHandler?.invalidateTabCache()
+    this.predictor?.invalidateTabCache?.()
 
     let hasChildListChange = false
     for (let i = 0; i < mutationsList.length; i++) {
@@ -863,7 +850,7 @@ export class ForesightManager {
    */
   private parkDisconnected(entry: ForesightElementInternal): void {
     this.clearReactivateTimeout(entry)
-    this.currentlyActiveHandler?.unobserveElement(entry.element)
+    this.predictor?.unobserve(entry.element)
 
     // Preserve `isPredicted`: an element that already fired its callback must stay
     // "fired" so it is not treated as fresh (and reactivated) when it reconnects.
@@ -888,7 +875,7 @@ export class ForesightManager {
     if (isActive) {
       this.initializeGlobalListeners()
 
-      this.currentlyActiveHandler?.observeElement(entry.element)
+      this.predictor?.observe(entry.element)
     }
 
     this.updateElementState(entry, { isActive, isParked: false })
@@ -924,11 +911,10 @@ export class ForesightManager {
 
     for (const change of changedSettings) {
       switch (change.setting) {
-        case "enableTabPrediction":
-          this.desktopHandler?.syncTabPrediction()
-          break
         case "touchDeviceStrategy":
-          this.touchDeviceHandler?.syncStrategy()
+          if (this.isSetup && this.currentDeviceStrategy === "touch") {
+            this.restartPredictor()
+          }
           break
         case "defaultHitSlop":
           this.forceUpdateAllElementBounds()

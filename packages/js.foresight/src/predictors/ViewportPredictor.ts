@@ -1,43 +1,22 @@
 import type { ForesightElement } from "../types/types"
-import { BaseForesightModule } from "../core/BaseForesightModule"
+import type { Predictor, PredictorContext } from "./types"
 
-export class ViewportPredictor extends BaseForesightModule {
-  private intersectionObserver: IntersectionObserver | null = null
-
-  protected onConnect(): void {
-    this.intersectionObserver = new IntersectionObserver(this.handleViewportEnter)
-  }
-
-  protected onDisconnect() {
-    this.intersectionObserver?.disconnect()
-    this.intersectionObserver = null
-  }
-
-  public observeElement(element: ForesightElement): void {
-    this.intersectionObserver?.observe(element)
-  }
-
-  public unobserveElement(element: ForesightElement): void {
-    this.intersectionObserver?.unobserve(element)
-  }
-
-  protected handleViewportEnter = (entries: IntersectionObserverEntry[]) => {
+export const startViewportPredictor = (ctx: PredictorContext): Predictor => {
+  const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (!entry.isIntersecting) {
-        continue
+      const element = entry.target as ForesightElement
+      const data = entry.isIntersecting && ctx.elements.get(element)
+
+      if (data) {
+        ctx.callCallback(data, { kind: "viewport" })
+        observer.unobserve(element)
       }
-
-      const data = this.deps.elements.get(entry.target as ForesightElement)
-
-      if (!data) {
-        continue
-      }
-
-      this.deps.callCallback(data, {
-        kind: "viewport",
-      })
-
-      this.unobserveElement(entry.target as ForesightElement)
     }
+  })
+
+  return {
+    observe: element => observer.observe(element),
+    unobserve: element => observer.unobserve(element),
+    stop: () => observer.disconnect(),
   }
 }

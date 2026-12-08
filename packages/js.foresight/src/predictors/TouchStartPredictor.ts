@@ -1,32 +1,35 @@
 import type { ForesightElement } from "../types/types"
-import { BaseForesightModule } from "../core/BaseForesightModule"
+import type { Predictor, PredictorContext } from "./types"
 
-export class TouchStartPredictor extends BaseForesightModule {
-  // Change to touchstart ones it is baseline https://developer.mozilla.org/en-US/docs/Web/API/Element/touchstart_event
-  public observeElement(element: ForesightElement): void {
+// Change pointerdown to touchstart once it is baseline https://developer.mozilla.org/en-US/docs/Web/API/Element/touchstart_event
+export const startTouchStartPredictor = (ctx: PredictorContext): Predictor => {
+  const abortController = new AbortController()
+
+  const unobserve = (element: ForesightElement) => {
     if (element instanceof HTMLElement) {
-      element.addEventListener("pointerdown", this.handleTouchStart, {
-        signal: this.abortController.signal,
-      })
+      element.removeEventListener("pointerdown", handleTouchStart)
     }
   }
 
-  // Change to touchstart ones it is baseline https://developer.mozilla.org/en-US/docs/Web/API/Element/touchstart_event
-  public unobserveElement(element: ForesightElement): void {
-    if (element instanceof HTMLElement) {
-      element.removeEventListener("pointerdown", this.handleTouchStart)
-    }
-  }
-
-  protected handleTouchStart = (e: PointerEvent): void => {
-    const currentTarget = e.currentTarget as ForesightElement
-    const data = this.deps.elements.get(currentTarget)
+  const handleTouchStart = (e: PointerEvent) => {
+    const element = e.currentTarget as ForesightElement
+    const data = ctx.elements.get(element)
 
     if (data) {
-      this.deps.callCallback(data, {
-        kind: "touch",
-      })
-      this.unobserveElement(currentTarget)
+      ctx.callCallback(data, { kind: "touch" })
+      unobserve(element)
     }
+  }
+
+  return {
+    observe: element => {
+      if (element instanceof HTMLElement) {
+        element.addEventListener("pointerdown", handleTouchStart, {
+          signal: abortController.signal,
+        })
+      }
+    },
+    unobserve,
+    stop: () => abortController.abort(),
   }
 }

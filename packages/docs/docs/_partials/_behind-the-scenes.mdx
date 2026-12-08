@@ -87,13 +87,11 @@ Touch devices have no continuous cursor, so prediction works differently. The `t
 
 ## Bundle Optimization
 
-The full library is **{`~${sizes.min} KB`}** minified (**{`~${sizes.gzip} KB`}** gzipped) including its dependencies, but you never load all of it. Code splitting lazy-loads the handler for the current device type and the tab predictor:
+The full library is **{`~${sizes.min} KB`}** minified (**{`~${sizes.gzip} KB`}** gzipped) including its dependencies, but you never load all of it. The tab predictor and its `tabbable` dependency are split into their own chunk:
 
-| Chunk                   | Size                     | Contains                                       | Loaded When                                         |
-| ----------------------- | ------------------------ | ---------------------------------------------- | --------------------------------------------------- |
-| Core                    | {`~${sizes.core} KB`}    | `ForesightManager`                             | Always (initial load)                               |
-| DesktopHandler          | {`~${sizes.desktop} KB`} | Mouse and scroll predictors, position observer | Desktop/mouse users                                 |
-| TabPredictor + tabbable | {`~${sizes.tab} KB`}     | Tab predictor                                  | First `Tab` key press (`enableTabPrediction: true`) |
-| TouchDeviceHandler      | {`~${sizes.touch} KB`}   | Viewport and touch start predictors            | Touch device users                                  |
+| Chunk                   | Size                  | Contains                                               | Loaded When                                         |
+| ----------------------- | --------------------- | ------------------------------------------------------ | --------------------------------------------------- |
+| Core                    | {`~${sizes.core} KB`} | `ForesightManager`, mouse, scroll and touch predictors | Always (initial load)                               |
+| TabPredictor + tabbable | {`~${sizes.tab} KB`}  | Tab predictor                                          | First `Tab` key press (`enableTabPrediction: true`) |
 
-**Result**: a touch device loads the core and the touch handler. A desktop mouse user only loads the core and the desktop handler; `TabPredictor` and `tabbable` are deferred until the user actually presses `Tab`.
+**Result**: `TabPredictor` and `tabbable` are deferred until the user actually presses `Tab`.
