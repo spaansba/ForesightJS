@@ -5,11 +5,13 @@ import type { HitSlop } from "js.foresight"
  * (top right bottom left). Returns undefined on any non-numeric part.
  */
 export const parseHitSlop = (value: string | undefined): HitSlop | undefined => {
-  if (!value) {
+  const trimmed = value?.trim()
+
+  if (!trimmed) {
     return undefined
   }
 
-  const parts = value.trim().split(/\s+/).map(Number)
+  const parts = trimmed.split(/\s+/).map(Number)
 
   if (parts.some(Number.isNaN)) {
     return undefined

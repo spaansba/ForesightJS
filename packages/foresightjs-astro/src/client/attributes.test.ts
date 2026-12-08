@@ -85,4 +85,12 @@ describe("optionsForAnchor", () => {
       name: "my-link",
     })
   })
+
+  it("ignores empty reactivate-after instead of reading it as 0", () => {
+    const a = anchor({ "data-foresight-reactivate-after": "" })
+
+    expect(optionsForAnchor(a, { linkDefaults: { reactivateAfter: 1000 } })).toEqual({
+      reactivateAfter: 1000,
+    })
+  })
 })

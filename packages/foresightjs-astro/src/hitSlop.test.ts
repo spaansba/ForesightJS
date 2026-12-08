@@ -5,6 +5,7 @@ describe("parseHitSlop", () => {
   it("returns undefined for empty input", () => {
     expect(parseHitSlop(undefined)).toBeUndefined()
     expect(parseHitSlop("")).toBeUndefined()
+    expect(parseHitSlop("  ")).toBeUndefined()
   })
 
   it("parses a single value as a number", () => {
