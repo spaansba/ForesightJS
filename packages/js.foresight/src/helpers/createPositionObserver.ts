@@ -149,6 +149,13 @@ export const createPositionObserver = (
     positionObservers.delete(element)
   }
 
+  const pauseHidden = (element: Element, rect: DOMRect) => {
+    latestRects.set(element, rect)
+    clipStates.delete(element)
+    untrack(element)
+    enqueue({ target: element, boundingClientRect: rect, isIntersecting: false })
+  }
+
   const markHidden = (element: Element, rect: DOMRect) => {
     const wasVisible = visibleElements.delete(element)
     clipStates.delete(element)
@@ -278,7 +285,7 @@ export const createPositionObserver = (
       }
 
       const rect = latestRects.get(element)
-      if (!rect) {
+      if (!rect || !intersectsViewport(rect)) {
         continue
       }
 
@@ -304,6 +311,11 @@ export const createPositionObserver = (
 
       if (!isIntersecting) {
         markHidden(target, boundingClientRect)
+        continue
+      }
+
+      if (!intersectsViewport(boundingClientRect)) {
+        pauseHidden(target, boundingClientRect)
         continue
       }
 
@@ -371,7 +383,7 @@ export const createPositionObserver = (
 
       const rect = target.getBoundingClientRect()
       if (!intersectsViewport(rect)) {
-        markHidden(target, rect)
+        pauseHidden(target, rect)
         continue
       }
 
@@ -401,16 +413,21 @@ export const createPositionObserver = (
 
         const wasVisible = visibleElements.has(target)
         visibleElements.add(target)
+        if (!wasVisible) {
+          resizeObserver.observe(target)
+        }
+
+        if (!intersectsViewport(boundingClientRect)) {
+          pauseHidden(target, boundingClientRect)
+          continue
+        }
+
         const clip = toClip(boundingClientRect, intersectionRect, intersectionRatio)
         clipStates.set(target, clip)
         latestRects.set(target, boundingClientRect)
 
         if (scrollTimer === undefined) {
           track(target, boundingClientRect, clip)
-        }
-
-        if (!wasVisible) {
-          resizeObserver.observe(target)
         }
 
         enqueue({ target, boundingClientRect, isIntersecting: true })
@@ -433,7 +450,7 @@ export const createPositionObserver = (
     for (const element of visibleElements) {
       const rect = element.getBoundingClientRect()
       if (!intersectsViewport(rect)) {
-        markHidden(element, rect)
+        pauseHidden(element, rect)
         continue
       }
 

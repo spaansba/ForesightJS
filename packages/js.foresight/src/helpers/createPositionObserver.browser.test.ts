@@ -392,6 +392,43 @@ describe("createPositionObserver", () => {
     await expectReported(box, true)
   })
 
+  it("recovers when an element collapses to 0 height and reopens (accordion)", async () => {
+    const container = createBox({
+      top: "50px",
+      left: "50px",
+      width: "300px",
+      height: "80px",
+      overflow: "hidden",
+    })
+    // Partially clipped so ratio stays < 1 when reopening
+    const box = createBox({ top: "50px", left: "20px", width: "100px", height: "50px" }, container)
+    await observe(box)
+
+    box.style.height = "0px"
+    await expectReported(box, false)
+
+    // Viewport resize while collapsed must not lose track of the element either
+    await page.viewport(700, 600)
+
+    box.style.height = "50px"
+    await expectReported(box, true)
+
+    box.style.left = "40px"
+    await expectReported(box, true)
+  })
+
+  it("tracks an element that starts collapsed at 0 height and later expands", async () => {
+    const box = createBox({ height: "0px" })
+    observer.observe(box)
+    await expectReported(box, false)
+
+    box.style.height = "50px"
+    await expectReported(box, true)
+
+    box.style.top = "160px"
+    await expectReported(box, true)
+  })
+
   it("handles CSS scaled elements without spurious idle notifications", async () => {
     const box = createBox({ transform: "scale(2)" })
     await observe(box)
