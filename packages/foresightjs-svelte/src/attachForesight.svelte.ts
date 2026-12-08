@@ -15,10 +15,13 @@ export const attachForesight = (
   })
 
   let initialized = false
+
   $effect.pre(() => {
     const next = getOptions()
+
     if (!initialized) {
       initialized = true
+
       return
     }
 

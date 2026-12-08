@@ -29,6 +29,7 @@ export const createForesightHandle = (
   const subscribers = new Set<() => void>()
 
   const getManager = (): ForesightManager => manager ?? ForesightManager.instance
+
   const forwardCallback: ForesightCallback = (...args) => currentOptions.callback(...args)
 
   // Returns the active binding, evicting it if the element was unregistered
@@ -37,11 +38,14 @@ export const createForesightHandle = (
     if (!binding) {
       return null
     }
+
     if (!binding.registration.getSnapshot().isRegistered) {
       binding.unsubscribe?.()
       binding = null
+
       return null
     }
+
     return binding
   }
 
@@ -62,9 +66,11 @@ export const createForesightHandle = (
 
   const syncSubscription = (): void => {
     const active = getBinding()
+
     if (!active) {
       return
     }
+
     if (subscribers.size > 0) {
       active.unsubscribe ??= active.registration.subscribe(onRegistrationChange)
     } else if (active.unsubscribe) {
@@ -86,6 +92,7 @@ export const createForesightHandle = (
   const attach = (element: ForesightElement | null | undefined): void => {
     const next = element ?? null
     const active = getBinding()
+
     if (next === (active?.element ?? null)) {
       return
     }
@@ -109,12 +116,14 @@ export const createForesightHandle = (
       }),
       unsubscribe: null,
     }
+
     syncSubscription()
     notify()
   }
 
   const detach = (element?: ForesightElement): void => {
     const active = getBinding()
+
     if (!active || (element !== undefined && element !== active.element)) {
       return
     }
@@ -124,12 +133,14 @@ export const createForesightHandle = (
 
   const setOptions: ForesightHandle["setOptions"] = nextOptions => {
     const resolved = typeof nextOptions === "function" ? nextOptions(currentOptions) : nextOptions
+
     currentOptions = { ...resolved }
     getBinding()?.registration.setOptions({ ...resolved, callback: forwardCallback })
   }
 
   const reactivate = (): void => {
     const active = getBinding()
+
     if (active) {
       getManager().reactivate(active.element)
     }

@@ -40,9 +40,11 @@ export const useForesight = (options: MaybeRefOrGetter<ForesightOptions>): Fores
 
   const elementRef = (el: MaybeElement) => {
     const resolved = resolveElement(el)
+
     if (resolved) {
       handle.setOptions(toValue(options))
     }
+
     handle.attach(resolved)
   }
 

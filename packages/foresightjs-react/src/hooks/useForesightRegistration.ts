@@ -31,6 +31,7 @@ export const useForesightRegistration = <T extends HTMLElement = HTMLElement>(
       if (node) {
         handle.setOptions(latestOptionsRef.current)
       }
+
       handle.attach(node)
     },
     [handle]

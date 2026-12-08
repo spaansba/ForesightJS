@@ -42,6 +42,7 @@ export class ForesightService {
 
     const handle = createForesightHandle(withZonedCallback(options))
     const state = signal<Readonly<ForesightElementState>>(handle.getSnapshot())
+
     const unsubscribe = handle.subscribe(() => {
       this.zone.run(() => state.set(handle.getSnapshot()))
     })
@@ -50,13 +51,16 @@ export class ForesightService {
 
     return {
       state: state.asReadonly(),
+
       update: nextOptions => {
         this.zone.runOutsideAngular(() => handle.setOptions(withZonedCallback(nextOptions)))
       },
+
       unregister: () => {
         this.zone.runOutsideAngular(() => handle.detach())
         unsubscribe()
       },
+
       getSnapshot: handle.getSnapshot,
     }
   }

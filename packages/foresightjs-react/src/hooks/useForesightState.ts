@@ -33,6 +33,7 @@ const createTrackedStore = (handle: ForesightHandle): TrackedStore => {
 
   const getSnapshot = (): ForesightElementState => {
     const latest = handle.getSnapshot()
+
     if (tracked.size > 0 && latest !== committed) {
       for (const key of tracked) {
         if (!Object.is(committed[key], latest[key])) {
@@ -41,6 +42,7 @@ const createTrackedStore = (handle: ForesightHandle): TrackedStore => {
         }
       }
     }
+
     return committed
   }
 
@@ -48,24 +50,30 @@ const createTrackedStore = (handle: ForesightHandle): TrackedStore => {
     track(key) {
       tracked.add(key)
     },
+
     subscribe(listener) {
       onStoreChange = listener
       ensureSubscribed()
+
       return () => {
         onStoreChange = null
         unsubscribeHandle?.()
         unsubscribeHandle = null
       }
     },
+
     syncSubscription() {
       ensureSubscribed()
+
       if (unsubscribeHandle && onStoreChange) {
         const prev = committed
+
         if (getSnapshot() !== prev) {
           onStoreChange()
         }
       }
     },
+
     getSnapshot,
     getServerSnapshot: handle.getSnapshot,
   }
@@ -97,6 +105,7 @@ export const useForesightState = <T extends object = Record<string, never>>(
       configurable: true,
       get() {
         store.track(key)
+
         return live[key]
       },
     })
