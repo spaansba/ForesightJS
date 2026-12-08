@@ -1315,6 +1315,22 @@ describe("ForesightManager", () => {
       expect(state()).toMatchObject({ name: "renamed", isEnabled: true, isActive: false })
       expect(countElements(manager, "isActive")).toBe(0)
     })
+
+    it("re-evaluates registered elements when minimumConnectionType changes", async () => {
+      const { manager, element, callback, state } = setup()
+
+      device.hasConnectionLimitations.mockReturnValue(false)
+      manager.alterGlobalSettings({ minimumConnectionType: "2g" })
+      expect(state()).toMatchObject({ isLimitedConnection: false, isActive: true })
+
+      await hover(element)
+      expect(callback).toHaveBeenCalledOnce()
+
+      device.hasConnectionLimitations.mockReturnValue(true)
+      manager.alterGlobalSettings({ minimumConnectionType: "4g" })
+      expect(state()).toMatchObject({ isLimitedConnection: true, isActive: false })
+      expect(await isListening(manager)).toBe(false)
+    })
   })
 
   describe("DOM disconnect / reconnect (KeepAlive, Teleport, re-parenting)", () => {

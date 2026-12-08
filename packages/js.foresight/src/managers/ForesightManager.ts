@@ -252,7 +252,7 @@ export class ForesightManager {
     // On a limited connection (data saver / slow network) the element is
     // registered so it can be patched and tracked, but stays inactive (never
     // predicted, never fires its callback) to avoid consuming data.
-    // See createElementInternal / setElementEnabled.
+    // See createElementInternal / setElementEligibility.
     const isLimitedConnection = hasConnectionLimitations(this._globalSettings.minimumConnectionType)
 
     const previousEntry = this.elementEntries.get(options.element)
@@ -361,7 +361,8 @@ export class ForesightManager {
     }
 
     if (options.enabled !== undefined) {
-      this.setElementEnabled(entry, element, options.enabled !== false)
+      this.setElementEligibility(entry, { isEnabled: options.enabled !== false })
+      this.removeGlobalListenersIfIdle()
     }
 
     // Keep the current hitSlop reference when it is omitted or content-equal,
@@ -599,40 +600,41 @@ export class ForesightManager {
   }
 
   /**
-   * Toggle prediction for a registered element without unregistering it.
-   * Disabling deactivates and stops observing; enabling reactivates it.
+   * Apply a change to an element's activation eligibility (enabled flag or
+   * connection limitation). Becoming ineligible deactivates and stops observing,
+   * becoming eligible reactivates it.
    */
-  private setElementEnabled(
+  private setElementEligibility(
     entry: ForesightElementInternal,
-    element: ForesightElement,
-    enabled: boolean
+    patch: Partial<Pick<ForesightElementState, "isEnabled" | "isLimitedConnection">>
   ): void {
-    if (entry.state.isEnabled === enabled) {
+    const next = { ...entry.state, ...patch }
+    if (
+      next.isEnabled === entry.state.isEnabled &&
+      next.isLimitedConnection === entry.state.isLimitedConnection
+    ) {
       return
     }
 
-    const isActive = canBeActive({ ...entry.state, isEnabled: enabled })
+    const isActive = canBeActive(next)
 
     if (isActive) {
       // Global listeners may have been torn down when the active count last hit
       // zero; re-arm them so prediction actually resumes.
       this.initializeGlobalListeners()
 
-      this.currentlyActiveHandler?.observeElement(element)
+      this.currentlyActiveHandler?.observeElement(entry.element)
     } else {
       this.clearReactivateTimeout(entry)
-      this.currentlyActiveHandler?.unobserveElement(element)
+      this.currentlyActiveHandler?.unobserveElement(entry.element)
     }
 
     this.updateElementState(entry, {
-      isEnabled: enabled,
+      ...patch,
       isActive,
       isPredicted: false,
       isCallbackRunning: false,
     })
-
-    // Disabling the last active element leaves nothing to predict on.
-    this.removeGlobalListenersIfIdle()
   }
 
   private clearReactivateTimeout(entry: ForesightElementInternal): void {
@@ -933,6 +935,16 @@ export class ForesightManager {
 
     if (changed.has("defaultHitSlop")) {
       this.forceUpdateAllElementBounds()
+    }
+
+    if (changed.has("minimumConnectionType")) {
+      const isLimitedConnection = hasConnectionLimitations(
+        this._globalSettings.minimumConnectionType
+      )
+      for (const entry of this.elementEntries.values()) {
+        this.setElementEligibility(entry, { isLimitedConnection })
+      }
+      this.removeGlobalListenersIfIdle()
     }
 
     if (changed.has("setDataAttributes")) {
