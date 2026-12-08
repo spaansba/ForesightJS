@@ -30,5 +30,5 @@ it("server-renders foresight directives and components without errors", async ()
 
   expect(consoleError).not.toHaveBeenCalled()
   expect(html).toContain("<a>directive</a>")
-  expect(html).toContain("<foresight>component</foresight>")
+  expect(html).toMatch(/<foresight[^>]*>component<\/foresight>/)
 })
