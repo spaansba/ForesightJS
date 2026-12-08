@@ -27,7 +27,7 @@ const haveRegistrationOptionsChanged = (
  * mounts and survive element swaps. Safe to construct during SSR (never touches
  * `ForesightManager.instance` or the DOM until `attach(element)` is called).
  */
-export const createForesight = (
+export const createForesightHandle = (
   initialOptions: ForesightRegisterOptionsWithoutElement
 ): ForesightHandle => {
   let currentOptions = { ...initialOptions }

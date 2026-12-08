@@ -2,7 +2,7 @@ import { Injectable, NgZone, PLATFORM_ID, inject, signal } from "@angular/core"
 import { isPlatformBrowser } from "@angular/common"
 import {
   ForesightManager,
-  createForesight,
+  createForesightHandle,
   createUnregisteredSnapshot,
   type ForesightElementState,
   type ForesightEvent,
@@ -40,7 +40,7 @@ export class ForesightService {
       callback: (...args) => this.zone.run(() => opts.callback(...args)),
     })
 
-    const handle = createForesight(withZonedCallback(options))
+    const handle = createForesightHandle(withZonedCallback(options))
     const state = signal<Readonly<ForesightElementState>>(handle.getSnapshot())
     const unsubscribe = handle.subscribe(() => {
       this.zone.run(() => state.set(handle.getSnapshot()))

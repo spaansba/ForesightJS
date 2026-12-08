@@ -6,4 +6,4 @@
 "@foresightjs/angular": patch
 ---
 
-Add a detachable `createForesight(options)` handle to `js.foresight` (`attach`, `detach`, `setOptions`, `subscribe`, `getSnapshot`) with content-based `meta` deduplication, and simplify the React, Vue, Svelte, and Angular wrappers to build on it.
+Add a detachable `createForesightHandle(options)` helper to `js.foresight` (`attach`, `detach`, `setOptions`, `subscribe`, `getSnapshot`) with content-based `meta` deduplication, and simplify the React, Vue, Svelte, and Angular wrappers to build on it.

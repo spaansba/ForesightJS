@@ -1,5 +1,5 @@
 import { untrack } from "svelte"
-import { createForesight, type ForesightElementState } from "js.foresight"
+import { createForesightHandle, type ForesightElementState } from "js.foresight"
 import { attachForesight } from "./attachForesight.svelte.js"
 import type { ForesightOptionsInput, ForesightResult } from "./types.js"
 
@@ -8,7 +8,7 @@ import type { ForesightOptionsInput, ForesightResult } from "./types.js"
  * initialization, then `{@attach result.attach}` and read `result.state`.
  */
 export const useForesight = (options: ForesightOptionsInput): ForesightResult => {
-  const handle = createForesight(
+  const handle = createForesightHandle(
     untrack(() => (typeof options === "function" ? options() : options))
   )
   let state = $state.raw<ForesightElementState>(handle.getSnapshot())

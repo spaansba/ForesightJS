@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { createForesight, type ForesightHandle } from "js.foresight"
+import { createForesightHandle, type ForesightHandle } from "js.foresight"
 import type { ForesightOptions } from "../types"
 
 // Registers and patches without subscribing to per-element state, for consumers that never read the state
@@ -11,7 +11,7 @@ export const useForesightRegistration = <T extends HTMLElement = HTMLElement>(
   elementRef: (node: T | null) => void
   handle: ForesightHandle
 } => {
-  const [handle] = useState(() => createForesight(options))
+  const [handle] = useState(() => createForesightHandle(options))
 
   useEffect(() => {
     handle.setOptions(options)

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { ForesightManager } from "../managers/ForesightManager"
-import { createForesight } from "./createForesight"
+import { createForesightHandle } from "./createForesightHandle"
 
 const makeButton = (id?: string) => {
   const el = document.createElement("button")
@@ -18,9 +18,9 @@ afterEach(() => {
   document.body.innerHTML = ""
 })
 
-describe("createForesight", () => {
+describe("createForesightHandle", () => {
   it("returns a stable unregistered snapshot before attach and after detach", () => {
-    const fs = createForesight({ callback: vi.fn(), name: "cta" })
+    const fs = createForesightHandle({ callback: vi.fn(), name: "cta" })
 
     const before = fs.getSnapshot()
     expect(before.isRegistered).toBe(false)
@@ -37,7 +37,7 @@ describe("createForesight", () => {
   })
 
   it("treats attach(null) and attach(undefined) as detach, and same-element attach as no-op", () => {
-    const fs = createForesight({ callback: vi.fn() })
+    const fs = createForesightHandle({ callback: vi.fn() })
     const listener = vi.fn()
     fs.subscribe(listener)
 
@@ -58,7 +58,7 @@ describe("createForesight", () => {
   })
 
   it("swaps elements cleanly without an intermediate unregistered notification", () => {
-    const fs = createForesight({ callback: vi.fn(), name: "btn" })
+    const fs = createForesightHandle({ callback: vi.fn(), name: "btn" })
     const snapshots: boolean[] = []
     fs.subscribe(() => {
       snapshots.push(fs.getSnapshot().isRegistered)
@@ -80,7 +80,7 @@ describe("createForesight", () => {
   })
 
   it("applies options set while detached on the next attach", () => {
-    const fs = createForesight({ callback: vi.fn(), name: "initial" })
+    const fs = createForesightHandle({ callback: vi.fn(), name: "initial" })
     fs.setOptions({ callback: vi.fn(), name: "updated", enabled: false })
 
     const el = makeButton()
@@ -93,7 +93,7 @@ describe("createForesight", () => {
   it("forwards the latest callback without notifying subscribers or re-registering", () => {
     const cb1 = vi.fn()
     const cb2 = vi.fn()
-    const fs = createForesight({ callback: cb1, name: "cta" })
+    const fs = createForesightHandle({ callback: cb1, name: "cta" })
     const el = makeButton()
     fs.attach(el)
 
@@ -111,7 +111,7 @@ describe("createForesight", () => {
 
   it("dedupes meta and hitSlop by content without emitting a new snapshot", () => {
     const cb = vi.fn()
-    const fs = createForesight({
+    const fs = createForesightHandle({
       callback: cb,
       name: "cta",
       meta: { route: { id: 1 }, track: () => "a" },
@@ -166,7 +166,7 @@ describe("createForesight", () => {
   })
 
   it("ignores detach(element) when a different element is currently attached", () => {
-    const fs = createForesight({ callback: vi.fn(), name: "cta" })
+    const fs = createForesightHandle({ callback: vi.fn(), name: "cta" })
     const el1 = makeButton("first")
     const el2 = makeButton("second")
 
@@ -183,7 +183,7 @@ describe("createForesight", () => {
   })
 
   it("stops notifying after unsubscribe", () => {
-    const fs = createForesight({ callback: vi.fn(), name: "cta" })
+    const fs = createForesightHandle({ callback: vi.fn(), name: "cta" })
     const listener = vi.fn()
     const unsubscribe = fs.subscribe(listener)
 

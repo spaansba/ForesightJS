@@ -134,7 +134,7 @@ export type ForesightRegisterResult = {
 }
 
 /**
- * Detachable registration handle created by {@link createForesight}.
+ * Detachable registration handle created by {@link createForesightHandle}.
  * Can be constructed before a DOM element exists, attached/detached across
  * element swaps, and subscribed to for its entire lifetime.
  */
