@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "docusaurus": "docusaurus",
-    "start": "docusaurus start",
-    "build": "docusaurus build",
+    "start": "node ../../scripts/bundle-size.ts --docs src/bundle-size.json && docusaurus start",
+    "build": "node ../../scripts/bundle-size.ts --docs src/bundle-size.json && docusaurus build",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",

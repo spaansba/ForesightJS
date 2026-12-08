@@ -1,3 +1,5 @@
+import sizes from "@site/src/bundle-size.json"
+
 ## Prediction Strategies
 
 ForesightJS uses different prediction strategies depending on the device type. For limited connections (slower than the minimum connection type - default: 3G - or [data-saver mode](https://developer.mozilla.org/en-US/docs/Web/API/NetworkInformation/saveData)), we respect the user's preference to minimize data usage: the element is still registered but stays inactive, so it is never predicted and never prefetches. Foresight automatically detects mouse, pen, or touch input, and updates its strategy if the input method changes.
@@ -38,4 +40,4 @@ Hover-only prefetching never fires for keyboard users. Strategies that also list
 
 ## Lightweight
 
-The full library is **~37 KB** minified (**~12.3 KB** gzipped), and code splitting means you only ship the parts you actually use. See [Behind the Scenes](../behind-the-scenes.md#bundle-optimization) for the per-chunk breakdown.
+The full library is **{`~${sizes.min} KB`}** minified (**{`~${sizes.gzip} KB`}** gzipped), and code splitting means you only ship the parts you actually use. See [Behind the Scenes](../behind-the-scenes.md#bundle-optimization) for the per-chunk breakdown.
