@@ -77,6 +77,7 @@ export const createElementInternal = (
       meta,
       hitSlop,
       isRegistered: true,
+      isParked: !element.isConnected,
       isEnabled,
       reactivateAfter,
     },

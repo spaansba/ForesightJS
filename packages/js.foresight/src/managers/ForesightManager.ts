@@ -101,6 +101,7 @@ export class ForesightManager {
 
   private constructor(initialSettings?: Partial<UpdateForsightManagerSettings>) {
     this._globalSettings = createSettings(initialSettings)
+    this.isLimitedConnection = hasConnectionLimitations(this._globalSettings.minimumConnectionType)
 
     this.handlerDependencies = {
       elements: this.elementEntries,
@@ -466,7 +467,11 @@ export class ForesightManager {
     }
 
     if (this._globalSettings.setDataAttributes) {
-      applyDataAttributes(entry.element, next)
+      if (next.isRegistered) {
+        applyDataAttributes(entry.element, next)
+      } else {
+        removeDataAttributes(entry.element)
+      }
     }
 
     const delay = reactivateDelay(next)
@@ -547,23 +552,19 @@ export class ForesightManager {
       return
     }
 
+    this.elementEntries.delete(element)
+    if (this.elementEntries.size === 0) {
+      this.stopDomObserver()
+    }
+
     const finalState = this.updateElementState(entry, {
       isRegistered: false,
       isParked: false,
       status: "idle",
     })
 
-    this.elementEntries.delete(element)
-    if (this.elementEntries.size === 0) {
-      this.stopDomObserver()
-    }
-
     entry.subscribers?.clear()
     entry.boundsSubscribers?.clear()
-
-    if (this._globalSettings.setDataAttributes) {
-      removeDataAttributes(element)
-    }
 
     this.eventEmitter.emit({
       type: "elementUnregistered",
@@ -653,6 +654,7 @@ export class ForesightManager {
     const request = ++this.deviceStrategyRequest
 
     this.currentlyActiveHandler?.disconnect()
+    this.currentlyActiveHandler = null
 
     const handler = isDesktopStrategy(strategy)
       ? await this.getOrCreateDesktopHandler()
@@ -714,6 +716,7 @@ export class ForesightManager {
     this.deviceStrategyRequest++
     document.removeEventListener("pointermove", this.handlePointerMove)
     this.currentlyActiveHandler?.disconnect()
+    this.currentlyActiveHandler = null
 
     if (this.rafId) {
       cancelAnimationFrame(this.rafId)

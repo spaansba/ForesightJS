@@ -1,5 +1,10 @@
 ---
 "js.foresight": major
+"js.foresight-devtools": major
+"@foresightjs/react": major
+"@foresightjs/vue": major
+"@foresightjs/svelte": major
+"@foresightjs/angular": major
 ---
 
 Element state is now one explicit state machine.

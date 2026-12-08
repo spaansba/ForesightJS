@@ -50,7 +50,7 @@
   "peerDependencies": {
     "@angular/common": "^17.0.0 || ^18.0.0 || ^19.0.0 || ^20.0.0 || ^21.0.0 || ^22.0.0",
     "@angular/core": "^17.0.0 || ^18.0.0 || ^19.0.0 || ^20.0.0 || ^21.0.0 || ^22.0.0",
-    "js.foresight": "^4.3.0"
+    "js.foresight": "^5.0.0"
   },
   "dependencies": {
     "tslib": "^2.9.1"

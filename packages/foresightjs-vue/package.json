@@ -54,7 +54,7 @@
   "llms": "https://foresightjs.com/llms.txt",
   "llmsFull": "https://foresightjs.com/llms-full.txt",
   "peerDependencies": {
-    "js.foresight": "^4.3.0",
+    "js.foresight": "^5.0.0",
     "vue": "^3.5.0"
   },
   "devDependencies": {

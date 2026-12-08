@@ -2,6 +2,7 @@ import type {
   DeviceStrategyChangedEvent,
   ForesightElement,
   ForesightElementState,
+  ManagerSettingsChangedEvent,
 } from "js.foresight"
 import { LitElement, html, css } from "lit"
 import { customElement, property, state } from "lit/decorators.js"
@@ -118,20 +119,29 @@ export class SingleElement extends LitElement {
   @property() onToggle: ((elementId: string) => void) | undefined
 
   @state() private currentDeviceStrategy: string = "mouse"
+  @state() private isLimitedConnection: boolean = false
   private _abortController: AbortController | null = null
   connectedCallback() {
     super.connectedCallback()
     this._abortController = new AbortController()
     const { signal } = this._abortController
 
-    // Initialize current device strategy
-    this.currentDeviceStrategy = ForesightManager.instance.getManagerData.currentDeviceStrategy
+    const managerData = ForesightManager.instance.getManagerData
+    this.currentDeviceStrategy = managerData.currentDeviceStrategy
+    this.isLimitedConnection = managerData.isLimitedConnection
 
-    // Listen for device strategy changes
     ForesightManager.instance.addEventListener(
       "deviceStrategyChanged",
       (e: DeviceStrategyChangedEvent) => {
         this.currentDeviceStrategy = e.newStrategy
+      },
+      { signal }
+    )
+
+    ForesightManager.instance.addEventListener(
+      "managerSettingsChanged",
+      (e: ManagerSettingsChangedEvent) => {
+        this.isLimitedConnection = e.managerData.isLimitedConnection
       },
       { signal }
     )
@@ -161,7 +171,7 @@ export class SingleElement extends LitElement {
       })
     }
 
-    if (ForesightManager.instance.getManagerData.isLimitedConnection) {
+    if (this.isLimitedConnection) {
       reasons.push({
         label: "limited",
         description: "Save-Data is on or the connection is below minimumConnectionType",

@@ -24,4 +24,6 @@ export const isScannable = (state: ForesightElementState): boolean =>
   state.isActive && state.isIntersectingWithViewport
 
 export const reactivateDelay = (state: ElementInputs): number | undefined =>
-  isSettled(state.status) && state.reactivateAfter !== Infinity ? state.reactivateAfter : undefined
+  isSettled(state.status) && Number.isFinite(state.reactivateAfter)
+    ? state.reactivateAfter
+    : undefined

@@ -103,7 +103,7 @@ export class TabPredictor extends BaseForesightModule {
       }
 
       const entry = this.deps.elements.get(element)
-      if (entry && entry.state.status === "idle" && entry.state.isActive) {
+      if (entry && entry.state.isActive) {
         this.deps.callCallback(entry, { kind: "tab", subType })
       }
     }

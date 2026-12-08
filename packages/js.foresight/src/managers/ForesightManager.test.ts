@@ -275,6 +275,26 @@ describe("ForesightManager", () => {
 
       expect(manager.registeredElements.has(element)).toBe(true)
     })
+
+    it("removes the element from registeredElements before notifying subscribers", () => {
+      const { manager, element, result } = setup()
+      let registeredInSubscriber: boolean | undefined
+
+      result.subscribe(() => {
+        registeredInSubscriber = manager.registeredElements.has(element)
+        if (!result.getSnapshot().isRegistered) {
+          manager.register({ element, callback: vi.fn(), name: "re-registered" })
+        }
+      })
+
+      manager.unregister(element)
+
+      expect(registeredInSubscriber).toBe(false)
+      expect(manager.registeredElements.get(element)).toMatchObject({
+        isRegistered: true,
+        name: "re-registered",
+      })
+    })
   })
 
   describe("Data attributes", () => {
@@ -1357,6 +1377,11 @@ describe("ForesightManager", () => {
     beforeEach(() => device.hasConnectionLimitations.mockReturnValue(true))
     afterEach(() => device.hasConnectionLimitations.mockReturnValue(false))
 
+    it("reports isLimitedConnection on getManagerData before any element is registered", () => {
+      const manager = ForesightManager.initialize()
+      expect(manager.getManagerData.isLimitedConnection).toBe(true)
+    })
+
     it("registers the element but keeps it inactive and never fires it", async () => {
       const { manager, element, callback, state } = setup()
 
@@ -1510,6 +1535,27 @@ describe("ForesightManager", () => {
 
       expect(callback).toHaveBeenCalledTimes(1)
       expectStatus(state(), "idle", false)
+    })
+
+    it("parks an element that is registered while detached and activates it on attach", async () => {
+      const manager = ForesightManager.initialize()
+      const element = document.createElement("button")
+      element.getBoundingClientRect = () => rectAt()
+      element.getClientRects = () => ({ length: 1 }) as DOMRectList
+
+      const result = manager.register({ element, callback: vi.fn() })
+      expect(result.getSnapshot()).toMatchObject({
+        isRegistered: true,
+        isParked: true,
+        isActive: false,
+      })
+
+      await reattach(element)
+      expect(result.getSnapshot()).toMatchObject({
+        isRegistered: true,
+        isParked: false,
+        isActive: true,
+      })
     })
   })
 })

@@ -43,7 +43,7 @@ export class ScrollPredictor extends BaseForesightModule {
 
   public handleScrollPrefetch(entry: ForesightElementInternal, newRect: DOMRect): void {
     const state = entry.state
-    if (!state.isIntersectingWithViewport || state.status !== "idle" || !state.isActive) {
+    if (!state.isIntersectingWithViewport || !state.isActive) {
       return
     }
 

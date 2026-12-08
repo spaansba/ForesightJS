@@ -66,6 +66,7 @@ describe("reactivateDelay", () => {
     { status: "idle" },
     { status: "running" },
     { status: "succeeded", reactivateAfter: Infinity },
+    { status: "succeeded", reactivateAfter: Number.NaN },
   ] as const)("is undefined for %o", patch => {
     expect(reactivateDelay(state(patch))).toBeUndefined()
   })
