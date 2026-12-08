@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createUnregisteredSnapshot, type ForesightCallback } from "js.foresight"
 import { createInContext } from "../tests/helpers"
 import {
@@ -96,7 +96,7 @@ describe("ForesightDirective", () => {
     directive.ngOnChanges()
 
     const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
-    mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
+    void mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(first).not.toHaveBeenCalled()
     expect(second).toHaveBeenCalledWith(fired, HOVER_CONTEXT)

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { PositionObserverEntry, type PositionObserverCallback } from "position-observer"
 import type { ForesightManager as ForesightManagerClass } from "./ForesightManager"
 import type {
@@ -136,7 +136,7 @@ describe("ForesightManager", () => {
 
   afterEach(() => {
     const manager = ForesightManager.instance
-    for (const element of [...manager.registeredElements.keys()]) {
+    for (const element of manager.registeredElements.keys()) {
       manager.unregister(element)
     }
     document.body.innerHTML = ""

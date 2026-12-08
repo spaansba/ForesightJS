@@ -1,4 +1,4 @@
-import { useRef } from "react"
+import { useState } from "react"
 
 export const isDeepEqual = (
   a: unknown,
@@ -37,11 +37,13 @@ export const isDeepEqual = (
 }
 
 export const useDeepStable = <T>(value: T): T => {
-  const ref = useRef(value)
+  const [stableValue, setStableValue] = useState(value)
 
-  if (!isDeepEqual(ref.current, value)) {
-    ref.current = value
+  if (!isDeepEqual(stableValue, value)) {
+    setStableValue(value)
+
+    return value
   }
 
-  return ref.current
+  return stableValue
 }

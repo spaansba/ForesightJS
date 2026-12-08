@@ -1,13 +1,28 @@
 import { fileURLToPath } from "node:url"
-import { defineConfig } from "vitest/config"
-import vue from "@vitejs/plugin-vue"
+import { defineConfig } from "vite-plus"
 
 export default defineConfig({
-  plugins: [vue()],
   resolve: {
     alias: {
       "js.foresight": fileURLToPath(new URL("../js.foresight/src/index.ts", import.meta.url)),
     },
+  },
+  pack: {
+    entry: ["src/index.ts"],
+    format: ["esm"],
+    dts: {
+      compilerOptions: {
+        composite: false,
+        declarationMap: true,
+      },
+    },
+    clean: true,
+    minify: true,
+    outDir: "dist",
+    deps: {
+      neverBundle: ["js.foresight"],
+    },
+    target: false,
   },
   test: {
     environment: "jsdom",

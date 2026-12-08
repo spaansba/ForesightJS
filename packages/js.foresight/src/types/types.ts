@@ -22,7 +22,7 @@ export type ForesightCallbackContext = {
 export type ForesightCallback = (
   state: ForesightElementState,
   context: ForesightCallbackContext
-) => void
+) => void | Promise<unknown>
 
 /**
  * Represents the HTML element that is being tracked by the ForesightManager.

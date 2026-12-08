@@ -5,15 +5,15 @@
   "type": "module",
   "sideEffects": false,
   "scripts": {
-    "build": "tsdown --sourcemap",
-    "build:prod": "tsdown",
-    "dev": "tsdown --sourcemap --watch",
-    "lint": "eslint . --fix",
-    "test": "vitest",
+    "build": "vp pack --sourcemap",
+    "build:prod": "vp pack",
+    "dev": "vp pack --sourcemap --watch",
+    "lint": "vp lint . --fix",
+    "test": "vp test",
     "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
-    "test:run": "vitest run",
-    "test:watch": "vitest --watch",
-    "prepublishOnly": "pnpm test:run && pnpm build:prod"
+    "test:run": "vp test run",
+    "test:watch": "vp test --watch",
+    "prepublishOnly": "vp run test:run && vp run build:prod"
   },
   "main": "./dist/index.mjs",
   "module": "./dist/index.mjs",
@@ -81,8 +81,7 @@
     "js.foresight": "workspace:*",
     "js.foresight-devtools": "workspace:*",
     "jsdom": "^30.1.2",
-    "tsdown": "^0.23.1",
     "typescript": "^6.0.3",
-    "vitest": "^5.0.5"
+    "vite-plus": "catalog:"
   }
 }

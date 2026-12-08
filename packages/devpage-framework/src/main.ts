@@ -177,4 +177,4 @@ debugButton.addEventListener("click", () => {
 })
 
 const initial = (localStorage.getItem("combined-fw") as Framework | null) ?? "react"
-activate(initial)
+void activate(initial)

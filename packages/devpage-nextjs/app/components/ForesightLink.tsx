@@ -24,7 +24,9 @@ export const ForesightLink = ({
   const router = useRouter()
   const { elementRef, isRegistered } = useForesight<HTMLAnchorElement>({
     callback: state => {
-      router.prefetch(linkProps.href.toString())
+      const href =
+        typeof linkProps.href === "string" ? linkProps.href : (linkProps.href.pathname ?? "")
+      router.prefetch(href)
       onPrefetch?.(state.meta.href)
     },
     hitSlop,

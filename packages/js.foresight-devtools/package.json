@@ -4,15 +4,15 @@
   "description": "Visual debugging tools for ForesightJS - mouse trajectory prediction and element interaction visualization",
   "type": "module",
   "scripts": {
-    "build": "tsdown --sourcemap",
-    "build:prod": "tsdown",
-    "dev": "tsdown --watch",
-    "test": "vitest",
-    "test:watch": "vitest --watch",
-    "test:run": "vitest run",
-    "prettier": "prettier --write .",
-    "lint": "eslint . --fix",
-    "prepublishOnly": "pnpm lint && pnpm test:run && pnpm build:prod"
+    "build": "vp pack --sourcemap",
+    "build:prod": "vp pack",
+    "dev": "vp pack --watch",
+    "test": "vp test",
+    "test:watch": "vp test --watch",
+    "test:run": "vp test run",
+    "format": "vp fmt .",
+    "lint": "vp lint . --fix",
+    "prepublishOnly": "vp run lint && vp run test:run && vp run build:prod"
   },
   "main": "./dist/index.mjs",
   "module": "./dist/index.mjs",
@@ -55,9 +55,8 @@
     "@types/node": "^26.6.5",
     "js.foresight": "workspace:*",
     "tslib": "^2.8.1",
-    "tsdown": "^0.23.1",
     "typescript": "^6.0.3",
-    "vitest": "^5.0.5"
+    "vite-plus": "catalog:"
   },
   "dependencies": {
     "lit": "^3.3.3"

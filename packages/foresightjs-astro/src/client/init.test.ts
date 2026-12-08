@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import type { ForesightElementState, ForesightRegisterOptions } from "js.foresight"
 
 const registerSpy = vi.fn<(options: ForesightRegisterOptions) => void>()
@@ -87,7 +87,9 @@ describe("initForesight", () => {
     const options = registerSpy.mock.calls[0][0]
 
     expect(options.element).toBe(link)
-    options.callback({} as ForesightElementState, { hitType: { kind: "mouse", subType: "hover" } })
+    await options.callback({} as ForesightElementState, {
+      hitType: { kind: "mouse", subType: "hover" },
+    })
     expect(prefetch).toHaveBeenCalledWith(link.href)
   })
 

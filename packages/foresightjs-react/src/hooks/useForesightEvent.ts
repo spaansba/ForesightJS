@@ -8,7 +8,10 @@ export const useForesightEvent = <K extends ForesightEvent>(
   listener: (event: ForesightEventMap[K]) => void
 ): void => {
   const listenerRef = useRef(listener)
-  listenerRef.current = listener
+
+  useEffect(() => {
+    listenerRef.current = listener
+  })
 
   useEffect(() => {
     const controller = new AbortController()

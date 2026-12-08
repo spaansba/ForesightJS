@@ -1,6 +1,6 @@
 import { defineComponent, h, ref, withDirectives } from "vue"
 import { mount } from "@vue/test-utils"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createUnregisteredSnapshot } from "js.foresight"
 import {
   mockState,
@@ -103,7 +103,7 @@ describe("vForesight directive", () => {
     mount(Component, { attachTo: document.body })
 
     const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
-    mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
+    void mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(cb).toHaveBeenCalledWith(fired, HOVER_CONTEXT)
   })
@@ -124,7 +124,7 @@ describe("vForesight directive", () => {
     expect(registerSpy).toHaveBeenCalledTimes(1)
 
     const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
-    mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
+    void mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(cb).toHaveBeenCalled()
   })

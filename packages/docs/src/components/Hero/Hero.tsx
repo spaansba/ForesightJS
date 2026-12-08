@@ -31,7 +31,7 @@ export const Hero = () => {
         console.error("Error fetching stats:", error)
       }
     }
-    fetchStats()
+    void fetchStats()
   }, [])
 
   ForesightManager.initialize({

@@ -1,5 +1,5 @@
 import type { NgZone } from "@angular/core"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createUnregisteredSnapshot } from "js.foresight"
 import {
   addEventListenerSpy,
@@ -57,7 +57,7 @@ describe("ForesightService", () => {
 
     run.mockClear()
     const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
-    mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
+    void mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(run).toHaveBeenCalledTimes(1)
     expect(callback).toHaveBeenCalledWith(fired, HOVER_CONTEXT)

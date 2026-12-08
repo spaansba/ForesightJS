@@ -38,8 +38,9 @@ export class SettingToggle extends LitElement {
 
   @property({ type: Boolean }) isChecked: boolean = false
   @property({ type: String }) setting:
-    keyof ForesightManagerSettings | keyof DevtoolsSettings | ShowSettingKey =
-    "enableMousePrediction"
+    | keyof ForesightManagerSettings
+    | keyof DevtoolsSettings
+    | ShowSettingKey = "enableMousePrediction"
 
   private handleCheckboxChange(event: Event): void {
     const target = event.target

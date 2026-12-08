@@ -1,5 +1,5 @@
 import { act, render } from "@testing-library/react"
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "vite-plus/test"
 import { createUnregisteredSnapshot, type ForesightCallback } from "js.foresight"
 import {
   mockState,
@@ -74,7 +74,7 @@ describe("useForesight", () => {
 
     const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
     act(() => {
-      mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
+      void mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
     })
 
     expect(cb1).not.toHaveBeenCalled()

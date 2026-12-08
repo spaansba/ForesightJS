@@ -14,7 +14,10 @@ export const useForesightRegistration = <T extends HTMLElement = HTMLElement>(
   registerResults: ForesightRegisterResult | null
 } => {
   const optionsRef = useRef(options)
-  optionsRef.current = options
+
+  useEffect(() => {
+    optionsRef.current = options
+  })
 
   const [element, setElement] = useState<T | null>(null)
   const [registerResults, setRegisterResults] = useState<ForesightRegisterResult | null>(null)

@@ -4,9 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
+    "dev": "vp dev",
+    "build": "vp build",
+    "preview": "vp preview",
     "type-check": "vue-tsc --noEmit"
   },
   "dependencies": {
@@ -42,7 +42,8 @@
     "react-scan": "^0.5.7",
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.3",
-    "vite": "^8.3.6",
-    "vue-tsc": "^3.3.13"
+    "vite": "catalog:",
+    "vue-tsc": "^3.3.13",
+    "vite-plus": "catalog:"
   }
 }

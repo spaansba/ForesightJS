@@ -8,12 +8,12 @@
     "build": "ng-packagr -p ng-package.json -c tsconfig.lib.json",
     "build:prod": "ng-packagr -p ng-package.json -c tsconfig.lib.prod.json && node ./scripts/remove-sourcemaps.mjs",
     "dev": "ng-packagr -p ng-package.json -c tsconfig.lib.json --watch",
-    "lint": "eslint . --fix",
-    "test": "vitest",
+    "lint": "vp lint . --fix",
+    "test": "vp test",
     "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
-    "test:run": "vitest run",
-    "test:watch": "vitest --watch",
-    "prepublishOnly": "pnpm test:run && pnpm build:prod"
+    "test:run": "vp test run",
+    "test:watch": "vp test --watch",
+    "prepublishOnly": "vp run test:run && vp run build:prod"
   },
   "main": "./dist/fesm2022/foresightjs-angular.mjs",
   "module": "./dist/fesm2022/foresightjs-angular.mjs",
@@ -71,6 +71,6 @@
     "js.foresight": "workspace:*",
     "ng-packagr": "^22.2.4",
     "typescript": "^6.0.3",
-    "vitest": "^5.0.5"
+    "vite-plus": "catalog:"
   }
 }

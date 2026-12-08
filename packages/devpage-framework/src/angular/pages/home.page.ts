@@ -287,7 +287,7 @@ export class HomePageComponent {
 
   protected selectPage(slug: string): void {
     this.activePage.set(slug)
-    queryCache.fetch(`page:${slug}`, () => this.fetchPage(slug))
+    void queryCache.fetch(`page:${slug}`, () => this.fetchPage(slug))
   }
 
   protected onImageSelected(event: { name: string; blob: Blob }): void {

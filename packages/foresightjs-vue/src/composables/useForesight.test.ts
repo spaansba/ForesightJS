@@ -1,6 +1,6 @@
 import { defineComponent, h, nextTick, reactive, ref } from "vue"
 import { mount } from "@vue/test-utils"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createUnregisteredSnapshot, type ForesightCallback } from "js.foresight"
 import {
   mockState,
@@ -139,7 +139,7 @@ describe("useForesight", () => {
     await nextTick()
 
     const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
-    mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
+    await mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(cb).toHaveBeenCalledWith(fired, HOVER_CONTEXT)
   })
@@ -214,7 +214,7 @@ describe("useForesight", () => {
     await nextTick()
 
     const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
-    mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
+    await mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(cb1).not.toHaveBeenCalled()
     expect(cb2).toHaveBeenCalledWith(fired, HOVER_CONTEXT)

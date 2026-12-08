@@ -1,6 +1,6 @@
 import { defineComponent, h, ref, nextTick } from "vue"
 import { mount } from "@vue/test-utils"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import type { ForesightEvent } from "js.foresight"
 import { addEventListenerSpy } from "../tests/setup"
 import { useForesightEvent } from "./useForesightEvent"
