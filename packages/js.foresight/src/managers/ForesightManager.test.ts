@@ -101,10 +101,11 @@ const hover = async (element: Element) => {
   pointerMove(left + 50, top + 50)
 }
 
-const tabTo = async (element: HTMLElement) => {
+const tabTo = async (element: HTMLElement, shiftKey = false) => {
   await settle()
-  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }))
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey }))
   element.focus()
+  await settle()
 }
 
 const reportPosition = (element: Element, rect: DOMRect, isIntersecting = true) => {
@@ -652,6 +653,43 @@ describe("ForesightManager", () => {
       expect(callback).not.toHaveBeenCalled()
     })
 
+    it("does not load the tab predictor until the user presses Tab", async () => {
+      const manager = ForesightManager.initialize({ enableTabPrediction: true })
+      const first = createElement("first")
+      const second = createElement("second")
+      const callback = vi.fn<ForesightCallback>()
+      manager.register({ element: second, callback })
+      await settle()
+
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }))
+      first.focus()
+      pointerMove(0, 0)
+      await settle()
+
+      expect(manager["desktopHandler"]?.["tabPredictor"]).toBeNull()
+      expect(callback).not.toHaveBeenCalled()
+
+      await tabTo(second)
+
+      expect(manager["desktopHandler"]?.["tabPredictor"]).not.toBeNull()
+      expect(callback).toHaveBeenCalledTimes(1)
+      expect(callback.mock.calls[0]?.[1].hitType).toEqual({ kind: "tab", subType: "forwards" })
+    })
+
+    it("predicts reverse tab direction on the very first Shift+Tab press", async () => {
+      const manager = ForesightManager.initialize({ enableTabPrediction: true })
+      const first = createElement("first")
+      const second = createElement("second")
+      const callback = vi.fn<ForesightCallback>()
+      manager.register({ element: first, callback })
+      manager.register({ element: second, callback: vi.fn() })
+
+      await tabTo(second, true)
+
+      expect(callback).toHaveBeenCalledTimes(1)
+      expect(callback.mock.calls[0]?.[1].hitType).toEqual({ kind: "tab", subType: "reverse" })
+    })
+
     it("predicts tab focus, also after the manager went idle", async () => {
       const manager = ForesightManager.initialize({ enableTabPrediction: true })
       const first = createElement("first")
@@ -668,15 +706,34 @@ describe("ForesightManager", () => {
     })
 
     it("does not predict tab focus when tab prediction is disabled mid-load", async () => {
-      ForesightManager.initialize({ enableTabPrediction: false })
-      const { manager, element, callback } = setup()
+      const manager = ForesightManager.initialize({ enableTabPrediction: true })
+      const element = createElement("target")
+      const callback = vi.fn<ForesightCallback>()
+      manager.register({ element, callback })
       await settle()
 
-      manager.alterGlobalSettings({ enableTabPrediction: true })
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }))
+      element.focus()
       manager.alterGlobalSettings({ enableTabPrediction: false })
-      await tabTo(element)
+      await settle()
 
       expect(callback).not.toHaveBeenCalled()
+    })
+
+    it("does not connect tab predictor when desktop handler disconnects mid-load", async () => {
+      const manager = ForesightManager.initialize({ enableTabPrediction: true })
+      const element = createElement("target")
+      const callback = vi.fn<ForesightCallback>()
+      manager.register({ element, callback })
+      await settle()
+
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }))
+      element.focus()
+      manager.unregister(element)
+      await settle()
+
+      expect(callback).not.toHaveBeenCalled()
+      expect(manager["desktopHandler"]?.["tabPredictor"]?.isConnected).not.toBe(true)
     })
 
     it("disconnects the previous touch predictor when the strategy changes", async () => {
