@@ -11,9 +11,8 @@ import { initialViewportState } from "../helpers/initialViewportState"
 import {
   deriveState,
   isScannable,
-  needsGlobalListeners,
+  isSettled,
   reactivateDelay,
-  rearm,
   type ElementPatch,
 } from "../helpers/elementState"
 import { ForesightEventEmitter } from "../core/ForesightEventEmitter"
@@ -41,7 +40,7 @@ import type {
 import type { DesktopHandler } from "./DesktopHandler"
 import type { TouchDeviceHandler } from "./TouchDeviceHandler"
 
-const UNREGISTERED_STATE = createUnregisteredSnapshot(false)
+const UNREGISTERED_STATE = createUnregisteredSnapshot()
 
 const isDesktopStrategy = (strategy: CurrentDeviceStrategy) =>
   strategy === "mouse" || strategy === "pen"
@@ -81,7 +80,8 @@ export class ForesightManager {
     new DerivedMapView(this.elementEntries, (entry: ForesightElementInternal) => entry.state)
 
   private idCounter: number = 0
-  private listenerDemand = 0
+  private activeCount = 0
+  private isLimitedConnection = false
 
   private desktopHandler: DesktopHandler | null = null
   private touchDeviceHandler: TouchDeviceHandler | null = null
@@ -90,7 +90,7 @@ export class ForesightManager {
   private deviceStrategyRequest = 0
   private handlerDependencies: ForesightModuleDependencies
 
-  private isSetup: boolean = false
+  private isPredicting = false
   private pendingPointerEvent: PointerEvent | null = null
   private rafId: number | null = null
   private domObserver: MutationObserver | null = null
@@ -112,8 +112,6 @@ export class ForesightManager {
       updateElementBounds: this.updateElementBounds.bind(this),
       settings: this._globalSettings,
     }
-
-    this.initializeGlobalListeners()
   }
 
   private async getOrCreateDesktopHandler(): Promise<DesktopHandler> {
@@ -152,16 +150,6 @@ export class ForesightManager {
 
   private generateId(): string {
     return `foresight-${++this.idCounter}`
-  }
-
-  private hasActiveElements(): boolean {
-    for (const { state } of this.elementEntries.values()) {
-      if (state.isActive) {
-        return true
-      }
-    }
-
-    return false
   }
 
   public addEventListener<K extends ForesightEvent>(
@@ -236,6 +224,7 @@ export class ForesightManager {
       registeredElements: this.registeredElements,
       globalSettings: this._globalSettings,
       currentDeviceStrategy: this.currentDeviceStrategy,
+      isLimitedConnection: this.isLimitedConnection,
     }
   }
 
@@ -257,19 +246,25 @@ export class ForesightManager {
     const previousEntry = this.elementEntries.get(options.element)
 
     if (previousEntry) {
-      this.updateElementOptions(options.element, options)
+      this.setElementOptions(previousEntry, options)
 
-      return this.buildRegisterResult(previousEntry)
+      return this.getHandle(previousEntry)
     }
+
+    this.refreshConnection()
 
     const entry = createElementInternal(
       options,
       this.generateId(),
       this._globalSettings.defaultHitSlop,
-      hasConnectionLimitations(this._globalSettings.minimumConnectionType)
+      this.isLimitedConnection
     )
 
     this.elementEntries.set(options.element, entry)
+    if (this.elementEntries.size === 1) {
+      this.startDomObserver()
+    }
+
     if (this.unmeasuredElements.size === 0) {
       queueMicrotask(this.measureNewElements)
     }
@@ -284,7 +279,7 @@ export class ForesightManager {
       state: entry.state,
     })
 
-    return this.buildRegisterResult(entry)
+    return this.getHandle(entry)
   }
 
   /**
@@ -313,25 +308,32 @@ export class ForesightManager {
     }
   }
 
-  private buildRegisterResult(entry: ForesightElementInternal): ForesightRegisterResult {
-    return {
-      ...entry.state,
+  private isCurrent(entry: ForesightElementInternal): boolean {
+    return this.elementEntries.get(entry.element) === entry
+  }
+
+  private getHandle(entry: ForesightElementInternal): ForesightRegisterResult {
+    return (entry.handle ??= {
       unregister: () => {
-        if (this.elementEntries.get(entry.element) === entry) {
+        if (this.isCurrent(entry)) {
           this.unregisterElement(entry.element)
+        }
+      },
+      setOptions: options => {
+        if (this.isCurrent(entry)) {
+          this.setElementOptions(entry, options)
         }
       },
       subscribe: this.makeSubscribe(entry, "subscribers"),
       getSnapshot: () => entry.state,
       subscribeToBounds: this.makeSubscribe(entry, "boundsSubscribers"),
       getBounds: () => entry.bounds,
-    }
+    })
   }
 
   /**
    * Updates the options of an already-registered element.
    * Only the provided fields are updated; omitted fields keep their current values.
-   * Toggling `enabled` re-arms an element that already fired.
    *
    * @throws Error if the element is not registered.
    */
@@ -344,6 +346,26 @@ export class ForesightManager {
       throw new Error("Cannot update options: element is not registered.")
     }
 
+    return this.patchElementOptions(entry, options)
+  }
+
+  private setElementOptions(
+    entry: ForesightElementInternal,
+    options: ForesightRegisterOptionsWithoutElement
+  ): void {
+    this.patchElementOptions(
+      entry,
+      resolveElementOptions(
+        { ...options, element: entry.element },
+        this._globalSettings.defaultHitSlop
+      )
+    )
+  }
+
+  private patchElementOptions(
+    entry: ForesightElementInternal,
+    options: Partial<ForesightRegisterOptionsWithoutElement>
+  ): ForesightElementState {
     if (options.callback) {
       entry.callback = options.callback
     }
@@ -358,7 +380,7 @@ export class ForesightManager {
       const normalized = normalizeHitSlop(options.hitSlop)
       if (!areRectsEqual(normalized, hitSlop)) {
         hitSlop = normalized
-        const originalRect = element.getBoundingClientRect()
+        const originalRect = entry.element.getBoundingClientRect()
         this.updateElementBounds(entry, {
           originalRect,
           expandedRect: getExpandedRect(originalRect, hitSlop),
@@ -366,34 +388,13 @@ export class ForesightManager {
       }
     }
 
-    const isEnabled = options.enabled ?? current.isEnabled
-
     return this.updateElementState(entry, {
       name: options.name || current.name,
       meta: options.meta ?? current.meta,
       reactivateAfter: options.reactivateAfter ?? current.reactivateAfter,
       hitSlop,
-      isEnabled,
-      phase: isEnabled === current.isEnabled ? current.phase : rearm(current.phase),
+      isEnabled: options.enabled ?? current.isEnabled,
     })
-  }
-
-  /**
-   * Replaces all options of an already-registered element. Unlike
-   * {@link updateElementOptions}, omitted fields reset to their registration
-   * defaults. Used by the framework integrations, whose props always describe
-   * the full options.
-   *
-   * @throws Error if the element is not registered.
-   */
-  public replaceElementOptions(
-    element: ForesightElement,
-    options: ForesightRegisterOptionsWithoutElement
-  ): ForesightElementState {
-    return this.updateElementOptions(
-      element,
-      resolveElementOptions({ ...options, element }, this._globalSettings.defaultHitSlop)
-    )
   }
 
   /**
@@ -413,28 +414,30 @@ export class ForesightManager {
 
   /**
    * The single write path for element state. Merges the patch into the stored
-   * inputs, derives the public flags and applies every side effect.
-   * No-op when every patch value already matches current state - preserves the
-   * stable-reference contract relied on by useSyncExternalStore and shallowRef.
+   * inputs, derives `isActive` and applies every side effect. An empty patch
+   * re-derives `isActive` after a manager-level change (connection).
+   * No-op when nothing changed - preserves the stable-reference contract relied
+   * on by useSyncExternalStore and shallowRef.
    */
   private updateElementState(
     entry: ForesightElementInternal,
     patch: ElementPatch
   ): ForesightElementState {
     const current = entry.state
+    const next = deriveState({ ...current, ...patch }, this.isLimitedConnection)
     let key: keyof ElementPatch
-    let changed = false
+    let changed = next.isActive !== current.isActive
     for (key in patch) {
-      if (patch[key] !== current[key]) {
-        changed = true
+      if (changed) {
         break
       }
+
+      changed = patch[key] !== current[key]
     }
     if (!changed) {
       return current
     }
 
-    const next = deriveState({ ...current, ...patch })
     entry.state = next
     this.applyStateEffects(entry, current, next)
 
@@ -466,14 +469,6 @@ export class ForesightManager {
       applyDataAttributes(entry.element, next)
     }
 
-    if (prev.isActive !== next.isActive) {
-      if (next.isActive) {
-        this.currentlyActiveHandler?.observeElement(entry.element)
-      } else {
-        this.currentlyActiveHandler?.unobserveElement(entry.element)
-      }
-    }
-
     const delay = reactivateDelay(next)
     if (delay !== reactivateDelay(prev)) {
       clearTimeout(entry.reactivateTimeoutId)
@@ -483,13 +478,19 @@ export class ForesightManager {
           : setTimeout(() => this.updateElementState(entry, { phase: "armed" }), delay)
     }
 
-    const needsListeners = needsGlobalListeners(next)
-    if (needsListeners !== needsGlobalListeners(prev)) {
-      this.listenerDemand += needsListeners ? 1 : -1
-      if (needsListeners) {
-        this.initializeGlobalListeners()
-      } else if (this.listenerDemand === 0) {
-        this.removeGlobalListeners()
+    if (prev.isActive === next.isActive) {
+      return
+    }
+
+    if (next.isActive) {
+      this.activeCount++
+      this.startPrediction()
+      this.currentlyActiveHandler?.observeElement(entry.element)
+    } else {
+      this.activeCount--
+      this.currentlyActiveHandler?.unobserveElement(entry.element)
+      if (this.activeCount === 0) {
+        this.stopPrediction()
       }
     }
   }
@@ -553,6 +554,10 @@ export class ForesightManager {
     })
 
     this.elementEntries.delete(element)
+    if (this.elementEntries.size === 0) {
+      this.stopDomObserver()
+    }
+
     entry.subscribers?.clear()
     entry.boundsSubscribers?.clear()
 
@@ -565,7 +570,7 @@ export class ForesightManager {
       element: element,
       state: finalState,
       timestamp: Date.now(),
-      unregisterReason: unregisterReason ?? "by user",
+      unregisterReason: unregisterReason ?? "apiCall",
       wasLastRegisteredElement: this.elementEntries.size === 0,
     })
   }
@@ -580,13 +585,13 @@ export class ForesightManager {
 
   private reactivateElement(element: ForesightElement): void {
     const entry = this.elementEntries.get(element)
-    if (entry?.state.phase === "fired") {
+    if (entry && isSettled(entry.state.phase)) {
       this.updateElementState(entry, { phase: "armed" })
     }
   }
 
   private callCallback(entry: ForesightElementInternal, callbackHitType: CallbackHitType): void {
-    if (entry.state.phase !== "armed" || !entry.state.isActive) {
+    if (!entry.state.isActive) {
       return
     }
 
@@ -623,9 +628,8 @@ export class ForesightManager {
 
     if (entry.state.phase === "running") {
       this.updateElementState(entry, {
-        phase: "fired",
+        phase: errorMessage === null ? "succeeded" : "failed",
         durationMs: elapsed,
-        status,
         error: errorMessage,
       })
     }
@@ -640,7 +644,7 @@ export class ForesightManager {
         elapsed,
         status,
         errorMessage,
-        wasLastActiveElement: !this.hasActiveElements(),
+        wasLastActiveElement: this.activeCount === 0,
       })
     }
   }
@@ -691,35 +695,23 @@ export class ForesightManager {
     })
   }
 
-  private initializeGlobalListeners(): void {
-    if (this.isSetup || typeof document === "undefined") {
+  private startPrediction(): void {
+    if (this.isPredicting || typeof document === "undefined") {
       return
     }
 
+    this.isPredicting = true
     void this.setDeviceStrategy(this.currentDeviceStrategy)
-
     document.addEventListener("pointermove", this.handlePointerMove, { passive: true })
-
-    this.domObserver = new MutationObserver(this.handleDomMutations)
-    this.domObserver.observe(document.documentElement, {
-      childList: true,
-      subtree: true,
-      attributes: false,
-    })
-
-    this.isSetup = true
   }
 
-  private removeGlobalListeners(): void {
-    if (typeof document === "undefined") {
+  private stopPrediction(): void {
+    if (!this.isPredicting) {
       return
     }
 
-    this.isSetup = false
+    this.isPredicting = false
     this.deviceStrategyRequest++
-    this.domObserver?.disconnect()
-    this.domObserver = null
-
     document.removeEventListener("pointermove", this.handlePointerMove)
     this.currentlyActiveHandler?.disconnect()
 
@@ -729,6 +721,32 @@ export class ForesightManager {
     }
 
     this.pendingPointerEvent = null
+  }
+
+  private startDomObserver(): void {
+    if (typeof document === "undefined") {
+      return
+    }
+
+    this.domObserver = new MutationObserver(this.handleDomMutations)
+    this.domObserver.observe(document.documentElement, { childList: true, subtree: true })
+  }
+
+  private stopDomObserver(): void {
+    this.domObserver?.disconnect()
+    this.domObserver = null
+  }
+
+  private refreshConnection(): void {
+    const isLimitedConnection = hasConnectionLimitations(this._globalSettings.minimumConnectionType)
+    if (isLimitedConnection === this.isLimitedConnection) {
+      return
+    }
+
+    this.isLimitedConnection = isLimitedConnection
+    for (const entry of this.elementEntries.values()) {
+      this.updateElementState(entry, {})
+    }
   }
 
   private handleDomMutations = (mutationsList: MutationRecord[]): void => {
@@ -777,18 +795,9 @@ export class ForesightManager {
         case "defaultHitSlop":
           this.forceUpdateAllElementBounds()
           break
-        case "minimumConnectionType": {
-          const isLimitedConnection = hasConnectionLimitations(change.newValue)
-          for (const entry of this.elementEntries.values()) {
-            if (entry.state.isLimitedConnection !== isLimitedConnection) {
-              this.updateElementState(entry, {
-                isLimitedConnection,
-                phase: rearm(entry.state.phase),
-              })
-            }
-          }
+        case "minimumConnectionType":
+          this.refreshConnection()
           break
-        }
         case "setDataAttributes": {
           const syncAttributes = change.newValue ? applyDataAttributes : removeDataAttributes
           for (const entry of this.elementEntries.values()) {

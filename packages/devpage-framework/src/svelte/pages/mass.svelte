@@ -41,7 +41,7 @@
       {#each { length: count }, i (i)}
         <button
           type="button"
-          class="flex items-center justify-center size-10 text-xs font-medium border bg-white text-gray-700 border-gray-300 data-[phase=fired]:bg-emerald-500 data-[phase=fired]:text-white data-[phase=fired]:border-emerald-600"
+          class="flex items-center justify-center size-10 text-xs font-medium border bg-white text-gray-700 border-gray-300 data-[phase=succeeded]:bg-emerald-500 data-[phase=succeeded]:text-white data-[phase=succeeded]:border-emerald-600"
           {@attach foresight({ hitSlop: 0, callback: onHit })}
         >
           {i}

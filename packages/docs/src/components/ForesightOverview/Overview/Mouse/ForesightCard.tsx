@@ -16,7 +16,7 @@ export const ForesightCard = () => {
     >
       {({ phase }) => (
         <BaseCard
-          isLoaded={phase === "fired"}
+          isLoaded={phase === "succeeded"}
           isLoading={phase === "running"}
           text={
             <span>

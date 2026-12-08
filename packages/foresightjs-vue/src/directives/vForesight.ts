@@ -37,15 +37,9 @@ export const vForesight: ObjectDirective<ForesightDirectiveElement, ForesightDir
 
   // Patch options (incl. enabled) on change without tearing down.
   updated(element, binding) {
-    if (binding.value === binding.oldValue) {
-      return
+    if (binding.value !== binding.oldValue) {
+      resultMap.get(element)?.setOptions(resolveOptions(binding.value))
     }
-
-    if (!ForesightManager.instance.registeredElements.has(element)) {
-      return
-    }
-
-    ForesightManager.instance.replaceElementOptions(element, resolveOptions(binding.value))
   },
 
   unmounted(element) {

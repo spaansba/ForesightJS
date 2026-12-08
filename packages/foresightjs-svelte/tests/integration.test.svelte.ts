@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { mount, unmount, flushSync } from "svelte"
-import { ForesightManager, type ForesightCallback, type ForesightElementState } from "js.foresight"
+import {
+  ForesightManager,
+  type ForesightCallback,
+  type ForesightElementState,
+  type ForesightRegisterResult,
+} from "js.foresight"
 import Harness from "./Harness.svelte"
 import Shared from "./Shared.svelte"
 import EventsOnMount from "./EventsOnMount.svelte"
@@ -71,12 +76,13 @@ for (const mode of ["hook", "attachment"] as const) {
         mode,
       })
       const register = vi.spyOn(manager, "register")
-      const replace = vi.spyOn(manager, "replaceElementOptions")
       render(props)
+      const registration = register.mock.results[0]?.value as ForesightRegisterResult
+      const setOptions = vi.spyOn(registration, "setOptions")
       flushSync(() => {
         props.options = { enabled: true }
       })
-      const latest = replace.mock.calls[replace.mock.calls.length - 1][1]
+      const latest = setOptions.mock.calls.at(-1)?.[0]
       expect(latest).toEqual({ callback, enabled: true })
       expect(register).toHaveBeenCalledTimes(1)
       if (mode === "hook") {
@@ -116,9 +122,8 @@ it("publishes immutable snapshots through prediction and completion, then unsubs
   expect(snapshot().isRegistered).toBe(true)
   expect(snapshot().phase).toBe("armed")
   await predict(document.querySelector("a")!)
-  expect(snapshot().phase).toBe("fired")
+  expect(snapshot().phase).toBe("succeeded")
   expect(snapshot().hitCount).toBe(1)
-  expect(snapshot().phase).not.toBe("running")
   click(0)
   expect(snapshot().isRegistered).toBe(false)
 })
@@ -175,7 +180,7 @@ it("tracks an async callback and ignores its completion after destruction", asyn
   await new Promise(resolve => setTimeout(resolve, 0))
   flushSync()
   expect(snapshot().isRegistered).toBe(false)
-  expect(snapshot().phase).not.toBe("running")
+  expect(snapshot().phase).toBe("armed")
 })
 
 it("reflects callback failures in the snapshot", async () => {
@@ -186,7 +191,7 @@ it("reflects callback failures in the snapshot", async () => {
   })
   await predict(document.querySelector("a")!)
   expect(snapshot().error).toBe("preload failed")
-  expect(snapshot().phase).not.toBe("running")
+  expect(snapshot().phase).toBe("failed")
 })
 
 it("does not patch an element unregistered externally", () => {

@@ -144,7 +144,7 @@ export class SingleElement extends LitElement {
   }
 
   private getInactiveReasons(): { label: string; description: string }[] {
-    const { isEnabled, isParked, isLimitedConnection, phase } = this.state
+    const { isEnabled, isParked, phase } = this.state
     const reasons: { label: string; description: string }[] = []
 
     if (!isEnabled) {
@@ -161,16 +161,16 @@ export class SingleElement extends LitElement {
       })
     }
 
-    if (isLimitedConnection) {
+    if (ForesightManager.instance.getManagerData.isLimitedConnection) {
       reasons.push({
         label: "slow-net",
         description: "Save-Data is on or the connection is below minimumConnectionType",
       })
     }
 
-    if (phase === "fired") {
+    if (phase === "succeeded" || phase === "failed") {
       reasons.push({
-        label: "fired",
+        label: phase,
         description: "Callback already ran. Comes back after reactivateAfter (never by default)",
       })
     }

@@ -36,7 +36,7 @@ import { ForesightComponent } from "@foresightjs/angular"
       #foresight
     >
       <button>
-        {{ foresight.state().phase === "fired" ? "Checkout ready" : "Checkout" }}
+        {{ foresight.state().phase === "succeeded" ? "Checkout ready" : "Checkout" }}
       </button>
     </foresight>
   `,

@@ -46,12 +46,9 @@ const failAfterDelay = async () => {
 
 export type Row = { label: string; value: string; on: boolean }
 
-export const statsRows = (
-  state: Pick<ForesightElementState, "phase" | "hitCount" | "status">
-): Row[] => [
+export const statsRows = (state: Pick<ForesightElementState, "phase" | "hitCount">): Row[] => [
   { label: "phase", value: state.phase, on: state.phase !== "armed" },
   { label: "hits", value: String(state.hitCount), on: state.hitCount > 0 },
-  { label: "status", value: state.status ?? "-", on: !!state.status },
 ]
 
 export type ButtonSpec = {

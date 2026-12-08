@@ -78,9 +78,9 @@ Inactive elements also carry one or more **reason badges** explaining _why_ they
 - `disabled` - turned off via the `enabled` option
 - `parked` - removed from the DOM (`isParked: true`); the element stays registered but inactive and resumes when it reconnects
 - `limited` - on a limited connection (data saver / slow network)
-- `fired` - already ran its callback and is waiting on `reactivateAfter` (with the default `Infinity` it stays fired)
+- `succeeded` / `failed` - already ran its callback and is waiting on `reactivateAfter` (with the default `Infinity` it stays that way)
 
-Each element can also be expanded to reveal its [`ForesightElementState`](../getting-started/typescript.md#foresightelementstate) information including settings, callback status, and metadata. For `fired` elements with a finite `reactivateAfter`, a countdown timer appears for their reactivation cooldown period; clicking this timer will instantly reactivate the element.
+Each element can also be expanded to reveal its [`ForesightElementState`](../getting-started/typescript.md#foresightelementstate) information including settings, callback status, and metadata. For finished elements with a finite `reactivateAfter`, a countdown timer appears for their reactivation cooldown period; clicking this timer will instantly reactivate the element.
 
 #### Log Tab
 

@@ -18,7 +18,7 @@ const SmallButton = ({ index }: { index: number }) => {
     >
       {({ phase, durationMs }) => {
         const isLoading = phase === "running"
-        const isLoaded = phase === "fired"
+        const isLoaded = phase === "succeeded"
 
         const state = isLoading ? "Fetching..." : isLoaded ? "Fetched" : "Element"
 

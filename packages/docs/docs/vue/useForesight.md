@@ -62,7 +62,7 @@ To make options reactive, pass a ref, reactive object, or getter. The composable
 
 Every [state](./configuration/registration-options.md#state-fields) field comes back as a reactive ref, so reading it in your template re-renders when it changes. The ones you'll reach for most:
 
-- `phase` → `"armed"` waiting for a hit, `"running"` while your (awaited) callback is mid-flight, `"fired"` once it completed
+- `phase` → `"armed"` waiting for a hit, `"running"` while your (awaited) callback is mid-flight, `"succeeded"` or `"failed"` once it completed
 - `isActive` → eligible to fire (not disabled, not on a limited connection, not parked)
 - `isParked` → detached from the DOM and parked; resumes when it reconnects
 - `hitCount`, `status`, `error` → how the last run went

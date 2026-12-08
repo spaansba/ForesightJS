@@ -26,7 +26,7 @@
   outline-offset: 2px;
 }
 
-.smallButton:not([data-phase="running"]):not([data-phase="fired"]):hover {
+.smallButton[data-phase="armed"]:hover {
   border-color: var(--site-border-strong);
 }
 
@@ -34,7 +34,7 @@
   border-color: var(--site-border-strong);
 }
 
-.smallButton[data-phase="fired"] {
+.smallButton[data-phase="succeeded"] {
   border-color: rgba(34, 197, 94, 0.4);
   color: var(--site-accent-bright);
 }

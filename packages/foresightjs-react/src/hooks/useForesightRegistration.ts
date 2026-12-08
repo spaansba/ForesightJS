@@ -52,29 +52,13 @@ export const useForesightRegistration = <T extends HTMLElement = HTMLElement>(
   const meta = useDeepStable(options.meta)
   const hitSlop = useDeepStable(options.hitSlop)
   useEffect(() => {
-    if (
-      !registerResults ||
-      !element ||
-      !ForesightManager.instance.registeredElements.has(element)
-    ) {
-      return
-    }
-
-    ForesightManager.instance.replaceElementOptions(element, {
+    registerResults?.setOptions({
       ...optionsRef.current,
       meta,
       hitSlop,
       callback: (...args) => optionsRef.current.callback(...args),
     })
-  }, [
-    options.reactivateAfter,
-    options.name,
-    meta,
-    options.enabled,
-    hitSlop,
-    element,
-    registerResults,
-  ])
+  }, [options.reactivateAfter, options.name, meta, options.enabled, hitSlop, registerResults])
 
   return { element, elementRef, registerResults }
 }

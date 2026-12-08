@@ -58,7 +58,7 @@ You can change these on every render. The hook updates the existing registration
 
 Everything other than `elementRef` on the return value is the element's current [state](./configuration/registration-options.md#state-fields), and it re-renders your component when it changes. The ones you'll reach for most:
 
-- `phase` → `"armed"` waiting for a hit, `"running"` while your (awaited) callback is mid-flight, `"fired"` once it completed
+- `phase` → `"armed"` waiting for a hit, `"running"` while your (awaited) callback is mid-flight, `"succeeded"` or `"failed"` once it completed
 - `isActive` → eligible to fire (not disabled, not on a limited connection, not parked)
 - `isParked` → detached from the DOM and parked; resumes when it reconnects
 - `hitCount`, `status`, `error` → how the last run went

@@ -68,54 +68,49 @@ export type ForesightElementState = {
   /** The normalized hit slop applied to this element. The element's rects live in
    * {@link ElementBounds} (see `getBounds`/`subscribeToBounds`), not in this snapshot. */
   hitSlop: Exclude<HitSlop, number>
-  /** Whether the user has connection limitations (network slower than minimum connection type (default: 3g) or data saver enabled) that prevent prefetching. */
-  isLimitedConnection: boolean
+  /** Time in ms after which a finished element re-arms (Infinity = never). */
+  reactivateAfter: number
+  /** Whether the element is tracked by the manager. Stays `true` from registration
+   * until it is unregistered. Detaching it from the DOM parks it instead (see `isParked`). */
+  isRegistered: boolean
+  /** Whether prediction is enabled for this element (the `enabled` option). */
+  isEnabled: boolean
+  /** Whether the element is detached from the DOM. It stays registered and resumes
+   * automatically when it reconnects. */
+  isParked: boolean
   /** Whether the element is currently intersecting the viewport. */
   isIntersectingWithViewport: boolean
-  /** Whether the element is currently tracked by the manager. Stays `true` from
-   * registration until it is explicitly unregistered (via the returned `unregister`).
-   * Detaching the element from the DOM does NOT unregister it - it is parked inactive
-   * and resumes when it reconnects. On a limited connection it is also registered but
-   * inactive - check `isLimitedConnection` / `isActive`. */
-  isRegistered: boolean
-  /** Whether the element is observed for predictions: `phase` is `armed` or `running`
-   * and the element is not disabled (`isEnabled: false`), on a limited connection, or
-   * temporarily detached from the DOM (see `isParked`). */
-  isActive: boolean
-  /** Whether the element is detached from the DOM and parked: kept registered but
-   * inactive until it reconnects, at which point it resumes automatically. */
-  isParked: boolean
-  /** Whether prediction is enabled for this element. When `false` the element
-   * stays registered but inactive. Note: an enabled element is still inactive on a
-   * limited connection (see `isLimitedConnection`). */
-  isEnabled: boolean
-  /** Where the element is in its prediction lifecycle. `running` while the (awaited)
-   * callback executes, `fired` once it completed until the element is reactivated. */
+  /** Where the element is in its prediction lifecycle, see {@link ElementPhase}. */
   phase: ElementPhase
+  /** Whether a prediction hit fires the callback right now: `phase` is `armed`, the
+   * element is registered, enabled and not parked, and the connection is not limited
+   * (see {@link ForesightManagerData.isLimitedConnection}). */
+  isActive: boolean
   /** Number of times the callback has fired for this element. */
   hitCount: number
-  /** Duration in ms of the most recent callback run. */
+  /** Duration in ms of the most recent completed callback run. */
   durationMs: number | undefined
-  /** Status of the most recently completed callback. */
-  status: callbackStatus
-  /** Error message from the most recently completed callback. */
+  /** Error message of the most recent completed callback run, `null` when it succeeded. */
   error: string | null
-  /** Time in ms after which the callback can be fired again (Infinity = never). */
-  reactivateAfter: number
 }
 
 /**
  * Prediction lifecycle of a registered element.
  * - `armed`: waiting for a prediction hit
- * - `running`: callback is executing
- * - `fired`: callback completed. Re-arms after `reactivateAfter`, or on `reactivate()`
+ * - `running`: the (awaited) callback is executing
+ * - `succeeded` / `failed`: the callback completed. Re-arms after `reactivateAfter`
+ *   or on `reactivate()`
  */
-export type ElementPhase = "armed" | "running" | "fired"
+export type ElementPhase = "armed" | "running" | "succeeded" | "failed"
 
-export type ForesightRegisterResult = ForesightElementState & {
-  /** Function to unregister the element
-   */
+export type ForesightRegisterResult = {
+  /** Unregisters the element. No-op once it is unregistered. */
   unregister: () => void
+  /**
+   * Replaces all options of the registration. Omitted options reset to their
+   * registration defaults. No-op once the element is unregistered.
+   */
+  setOptions: (options: ForesightRegisterOptionsWithoutElement) => void
   /**
    * Subscribe to logical state changes for this element. Never fires for
    * geometry-only changes (scroll/resize), use `subscribeToBounds` for those.
@@ -157,9 +152,11 @@ export type ForesightElementInternal = {
   subscribers: Set<() => void> | undefined
   /** Listeners notified whenever `bounds` is replaced. Created on first subscribe. */
   boundsSubscribers: Set<() => void> | undefined
+  /** The stable handle returned by every `register()` call for this entry. */
+  handle: ForesightRegisterResult | undefined
 }
 
-export type callbackStatus = "error" | "success" | undefined
+export type callbackStatus = "error" | "success"
 
 export type ScrollDirection = "down" | "up" | "left" | "right" | "none"
 
@@ -177,6 +174,9 @@ export type ForesightManagerData = {
   registeredElements: ReadonlyMap<ForesightElement, ForesightElementState>
   globalSettings: Readonly<ForesightManagerSettings>
   currentDeviceStrategy: CurrentDeviceStrategy
+  /** Whether the connection is below `minimumConnectionType` or data saver is on.
+   * While `true` no element is active, so no callback fires. */
+  isLimitedConnection: boolean
 }
 
 export type TouchDeviceStrategy = "none" | "viewport" | "onTouchStart"
@@ -258,9 +258,8 @@ type BaseForesightManagerSettings = {
    * onto `data-*` attributes via direct DOM mutation, so plain CSS can style
    * predictions without any framework re-render. Toggling this applies or
    * removes the attributes on all currently-registered elements.
-   *  - `data-phase` — the element's `phase`: `"armed"`, `"running"` or `"fired"`
+   *  - `data-phase` — the element's `phase`: `"armed"`, `"running"`, `"succeeded"` or `"failed"`
    *  - `data-active` — present while `isActive` is `true`
-   *  - `data-status` — set to `"success"` or `"error"` once a callback completes
    *
    * @link https://foresightjs.com/docs/getting_started/config#available-global-settings
    * @default true
@@ -377,14 +376,11 @@ export interface ElementUnregisteredEvent extends ForesightBaseEvent {
 
 /**
  * The reason an element was unregistered from ForesightManager's tracking.
- * - `callbackHit`: The element was automatically unregistered after its callback fired.
- * - `disconnected`: No longer emitted. Elements detached from the DOM are now parked
- *   (kept registered but inactive) and resumed on reconnect, rather than unregistered.
- * - `apiCall`: The developer manually called the `unregister()` function for the element.
- * - `devtools`: When clicking the trash icon in the devtools element tab
- * - any other string
+ * - `apiCall`: `unregister()` was called (the default)
+ * - `devtools`: the trash icon in the devtools element tab was clicked
+ * - any other string passed to `unregister()`
  */
-export type ElementUnregisteredReason = "disconnected" | "apiCall" | "devtools" | (string & {})
+export type ElementUnregisteredReason = "apiCall" | "devtools" | (string & {})
 
 export interface CallbackInvokedEvent extends ForesightBaseEvent {
   type: "callbackInvoked"

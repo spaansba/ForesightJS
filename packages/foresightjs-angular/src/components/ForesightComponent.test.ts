@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createUnregisteredSnapshot } from "js.foresight"
 import { createInContext } from "../tests/helpers"
-import { mockState, registerSpy, replaceElementOptionsSpy, unregisterSpy } from "../tests/setup"
+import { mockState, registerSpy, setOptionsSpy, unregisterSpy } from "../tests/setup"
 import { ForesightComponent } from "./ForesightComponent"
 
 const createComponent = () =>
@@ -11,11 +11,11 @@ const createComponent = () =>
 
 beforeEach(() => {
   registerSpy.mockClear()
-  replaceElementOptionsSpy.mockClear()
+  setOptionsSpy.mockClear()
   unregisterSpy.mockClear()
   mockState.listeners = []
   mockState.lastCallbackWrapper = null
-  mockState.currentSnapshot = createUnregisteredSnapshot(false)
+  mockState.currentSnapshot = createUnregisteredSnapshot()
 })
 
 describe("ForesightComponent", () => {
@@ -43,7 +43,7 @@ describe("ForesightComponent", () => {
 
     expect(registerSpy).toHaveBeenCalledTimes(1)
     expect(unregisterSpy).not.toHaveBeenCalled()
-    expect(replaceElementOptionsSpy.mock.calls.at(-1)?.[1].name).toBe("second")
+    expect(setOptionsSpy.mock.calls.at(-1)?.[1].name).toBe("second")
   })
 
   it("exposes state as an Angular signal and unregisters on destroy", () => {
@@ -51,9 +51,9 @@ describe("ForesightComponent", () => {
     component.callback = vi.fn()
     component.ngOnChanges()
 
-    mockState.currentSnapshot = { ...createUnregisteredSnapshot(false), phase: "fired" }
+    mockState.currentSnapshot = { ...createUnregisteredSnapshot(), phase: "succeeded" }
     mockState.listeners.forEach(listener => listener())
-    expect(component.state().phase).toBe("fired")
+    expect(component.state().phase).toBe("succeeded")
 
     component.ngOnDestroy()
 

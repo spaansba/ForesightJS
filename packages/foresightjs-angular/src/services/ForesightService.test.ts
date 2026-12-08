@@ -5,7 +5,7 @@ import {
   addEventListenerSpy,
   mockState,
   registerSpy,
-  replaceElementOptionsSpy,
+  setOptionsSpy,
   unregisterSpy,
   HOVER_CONTEXT,
 } from "../tests/setup"
@@ -25,11 +25,11 @@ const createServiceWithZone = (zone: Partial<Pick<NgZone, "run" | "runOutsideAng
 beforeEach(() => {
   addEventListenerSpy.mockClear()
   registerSpy.mockClear()
-  replaceElementOptionsSpy.mockClear()
+  setOptionsSpy.mockClear()
   unregisterSpy.mockClear()
   mockState.listeners = []
   mockState.lastCallbackWrapper = null
-  mockState.currentSnapshot = createUnregisteredSnapshot(false)
+  mockState.currentSnapshot = createUnregisteredSnapshot()
 })
 
 describe("ForesightService", () => {
@@ -51,10 +51,10 @@ describe("ForesightService", () => {
     const service = createService()
     const registration = service.register(document.createElement("button"), { callback: vi.fn() })
 
-    mockState.currentSnapshot = { ...createUnregisteredSnapshot(false), phase: "fired" }
+    mockState.currentSnapshot = { ...createUnregisteredSnapshot(), phase: "succeeded" }
     mockState.listeners.forEach(listener => listener())
 
-    expect(registration.state().phase).toBe("fired")
+    expect(registration.state().phase).toBe("succeeded")
   })
 
   it("runs ForesightManager calls outside the Angular zone", () => {
@@ -72,8 +72,8 @@ describe("ForesightService", () => {
     registerSpy.mockImplementationOnce(() => {
       recordedDepths["register"] = outsideDepth
     })
-    replaceElementOptionsSpy.mockImplementationOnce(() => {
-      recordedDepths["replaceElementOptions"] = outsideDepth
+    setOptionsSpy.mockImplementationOnce(() => {
+      recordedDepths["setOptions"] = outsideDepth
     })
     unregisterSpy.mockImplementationOnce(() => {
       recordedDepths["unregister"] = outsideDepth
@@ -93,7 +93,7 @@ describe("ForesightService", () => {
 
     expect(recordedDepths).toEqual({
       register: 1,
-      replaceElementOptions: 1,
+      setOptions: 1,
       unregister: 1,
       addEventListener: 1,
     })
@@ -107,7 +107,7 @@ describe("ForesightService", () => {
     service.register(document.createElement("button"), { callback })
 
     run.mockClear()
-    const fired = { ...createUnregisteredSnapshot(false), phase: "fired" as const }
+    const fired = { ...createUnregisteredSnapshot(), phase: "succeeded" as const }
     mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(run).toHaveBeenCalledTimes(1)
@@ -120,11 +120,11 @@ describe("ForesightService", () => {
     const registration = service.register(document.createElement("button"), { callback: vi.fn() })
 
     run.mockClear()
-    mockState.currentSnapshot = { ...createUnregisteredSnapshot(false), phase: "fired" }
+    mockState.currentSnapshot = { ...createUnregisteredSnapshot(), phase: "succeeded" }
     mockState.listeners.forEach(listener => listener())
 
     expect(run).toHaveBeenCalledTimes(1)
-    expect(registration.state().phase).toBe("fired")
+    expect(registration.state().phase).toBe("succeeded")
 
     run.mockClear()
     registration.unregister()
@@ -137,7 +137,7 @@ describe("ForesightService", () => {
     const service = createService()
     const registration = service.register(document.createElement("button"), { callback: vi.fn() })
 
-    mockState.currentSnapshot = { ...createUnregisteredSnapshot(false), isRegistered: true }
+    mockState.currentSnapshot = { ...createUnregisteredSnapshot(), isRegistered: true }
     mockState.listeners.forEach(listener => listener())
     expect(registration.state().isRegistered).toBe(true)
 

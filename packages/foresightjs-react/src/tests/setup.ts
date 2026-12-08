@@ -22,7 +22,7 @@ export const mockState = {
 const EMPTY_RECT = { top: 0, left: 0, right: 0, bottom: 0 }
 
 export const registerSpy = vi.fn<(opts: ForesightRegisterOptions) => void>()
-export const replaceElementOptionsSpy =
+export const setOptionsSpy =
   vi.fn<(element: unknown, opts: ForesightRegisterOptionsWithoutElement) => void>()
 export const unregisterSpy = vi.fn<() => void>()
 /* oxlint-disable @typescript-eslint/no-explicit-any */
@@ -50,7 +50,7 @@ vi.mock("js.foresight", async importOriginal => {
   const actual = await importOriginal<typeof import("js.foresight")>()
   // Stable fallback snapshot: useSyncExternalStore requires getSnapshot to
   // return a cached value between store updates.
-  const initialSnapshot = actual.createUnregisteredSnapshot(false)
+  const initialSnapshot = actual.createUnregisteredSnapshot()
 
   return {
     ...actual,
@@ -62,10 +62,17 @@ vi.mock("js.foresight", async importOriginal => {
           mockState.registeredElements.add(opts.element)
 
           return {
-            ...(mockState.currentSnapshot ?? initialSnapshot),
             unregister: () => {
               mockState.registeredElements.delete(opts.element)
               unregisterSpy()
+            },
+            setOptions: (next: ForesightRegisterOptionsWithoutElement) => {
+              if (!mockState.registeredElements.has(opts.element)) {
+                return
+              }
+
+              setOptionsSpy(opts.element, next)
+              mockState.lastCallbackWrapper = next.callback
             },
             subscribe: (fn: () => void) => {
               mockState.listeners.push(fn)
@@ -87,13 +94,6 @@ vi.mock("js.foresight", async importOriginal => {
               expandedRect: EMPTY_RECT,
             }),
           }
-        },
-        replaceElementOptions: (
-          _element: unknown,
-          opts: ForesightRegisterOptionsWithoutElement
-        ) => {
-          replaceElementOptionsSpy(_element, opts)
-          mockState.lastCallbackWrapper = opts.callback
         },
         addEventListener: addEventListenerSpy,
         removeEventListener: removeEventListenerSpy,

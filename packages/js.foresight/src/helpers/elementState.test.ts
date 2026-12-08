@@ -3,85 +3,77 @@ import { createUnregisteredSnapshot } from "./createInitialState"
 import {
   deriveState,
   isScannable,
-  needsGlobalListeners,
+  isSettled,
   reactivateDelay,
-  rearm,
   type ElementPatch,
 } from "./elementState"
 
-const state = (patch: ElementPatch = {}) =>
-  deriveState({
-    ...createUnregisteredSnapshot(false),
-    isRegistered: true,
-    isEnabled: true,
-    isIntersectingWithViewport: true,
-    reactivateAfter: 1000,
-    ...patch,
-  })
+const state = (patch: ElementPatch = {}, isLimitedConnection = false) =>
+  deriveState(
+    {
+      ...createUnregisteredSnapshot(),
+      isRegistered: true,
+      isEnabled: true,
+      isIntersectingWithViewport: true,
+      reactivateAfter: 1000,
+      ...patch,
+    },
+    isLimitedConnection
+  )
 
 describe("deriveState", () => {
   it.each([
     ["armed", true],
-    ["running", true],
-    ["fired", false],
+    ["running", false],
+    ["succeeded", false],
+    ["failed", false],
   ] as const)("an eligible %s element has isActive %s", (phase, isActive) => {
     expect(state({ phase }).isActive).toBe(isActive)
   })
 
-  it.each([
-    { isRegistered: false },
-    { isEnabled: false },
-    { isLimitedConnection: true },
-    { isParked: true },
-  ])("is inactive in every phase when a gate is closed: %o", gate => {
-    for (const phase of ["armed", "running", "fired"] as const) {
-      expect(state({ ...gate, phase }).isActive).toBe(false)
+  it.each([{ isRegistered: false }, { isEnabled: false }, { isParked: true }])(
+    "an armed element is inactive when %o",
+    gate => {
+      expect(state(gate).isActive).toBe(false)
     }
+  )
+
+  it("an armed element is inactive on a limited connection", () => {
+    expect(state({}, true).isActive).toBe(false)
   })
 })
 
 describe("isScannable", () => {
-  it("only scans armed, active elements in the viewport", () => {
+  it("only scans active elements in the viewport", () => {
     expect(isScannable(state())).toBe(true)
     expect(isScannable(state({ phase: "running" }))).toBe(false)
-    expect(isScannable(state({ isEnabled: false }))).toBe(false)
     expect(isScannable(state({ isIntersectingWithViewport: false }))).toBe(false)
   })
 })
 
 describe("reactivateDelay", () => {
-  it("is the cooldown of an eligible fired element", () => {
-    expect(reactivateDelay(state({ phase: "fired" }))).toBe(1000)
+  it.each(["succeeded", "failed"] as const)("is the cooldown of a %s element", phase => {
+    expect(reactivateDelay(state({ phase }))).toBe(1000)
+  })
+
+  it("keeps running while a gate is closed", () => {
+    expect(reactivateDelay(state({ phase: "succeeded", isEnabled: false, isParked: true }))).toBe(
+      1000
+    )
   })
 
   it.each([
     { phase: "armed" },
     { phase: "running" },
-    { phase: "fired", reactivateAfter: Infinity },
-    { phase: "fired", isParked: true },
-    { phase: "fired", isEnabled: false },
+    { phase: "succeeded", reactivateAfter: Infinity },
   ] as const)("is undefined for %o", patch => {
     expect(reactivateDelay(state(patch))).toBeUndefined()
   })
 })
 
-describe("needsGlobalListeners", () => {
-  it.each([
-    [{}, true],
-    [{ isParked: true, isEnabled: false }, true],
-    [{ phase: "fired" }, true],
-    [{ phase: "fired", reactivateAfter: Infinity }, false],
-    [{ isEnabled: false }, false],
-    [{ isRegistered: false }, false],
-  ] as const)("%o → %s", (patch, expected) => {
-    expect(needsGlobalListeners(state(patch))).toBe(expected)
-  })
-})
-
-describe("rearm", () => {
-  it("only re-arms fired elements", () => {
-    expect(rearm("fired")).toBe("armed")
-    expect(rearm("running")).toBe("running")
-    expect(rearm("armed")).toBe("armed")
+describe("isSettled", () => {
+  it("is true only for completed phases", () => {
+    const phases = ["armed", "running", "succeeded", "failed"] as const
+    expect(phases.map(isSettled)).toEqual([false, false, true, true])
   })
 })

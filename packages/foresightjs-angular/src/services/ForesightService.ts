@@ -11,7 +11,7 @@ import {
 } from "js.foresight"
 import type { ForesightOptions, ForesightRegistration } from "../types"
 
-export const UNREGISTERED_STATE: Readonly<ForesightElementState> = createUnregisteredSnapshot(false)
+export const UNREGISTERED_STATE: Readonly<ForesightElementState> = createUnregisteredSnapshot()
 
 @Injectable({ providedIn: "root" })
 export class ForesightService {
@@ -63,14 +63,7 @@ export class ForesightService {
         optionsRef = nextOptions
 
         this.zone.runOutsideAngular(() => {
-          if (!result || !ForesightManager.instance.registeredElements.has(element)) {
-            return
-          }
-
-          ForesightManager.instance.replaceElementOptions(element, {
-            ...optionsRef,
-            callback,
-          })
+          result?.setOptions({ ...optionsRef, callback })
         })
       },
       unregister: () => {

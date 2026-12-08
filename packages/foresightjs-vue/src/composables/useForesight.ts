@@ -36,7 +36,7 @@ import { resolveElement } from "../utils/resolveElement"
  * ```
  */
 export const useForesight = (options: MaybeRefOrGetter<ForesightOptions>): ForesightResult => {
-  const state = reactive(createUnregisteredSnapshot(false))
+  const state = reactive(createUnregisteredSnapshot())
 
   let currentElement: Element | null = null
   let registerResults: ForesightRegisterResult | null = null
@@ -64,7 +64,7 @@ export const useForesight = (options: MaybeRefOrGetter<ForesightOptions>): Fores
     unsubscribe = null
     registerResults?.unregister()
     registerResults = null
-    Object.assign(state, createUnregisteredSnapshot(false))
+    Object.assign(state, createUnregisteredSnapshot())
   }
 
   const elementRef = (el: MaybeElement) => {
@@ -92,13 +92,7 @@ export const useForesight = (options: MaybeRefOrGetter<ForesightOptions>): Fores
   watch(
     () => toValue(options),
     newOptions => {
-      if (
-        currentElement &&
-        registerResults &&
-        ForesightManager.instance.registeredElements.has(currentElement)
-      ) {
-        ForesightManager.instance.replaceElementOptions(currentElement, { ...newOptions, callback })
-      }
+      registerResults?.setOptions({ ...newOptions, callback })
     },
     { deep: true, flush: "post" }
   )
