@@ -14,7 +14,7 @@
     "test:coverage": "vitest --coverage",
     "test:run": "vitest run",
     "test:types": "tsc -p type-tests/tsconfig.json && tsc -p type-tests/tsconfig.registered.json",
-    "prepublishOnly": "pnpm test:run && pnpm build:prod"
+    "prepublishOnly": "vitest run --project unit && pnpm build:prod"
   },
   "main": "./dist/index.mjs",
   "module": "./dist/index.mjs",
@@ -60,16 +60,17 @@
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",
     "@types/node": "^26.6.6",
+    "@vitest/browser-playwright": "5.1.0",
     "@vitest/coverage-v8": "5.1.0",
     "@vitest/ui": "^5.1.0",
     "happy-dom": "^21.0.4",
     "jsdom": "^30.1.3",
+    "playwright": "1.63.0",
     "tsdown": "^0.23.7",
     "typescript": "^6.0.3",
     "vitest": "^5.1.0"
   },
   "dependencies": {
-    "position-observer": "^1.0.3",
     "tabbable": "^6.5.2"
   }
 }

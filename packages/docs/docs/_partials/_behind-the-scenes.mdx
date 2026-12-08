@@ -9,13 +9,14 @@ ForesightJS uses a singleton pattern with `ForesightManager` as the central inst
 Since DOM elements can change position and we need to keep the DOM clean, we require `element.getBoundingClientRect()` for each element on each update. To avoid triggering reflows, ForesightJS uses observers:
 
 - **`MutationObserver`**: Detects when registered elements are detached from or reattached to the DOM, so they can be parked (kept registered but inactive) and resumed. This keeps prediction working across detach/reattach and re-parenting
-- **`PositionObserver`**: Shopify's library that asynchronously monitors element position changes without polling
+- **Position observer**: A built-in observer inspired by [Shopify's `position-observer`](https://github.com/Shopify/position-observer) that asynchronously monitors element position changes without polling
 
-The `PositionObserver` uses layered observation:
+The position observer uses layered observation:
 
-1. `VisibilityObserver` (built on `IntersectionObserver`) determines if elements are viewport-visible
+1. An `IntersectionObserver` (`threshold: [0, 1]`) determines if elements are viewport-visible
 2. `ResizeObserver` tracks size changes of visible target elements
-3. Target-specific `IntersectionObserver` instances with smart rootMargin calculations transform viewport observation into target-specific observation regions
+3. Target-specific `IntersectionObserver` instances with `rootMargin` bounds (a single `threshold: 1` for unclipped elements and targeted thresholds for clipped elements) detect layout shifts and CSS transforms while idle
+4. During active scrolling, a passive capture `scroll` listener pauses per-element observers and measures visible elements through a single shared zero-reflow `IntersectionObserver`, coalescing updates into one batch per frame via `MessageChannel`
 
 ## Keyboard & Mouse Users
 
@@ -60,7 +61,7 @@ Prediction process:
 
 ### Scroll Prediction
 
-Leverages existing observer infrastructure without additional event listeners. The `PositionObserver` callback provides elements that have moved. By analyzing the delta between previous and new `boundingClientRect` for viewport-remaining elements, ForesightJS infers scroll direction.
+Reuses the position observer's batched per-frame position updates. By analyzing the delta between previous and new `boundingClientRect` for viewport-remaining elements, ForesightJS infers scroll direction once per frame.
 
 Note: This also triggers during animations or dynamic layout changes.
 
@@ -84,13 +85,13 @@ Touch devices have no continuous cursor, so prediction works differently. The `t
 
 ## Bundle Optimization
 
-The full library is **~39 KB** minified (**~13 KB** gzipped) including its dependencies, but you never load all of it. Code splitting lazy-loads the handler for the current device type and the tab predictor:
+The full library is **~37 KB** minified (**~12.5 KB** gzipped) including its dependencies, but you never load all of it. Code splitting lazy-loads the handler for the current device type and the tab predictor:
 
-| Chunk                   | Size   | Contains                                         | Loaded When                 |
-| ----------------------- | ------ | ------------------------------------------------ | --------------------------- |
-| Core                    | ~17 KB | `ForesightManager`                               | Always (initial load)       |
-| DesktopHandler          | ~12 KB | Mouse and scroll predictors, `position-observer` | Desktop/mouse users         |
-| TabPredictor + tabbable | ~7 KB  | Tab predictor                                    | `enableTabPrediction: true` |
-| TouchDeviceHandler      | ~2 KB  | Viewport and touch start predictors              | Touch device users          |
+| Chunk                   | Size     | Contains                                       | Loaded When                 |
+| ----------------------- | -------- | ---------------------------------------------- | --------------------------- |
+| Core                    | ~17 KB   | `ForesightManager`                             | Always (initial load)       |
+| DesktopHandler          | ~10.5 KB | Mouse and scroll predictors, position observer | Desktop/mouse users         |
+| TabPredictor + tabbable | ~7 KB    | Tab predictor                                  | `enableTabPrediction: true` |
+| TouchDeviceHandler      | ~2 KB    | Viewport and touch start predictors            | Touch device users          |
 
 **Result**: a touch device loads the core and the touch handler. A desktop user loads the core, the desktop handler and, when tab prediction is enabled, the tab predictor.
