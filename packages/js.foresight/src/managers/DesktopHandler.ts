@@ -36,7 +36,7 @@ export class DesktopHandler extends BaseForesightModule {
 
   protected onConnect(): void {
     if (this.deps.settings.enableTabPrediction) {
-      this.connectTabPredictor()
+      void this.connectTabPredictor()
     }
 
     this.positionObserver = createPositionObserver(this.handlePositionChange)
@@ -121,7 +121,7 @@ export class DesktopHandler extends BaseForesightModule {
     }
 
     if (this.deps.settings.enableTabPrediction) {
-      this.connectTabPredictor()
+      void this.connectTabPredictor()
     } else {
       this.tabPredictor?.disconnect()
     }

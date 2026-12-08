@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest"
+import { describe, it, expect, beforeEach, vi } from "vite-plus/test"
 import { getFocusedElementIndex } from "./getFocusedElementIndex"
 import type { FocusableElement } from "tabbable"
 

@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest"
+import { beforeAll, describe, expect, it } from "vite-plus/test"
 import { ForesightManager } from "js.foresight"
 import { initForesight } from "./init"
 

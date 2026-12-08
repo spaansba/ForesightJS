@@ -1,8 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "outDir": "dist",
-    "composite": true
+    "outDir": "dist"
   },
   "include": ["src", "test-env.ts"],
   "exclude": ["node_modules", "dist"]

@@ -653,7 +653,7 @@ export class ForesightManager {
     }
 
     this.markElementAsRunning(entry)
-    this.executeCallbackAsync(entry, callbackHitType)
+    void this.executeCallbackAsync(entry, callbackHitType)
   }
 
   private markElementAsRunning(entry: ForesightElementInternal): void {
@@ -684,7 +684,7 @@ export class ForesightManager {
     let errorMessage: string | null = null
 
     try {
-      await entry.callback(entry.state, { hitType: callbackHitType })
+      await Promise.resolve(entry.callback(entry.state, { hitType: callbackHitType }))
     } catch (error) {
       errorMessage = error instanceof Error ? error.message : String(error)
       console.error(`Error in callback for element ${entry.state.name}:`, error)
@@ -769,7 +769,7 @@ export class ForesightManager {
       })
 
       this.currentDeviceStrategy = e.pointerType as CurrentDeviceStrategy
-      this.setDeviceStrategy(this.currentDeviceStrategy)
+      void this.setDeviceStrategy(this.currentDeviceStrategy)
     }
 
     if (this.rafId) {
@@ -790,7 +790,7 @@ export class ForesightManager {
       return
     }
 
-    this.setDeviceStrategy(this.currentDeviceStrategy)
+    void this.setDeviceStrategy(this.currentDeviceStrategy)
 
     document.addEventListener("pointermove", this.handlePointerMove, { passive: true })
 

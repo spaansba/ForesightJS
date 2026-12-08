@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { page } from "vitest/browser"
+import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test"
+import { page } from "vite-plus/test/browser"
 import {
   createPositionObserver,
   type PositionEntry,
@@ -16,14 +16,17 @@ const createBox = (
   parent: HTMLElement = document.body
 ) => {
   const element = document.createElement("div")
-  Object.assign(element.style, {
-    position: "absolute",
-    top: "100px",
-    left: "100px",
-    width: "100px",
-    height: "50px",
-    ...style,
-  })
+  Object.assign(
+    element.style,
+    {
+      position: "absolute",
+      top: "100px",
+      left: "100px",
+      width: "100px",
+      height: "50px",
+    },
+    style
+  )
   parent.append(element)
 
   return element

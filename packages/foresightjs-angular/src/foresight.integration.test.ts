@@ -1,5 +1,5 @@
 import "@angular/compiler"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "vite-plus/test"
 import { ForesightManager } from "js.foresight"
 import { ForesightDirective } from "./index"
 import { createInContext } from "./tests/helpers"

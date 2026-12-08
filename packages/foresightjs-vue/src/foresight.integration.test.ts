@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vite-plus/test"
 import { defineComponent, h, nextTick, ref, withDirectives } from "vue"
 import { mount } from "@vue/test-utils"
 import { ForesightManager } from "js.foresight"

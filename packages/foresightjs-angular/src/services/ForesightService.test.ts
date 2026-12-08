@@ -1,5 +1,5 @@
 import type { NgZone } from "@angular/core"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createUnregisteredSnapshot } from "js.foresight"
 import {
   addEventListenerSpy,

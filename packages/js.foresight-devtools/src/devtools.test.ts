@@ -1,5 +1,5 @@
 // packages/devtools/src/devtools.test.ts
-import { describe, it, expect } from "vitest"
+import { describe, it, expect } from "vite-plus/test"
 
 describe("Foresight Devtools", () => {
   it("should have a placeholder test that passes", () => {

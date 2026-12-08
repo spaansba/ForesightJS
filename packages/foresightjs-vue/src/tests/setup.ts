@@ -1,4 +1,4 @@
-import { beforeEach, vi } from "vitest"
+import { beforeEach, vi } from "vite-plus/test"
 import type {
   ForesightCallback,
   ForesightElementState,
@@ -27,14 +27,14 @@ export const registerSpy = vi.fn<(opts: ForesightRegisterOptions) => void>()
 export const replaceElementOptionsSpy =
   vi.fn<(element: unknown, opts: Partial<ForesightRegisterOptionsWithoutElement>) => void>()
 export const unregisterSpy = vi.fn<() => void>()
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* oxlint-disable @typescript-eslint/no-explicit-any */
 export const addEventListenerSpy =
   vi.fn<
     (type: string, listener: (...args: any[]) => void, options?: { signal?: AbortSignal }) => void
   >()
 export const removeEventListenerSpy =
   vi.fn<(type: string, listener: (...args: any[]) => void) => void>()
-/* eslint-enable @typescript-eslint/no-explicit-any */
+/* oxlint-enable @typescript-eslint/no-explicit-any */
 
 vi.mock("js.foresight", async importOriginal => {
   const actual = await importOriginal<typeof import("js.foresight")>()

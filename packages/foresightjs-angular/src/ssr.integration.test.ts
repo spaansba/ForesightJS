@@ -1,6 +1,6 @@
 // @vitest-environment node
 import "@angular/compiler"
-import { expect, it, vi } from "vitest"
+import { expect, it, vi } from "vite-plus/test"
 import { Component, provideZonelessChangeDetection } from "@angular/core"
 import { bootstrapApplication, type BootstrapContext } from "@angular/platform-browser"
 import { renderApplication } from "@angular/platform-server"
