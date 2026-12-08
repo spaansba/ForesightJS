@@ -1,6 +1,21 @@
 import { defineConfig } from "vite-plus"
 
 export default defineConfig({
+  run: {
+    cache: {
+      scripts: true,
+    },
+  },
+  test: {
+    projects: [
+      "packages/js.foresight",
+      "packages/js.foresight-devtools",
+      "packages/foresightjs-react",
+      "packages/foresightjs-vue",
+      "packages/foresightjs-astro",
+      "packages/foresightjs-angular",
+    ],
+  },
   lint: {
     plugins: ["oxc", "typescript", "unicorn"],
     categories: {

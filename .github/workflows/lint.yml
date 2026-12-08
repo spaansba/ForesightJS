@@ -25,4 +25,4 @@ jobs:
 
       - run: vp run build
 
-      - run: vp lint .
+      - run: vp lint --deny-warnings .

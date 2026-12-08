@@ -19,7 +19,6 @@ export default defineConfig({
       // Emit `.d.ts` for `.vue` single-file components via vue-tsc.
       vue: true,
       compilerOptions: {
-        composite: false,
         declarationMap: true,
       },
     },

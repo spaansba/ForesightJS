@@ -12,13 +12,24 @@ export default defineConfig({
     format: ["esm"],
     dts: {
       compilerOptions: {
-        composite: false,
         declarationMap: true,
       },
     },
     clean: true,
     minify: true,
     outDir: "dist",
+    banner: {
+      js: '"use client";',
+    },
+    inputOptions: {
+      onLog(level, log, defaultHandler) {
+        if (log.code === "MODULE_LEVEL_DIRECTIVE") {
+          return
+        }
+
+        defaultHandler(level, log)
+      },
+    },
     deps: {
       neverBundle: ["js.foresight"],
     },

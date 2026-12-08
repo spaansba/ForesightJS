@@ -10,7 +10,7 @@
     "dev": "ng-packagr -p ng-package.json -c tsconfig.lib.json --watch",
     "lint": "vp lint . --fix",
     "test": "vp test",
-    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
+    "typecheck": "tsc --noEmit",
     "test:run": "vp test run",
     "test:watch": "vp test --watch",
     "prepublishOnly": "vp run test:run && vp run build:prod"
@@ -18,12 +18,6 @@
   "main": "./dist/fesm2022/foresightjs-angular.mjs",
   "module": "./dist/fesm2022/foresightjs-angular.mjs",
   "types": "./dist/types/foresightjs-angular.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/types/foresightjs-angular.d.ts",
-      "default": "./dist/fesm2022/foresightjs-angular.mjs"
-    }
-  },
   "homepage": "https://foresightjs.com/",
   "repository": {
     "type": "git",

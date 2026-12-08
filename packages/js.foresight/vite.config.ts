@@ -7,7 +7,6 @@ export default defineConfig({
     format: ["esm"],
     dts: {
       compilerOptions: {
-        composite: false,
         declarationMap: true,
       },
     },
@@ -20,15 +19,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "json", "html"],
-      exclude: [
-        "node_modules/**",
-        "dist/**",
-        "development_page/**",
-        "docs/**",
-        "*.config.*",
-        "**/*.test.*",
-        "**/*.spec.*",
-      ],
+      exclude: ["node_modules/**", "dist/**", "*.config.*", "**/*.test.*", "**/*.spec.*"],
       include: ["src/**/*.ts"],
       thresholds: {
         global: {
@@ -48,7 +39,7 @@ export default defineConfig({
           globals: true,
           setupFiles: ["./test-env.ts"],
           include: ["src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"],
-          exclude: ["node_modules", "dist", "development_page", "docs", "src/**/*.browser.test.ts"],
+          exclude: ["node_modules", "dist", "src/**/*.browser.test.ts"],
         },
       },
       {

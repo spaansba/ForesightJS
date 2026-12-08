@@ -10,7 +10,7 @@
     "dev": "vp pack --sourcemap --watch",
     "lint": "vp lint . --fix",
     "test": "vp test",
-    "typecheck": "vue-tsc --noEmit -p tsconfig.typecheck.json",
+    "typecheck": "vue-tsc --noEmit",
     "test:run": "vp test run",
     "test:watch": "vp test --watch",
     "prepublishOnly": "vp run test:run && vp run build:prod"

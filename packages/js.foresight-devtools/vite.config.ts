@@ -6,7 +6,6 @@ export default defineConfig({
     format: ["esm"],
     dts: {
       compilerOptions: {
-        composite: false,
         declarationMap: true,
       },
     },
