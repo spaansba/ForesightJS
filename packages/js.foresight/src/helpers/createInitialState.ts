@@ -9,7 +9,6 @@ import {
   DEFAULT_TRAJECTORY_PREDICTION_TIME,
 } from "../constants"
 import type {
-  CallbackHits,
   ForesightElementInternal,
   ForesightElementState,
   ForesightManagerSettings,
@@ -18,31 +17,8 @@ import type {
   ForesightRegisterOptionsWithoutElement,
   HitSlop,
 } from "../types/types"
-import { getExpandedRect, normalizeHitSlop } from "./rectAndHitSlop"
-import { initialViewportState } from "./initialViewportState"
+import { normalizeHitSlop } from "./rectAndHitSlop"
 import { canBeActive } from "./canBeActive"
-
-export const createInitialCallbackHits = (): CallbackHits => {
-  return {
-    mouse: {
-      hover: 0,
-      trajectory: 0,
-    },
-    tab: {
-      forwards: 0,
-      reverse: 0,
-    },
-    scroll: {
-      down: 0,
-      left: 0,
-      right: 0,
-      up: 0,
-    },
-    touch: 0,
-    viewport: 0,
-    total: 0,
-  }
-}
 
 export const createDefaultManagerSettings = (): ForesightManagerSettings => {
   return {
@@ -82,7 +58,6 @@ const createBaseElementState = (isLimitedConnection: boolean): ForesightElementS
     isPredicted: false,
     isCallbackRunning: false,
     hitCount: 0,
-    registerCount: 0,
     durationMs: undefined,
     status: undefined,
     error: null,
@@ -128,30 +103,26 @@ export const createElementInternal = (
     enabled: isEnabled,
   } = resolveElementOptions(options, defaultHitSlop)
 
-  const initialRect = element.getBoundingClientRect()
-
   const state: ForesightElementState = {
     ...createBaseElementState(isLimitedConnection),
     id,
     name,
     meta,
     hitSlop,
-    isIntersectingWithViewport: initialViewportState(initialRect),
     isRegistered: true,
     isActive: canBeActive({ isEnabled, isLimitedConnection, isParked: false }),
     isEnabled,
-    registerCount: 1,
     reactivateAfter,
   }
 
   return {
     state,
+    // Empty until the manager measures it after the registering task, so a
+    // batch of registrations costs one layout instead of one per element.
     bounds: {
-      originalRect: initialRect,
-      expandedRect: getExpandedRect(initialRect, hitSlop),
+      originalRect: new DOMRectReadOnly(),
+      expandedRect: { top: 0, left: 0, right: 0, bottom: 0 },
     },
-    invokedAt: undefined,
-    completedAt: undefined,
     element,
     callback,
     reactivateTimeoutId: undefined,

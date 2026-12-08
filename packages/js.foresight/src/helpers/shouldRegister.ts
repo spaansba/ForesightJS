@@ -24,7 +24,7 @@ export const userUsesTouchDevice = (): boolean => {
  * }
  */
 export const hasConnectionLimitations = (minimumConnectionType: MinimumConnectionType): boolean => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line @typescript-eslint/no-explicit-any
   const connection = (navigator as any).connection
   if (!connection) {
     return false

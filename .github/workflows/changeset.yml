@@ -16,15 +16,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: pnpm/action-setup@v4
+      - uses: voidzero-dev/setup-vp@v1.22.0
         with:
-          version: 9
+          node-version-file: .node-version
+          cache: true
+          run-install: |
+            args: ['--frozen-lockfile']
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: "pnpm"
-
-      - run: pnpm install --frozen-lockfile
-
-      - run: pnpm changeset status --since=origin/${{ github.base_ref }}
+      - run: vp exec changeset status --since=origin/${{ github.base_ref }}

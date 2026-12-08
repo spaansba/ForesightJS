@@ -1,6 +1,6 @@
 import { defineComponent, h, nextTick, type PropType } from "vue"
 import { mount } from "@vue/test-utils"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { mockState, registerSpy, replaceElementOptionsSpy, unregisterSpy } from "../tests/setup"
 import { emitSnapshot } from "../tests/helpers"
 import type { ForesightSlotProps } from "../types"

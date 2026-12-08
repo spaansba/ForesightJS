@@ -1,6 +1,6 @@
 import { defineComponent, h, nextTick, reactive, ref } from "vue"
 import { mount } from "@vue/test-utils"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createUnregisteredSnapshot, type ForesightCallback } from "js.foresight"
 import {
   mockState,

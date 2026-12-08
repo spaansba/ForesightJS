@@ -2,18 +2,29 @@ packages:
   - packages/*
 
 allowBuilds:
-  "@parcel/watcher": set this to true or false
-  core-js: set this to true or false
-  core-js-pure: set this to true or false
-  esbuild: set this to true or false
-  fallow: set this to true or false
-  lmdb: set this to true or false
-  msgpackr-extract: set this to true or false
-  protobufjs: set this to true or false
-  sharp: set this to true or false
-
-onlyBuiltDependencies:
-  - "@tailwindcss/oxide"
-  - core-js
-  - core-js-pure
-  - esbuild
+  "@parcel/watcher": false
+  "@tailwindcss/oxide": true
+  core-js: true
+  core-js-pure: true
+  esbuild: true
+  fallow: false
+  lmdb: false
+  msgpackr-extract: false
+  sharp: false
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@1.1.0
+  vitest: 5.0.3
+  vite-plus: 1.1.0
+  "@vitest/browser-playwright": 5.0.3
+  "@vitest/coverage-v8": 5.0.3
+  "@vitest/ui": 5.0.3
+overrides:
+  vite@*: "catalog:"
+  vitest@*: "catalog:"
+peerDependencyRules:
+  allowAny:
+    - vite
+    - vitest
+  allowedVersions:
+    vite: "*"
+    vitest: "*"

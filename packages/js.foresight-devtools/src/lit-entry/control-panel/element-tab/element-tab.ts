@@ -1,26 +1,31 @@
 import { css, html, LitElement } from "lit"
 import { customElement, state } from "lit/decorators.js"
-import { repeat } from "lit/directives/repeat.js"
+import { virtualize } from "@lit-labs/virtualizer/virtualize.js"
 
 import type {
-  CallbackHits,
   CallbackInvokedEvent,
   ElementRegisteredEvent,
   ElementUnregisteredEvent,
 } from "js.foresight"
 import { ForesightManager, type ForesightElement, type ForesightElementState } from "js.foresight"
 
-type ElementListEntry = { element: ForesightElement; state: ForesightElementState }
-import { DOCUMENT_SVG, INSERTION_SVG, VISIBILITY_SVG } from "../../../svg/svg-icons"
+type Section = "active" | "inactive"
+type ListRow =
+  | { kind: "header"; section: Section; count: number }
+  | { kind: "element"; element: ForesightElement; state: ForesightElementState }
+import { CHEVRON_SVG } from "../../../svg/svg-icons"
 import type { SortElementList } from "../../../types/types"
+import type { CallbackHits } from "../../../helpers/callbackHits"
 import { ForesightDevtools } from "../../foresight-devtools"
-import "../base-tab/chip"
 import "../base-tab/tab-content"
 import "../base-tab/tab-header"
 import "../dropdown/single-select-dropdown"
 import type { DropdownOption } from "../dropdown/single-select-dropdown"
 import "../element-tab/single-element"
 import "./reactivate-countdown"
+
+const EMPTY_MESSAGE =
+  "Nothing registered yet. Call ForesightManager.instance.register() on an element"
 
 @customElement("element-tab")
 export class ElementTab extends LitElement {
@@ -31,62 +36,69 @@ export class ElementTab extends LitElement {
       height: 100%;
     }
 
-    .chips-container {
-      display: flex;
-      gap: 8px;
+    /* The list scrolls itself: the virtualizer looks up its scroll container
+       on connect, before tab-content has rendered the slot it sits in. */
+    .list {
+      height: 100%;
+      scrollbar-width: thin;
+      scrollbar-color: var(--fs-line) transparent;
     }
 
-    .element-section {
-      margin-bottom: 16px;
+    /* The virtualizer positions rows absolutely, so they need an explicit width. */
+    single-element {
+      width: 100%;
     }
 
-    .element-section:last-child {
-      margin-bottom: 0;
+    .section-header.inactive-header {
+      margin-top: 8px;
     }
 
     .section-header {
-      margin: 4px 0 4px 0;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      user-select: none;
+      all: unset;
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 8px;
+      width: 100%;
+      box-sizing: border-box;
+      height: 22px;
+      padding: 0 10px;
+      color: var(--fs-muted);
+      cursor: pointer;
     }
 
     .section-header:hover {
-      opacity: 0.8;
+      color: var(--fs-text);
     }
 
-    .section-header::before {
-      content: "▼";
-      display: inline-block;
-      transition: transform 0.15s ease;
-      font-size: 10px;
+    .section-header:focus-visible {
+      outline: 1px dashed var(--fs-text);
+      outline-offset: -1px;
     }
 
-    .section-header.collapsed::before {
-      transform: rotate(-90deg);
+    .rule {
+      flex: 1;
+      border-top: 1px dashed var(--fs-line);
     }
 
-    .section-header.active {
-      color: #e8e8e8;
+    .collapsed .rule {
+      border-top-style: solid;
     }
 
-    .section-header.inactive {
-      color: #999;
+    .section-header svg {
+      width: 11px;
+      height: 11px;
+      transform: rotate(90deg);
+      transition: transform 0.12s ease;
+    }
+
+    .section-header.collapsed svg {
+      transform: none;
     }
   `
-
-  private get hitCount(): CallbackHits {
-    return ForesightManager.instance.getManagerData.globalCallbackHits
-  }
 
   @state() private sortDropdown: DropdownOption[]
   @state() private sortOrder: SortElementList
   @state() private elementListItems: Map<ForesightElement, ForesightElementState> = new Map()
-  @state() private noContentMessage: string = "No Elements Registered To The Foresight Manager"
   @state() private expandedElementIds: Set<string> = new Set()
   @state() private activeSectionCollapsed = false
   @state() private inactiveSectionCollapsed = false
@@ -99,6 +111,7 @@ export class ElementTab extends LitElement {
   private _cachedActiveElements: ForesightElement[] = []
   private _cachedInactiveElements: ForesightElement[] = []
   private _elementsCacheDirty = true
+  private _documentOrder: ForesightElement[] | null = null
 
   constructor() {
     super()
@@ -106,21 +119,14 @@ export class ElementTab extends LitElement {
     this.sortDropdown = [
       {
         value: "visibility",
-        label: "Visibility",
-        title: "Sort by Visibility",
-        icon: VISIBILITY_SVG,
+        label: "by visibility",
+        title: "On-screen elements first, then document order",
       },
-      {
-        value: "documentOrder",
-        label: "Document Order",
-        title: "Sort by Document Order",
-        icon: DOCUMENT_SVG,
-      },
+      { value: "documentOrder", label: "by document", title: "Top to bottom as in the DOM" },
       {
         value: "insertionOrder",
-        label: "Insertion Order",
-        title: "Sort by Insertion Order",
-        icon: INSERTION_SVG,
+        label: "by insertion",
+        title: "In the order they were registered",
       },
     ]
   }
@@ -198,7 +204,7 @@ export class ElementTab extends LitElement {
 
     if (touchStrategyTotal === 0 && mouseTotal + scrollTotal + tabTotal === 0) {
       lines.push("")
-      lines.push("Interact with registered elements to see callback statistics")
+      lines.push("Move toward a registered element to see some")
     }
 
     return lines.join("\n")
@@ -245,6 +251,7 @@ export class ElementTab extends LitElement {
         this.elementListItems.set(e.element, e.state)
         this._subscribeToElement(e.element)
         this._elementsCacheDirty = true
+        this._documentOrder = null
         this.requestUpdate()
       },
       { signal }
@@ -257,11 +264,8 @@ export class ElementTab extends LitElement {
         this.elementListItems.delete(e.element)
         // Drop any queued update so a later debounce flush can't re-add it.
         this._pendingElementUpdates.delete(e.element)
-        if (!this.elementListItems.size) {
-          this.noContentMessage = "No Elements Registered To The Foresight Manager"
-        }
-
         this._elementsCacheDirty = true
+        this._documentOrder = null
         this.requestUpdate()
       },
       { signal }
@@ -272,15 +276,6 @@ export class ElementTab extends LitElement {
       (e: CallbackInvokedEvent) => {
         this._pendingElementUpdates.set(e.element, e.state)
         this._scheduleDebouncedUpdate()
-      },
-      { signal }
-    )
-
-    // The manager has already updated its global hit counters; just re-render.
-    ForesightManager.instance.addEventListener(
-      "callbackCompleted",
-      () => {
-        this.requestUpdate()
       },
       { signal }
     )
@@ -326,6 +321,10 @@ export class ElementTab extends LitElement {
     // membership, isActive and isIntersectingWithViewport.
     for (const [element, state] of this._pendingElementUpdates) {
       const previous = this.elementListItems.get(element)
+      if (previous?.isParked !== state.isParked) {
+        this._documentOrder = null
+      }
+
       if (
         !previous ||
         previous.isActive !== state.isActive ||
@@ -343,31 +342,49 @@ export class ElementTab extends LitElement {
   private updateElementListFromManager() {
     this.elementListItems = new Map(ForesightManager.instance.registeredElements)
     this._elementsCacheDirty = true
+    this._documentOrder = null
   }
 
-  private getSortedElements(): ElementListEntry[] {
-    const entries: ElementListEntry[] = Array.from(this.elementListItems, ([element, state]) => ({
-      element,
-      state,
-    }))
+  private get documentOrder(): ForesightElement[] {
+    if (this._documentOrder) {
+      return this._documentOrder
+    }
 
+    const unplaced = new Set(this.elementListItems.keys())
+    const ordered: ForesightElement[] = []
+    for (const node of document.querySelectorAll("*")) {
+      if (unplaced.delete(node)) {
+        ordered.push(node)
+        if (unplaced.size === 0) {
+          break
+        }
+      }
+    }
+    ordered.push(...unplaced)
+    this._documentOrder = ordered
+
+    return ordered
+  }
+
+  private getSortedElements(): ForesightElement[] {
     switch (this.sortOrder) {
       case "insertionOrder":
-        return entries
+        return [...this.elementListItems.keys()]
       case "documentOrder":
-        return entries.sort(this.sortByDocumentPosition)
-      case "visibility":
-        return entries.sort((a, b) => {
-          if (a.state.isIntersectingWithViewport !== b.state.isIntersectingWithViewport) {
-            return a.state.isIntersectingWithViewport ? -1 : 1
-          }
+        return this.documentOrder
+      case "visibility": {
+        const isVisible = (element: ForesightElement) =>
+          this.elementListItems.get(element)?.isIntersectingWithViewport === true
 
-          return this.sortByDocumentPosition(a, b)
-        })
+        return [
+          ...this.documentOrder.filter(isVisible),
+          ...this.documentOrder.filter(element => !isVisible(element)),
+        ]
+      }
       default:
         this.sortOrder satisfies never
 
-        return entries
+        return []
     }
   }
 
@@ -378,13 +395,13 @@ export class ElementTab extends LitElement {
 
     const active: ForesightElement[] = []
     const inactive: ForesightElement[] = []
-    for (const entry of this.getSortedElements()) {
+    for (const element of this.getSortedElements()) {
       // Disabled elements are inactive too; their reason is shown as a badge on the
       // row rather than a separate section.
-      if (entry.state.isActive) {
-        active.push(entry.element)
+      if (this.elementListItems.get(element)?.isActive) {
+        active.push(element)
       } else {
-        inactive.push(entry.element)
+        inactive.push(element)
       }
     }
     this._cachedActiveElements = active
@@ -404,73 +421,68 @@ export class ElementTab extends LitElement {
     return this._cachedInactiveElements
   }
 
-  private sortByDocumentPosition = (a: ElementListEntry, b: ElementListEntry) => {
-    const position = a.element.compareDocumentPosition(b.element)
-    if (position & Node.DOCUMENT_POSITION_FOLLOWING) {
-      return -1
+  private toggleSection(section: Section): void {
+    if (section === "active") {
+      this.activeSectionCollapsed = !this.activeSectionCollapsed
+    } else {
+      this.inactiveSectionCollapsed = !this.inactiveSectionCollapsed
     }
-
-    if (position & Node.DOCUMENT_POSITION_PRECEDING) {
-      return 1
-    }
-
-    return 0
   }
 
-  private renderElementSection(
-    label: string,
-    modifierClass: string,
-    elements: ForesightElement[],
-    collapsed: boolean,
-    toggleCollapsed: () => void
-  ) {
+  private sectionRows(section: Section, elements: ForesightElement[]): ListRow[] {
     if (elements.length === 0) {
-      return ""
+      return []
     }
 
-    return html`
-      <div class="element-section">
-        <h3
-          class="section-header ${modifierClass} ${collapsed ? "collapsed" : ""}"
-          @click=${toggleCollapsed}
-        >
-          ${label} (${elements.length})
-        </h3>
-        ${
-          !collapsed
-            ? repeat(
-                elements,
-                element => this.elementListItems.get(element)?.id ?? "",
-                element => {
-                  const state = this.elementListItems.get(element)
-                  if (!state) {
-                    return ""
-                  }
+    const collapsed =
+      section === "active" ? this.activeSectionCollapsed : this.inactiveSectionCollapsed
+    const rows: ListRow[] = [{ kind: "header", section, count: elements.length }]
+    if (collapsed) {
+      return rows
+    }
 
-                  return html`
-                    <single-element
-                      .element=${element}
-                      .state=${state}
-                      .isExpanded=${this.expandedElementIds.has(state.id)}
-                      .onToggle=${this.handleElementToggle}
-                    >
-                    </single-element>
-                  `
-                }
-              )
-            : ""
-        }
-      </div>
+    for (const element of elements) {
+      const state = this.elementListItems.get(element)
+      if (state) {
+        rows.push({ kind: "element", element, state })
+      }
+    }
+
+    return rows
+  }
+
+  private renderRow = (row: ListRow) => {
+    if (row.kind === "element") {
+      return html`
+        <single-element
+          .element=${row.element}
+          .state=${row.state}
+          .isExpanded=${this.expandedElementIds.has(row.state.id)}
+          .onToggle=${this.handleElementToggle}
+        ></single-element>
+      `
+    }
+
+    const collapsed =
+      row.section === "active" ? this.activeSectionCollapsed : this.inactiveSectionCollapsed
+
+    return html`
+      <button
+        class="section-header ${row.section}-header ${collapsed ? "collapsed" : ""}"
+        @click=${() => this.toggleSection(row.section)}
+      >
+        ${CHEVRON_SVG} ${row.section}<span class="rule"></span>${row.count}
+      </button>
     `
   }
 
   render() {
+    const hits = ForesightDevtools.instance.callbackHits
+
     return html`
       <tab-header>
-        <div slot="chips" class="chips-container">
-          <chip-element title="${this._generateHitsChipTitle(this.hitCount)}">
-            ${this.hitCount.total} hits
-          </chip-element>
+        <div slot="chips" title="${this._generateHitsChipTitle(hits)}">
+          ${hits.total} callbacks fired
         </div>
         <div slot="actions">
           <single-select-dropdown
@@ -480,28 +492,18 @@ export class ElementTab extends LitElement {
           ></single-select-dropdown>
         </div>
       </tab-header>
-      <tab-content
-        .noContentMessage=${this.noContentMessage}
-        .hasContent=${!!this.elementListItems.size}
-      >
-        ${this.renderElementSection(
-          "Active Elements",
-          "active",
-          this.activeElements,
-          this.activeSectionCollapsed,
-          () => {
-            this.activeSectionCollapsed = !this.activeSectionCollapsed
-          }
-        )}
-        ${this.renderElementSection(
-          "Inactive Elements",
-          "inactive",
-          this.inactiveElements,
-          this.inactiveSectionCollapsed,
-          () => {
-            this.inactiveSectionCollapsed = !this.inactiveSectionCollapsed
-          }
-        )}
+      <tab-content .noContentMessage=${EMPTY_MESSAGE} .hasContent=${!!this.elementListItems.size}>
+        <div class="list">
+          ${virtualize({
+            scroller: true,
+            items: [
+              ...this.sectionRows("active", this.activeElements),
+              ...this.sectionRows("inactive", this.inactiveElements),
+            ],
+            keyFunction: row => (row.kind === "header" ? row.section : row.state.id),
+            renderItem: this.renderRow,
+          })}
+        </div>
       </tab-content>
     `
   }

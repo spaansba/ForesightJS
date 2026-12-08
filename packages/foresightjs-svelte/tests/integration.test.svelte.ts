@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { mount, unmount, flushSync } from "svelte"
 import { ForesightManager, type ForesightCallback, type ForesightElementState } from "js.foresight"
 import Harness from "./Harness.svelte"

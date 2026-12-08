@@ -7,10 +7,13 @@ export const InstallCodeBlock = ({ code }: { code: string }) => {
 
   const copyToClipboard = () => {
     if (codeRef.current) {
-      navigator.clipboard.writeText(code).then(() => {
-        setCopied(true)
-        setTimeout(() => setCopied(false), 2000)
-      })
+      void navigator.clipboard
+        .writeText(code)
+        .then(() => {
+          setCopied(true)
+          setTimeout(() => setCopied(false), 2000)
+        })
+        .catch(() => {})
     }
   }
 

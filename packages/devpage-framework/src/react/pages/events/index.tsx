@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useInsertionEffect, useRef, useState } from "react"
 import { useForesight, useForesightEvent } from "@foresightjs/react"
 import type { ForesightEvent } from "@foresightjs/react"
 import {
@@ -142,7 +142,10 @@ export default function Events() {
   const [isPaused, setIsPaused] = useState(false)
   const nextId = useRef(0)
   const isPausedRef = useRef(isPaused)
-  isPausedRef.current = isPaused
+
+  useInsertionEffect(() => {
+    isPausedRef.current = isPaused
+  }, [isPaused])
   const pushEntry = useCallback((type: ForesightEvent, summary: string, timestamp: number) => {
     if (isPausedRef.current) {
       return

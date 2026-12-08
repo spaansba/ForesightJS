@@ -1,4 +1,4 @@
-import { expect, it } from "vitest"
+import { expect, it } from "vite-plus/test"
 import { render } from "svelte/server"
 import { ForesightManager } from "js.foresight"
 import SSR from "./SSR.svelte"

@@ -133,6 +133,14 @@ const ForesightElement = ({
   )
 }
 
+const assignRef = <T extends HTMLElement>(ref: Ref<T> | undefined, node: T | null): void => {
+  if (typeof ref === "function") {
+    ref(node)
+  } else if (ref) {
+    ref.current = node
+  }
+}
+
 const useMergedRef = <T extends HTMLElement>(
   registrationRef: (node: T | null) => void,
   userRef: Ref<T> | undefined
@@ -140,11 +148,7 @@ const useMergedRef = <T extends HTMLElement>(
   useCallback(
     (node: T | null) => {
       registrationRef(node)
-      if (typeof userRef === "function") {
-        userRef(node)
-      } else if (userRef) {
-        userRef.current = node
-      }
+      assignRef(userRef, node)
     },
     [registrationRef, userRef]
   )

@@ -3,5 +3,5 @@ dist
 .env
 .claude
 .astro
-
+.vitest/
 .svelte-kit

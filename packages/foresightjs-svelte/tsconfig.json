@@ -3,10 +3,8 @@
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "strict": true,
     "verbatimModuleSyntax": true,
-    "outDir": "dist",
-    "paths": {}
+    "outDir": "dist"
   },
   "include": ["src/**/*.ts", "tests/**/*.ts", "tests/**/*.svelte"]
 }

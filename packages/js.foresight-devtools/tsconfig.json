@@ -1,17 +1,12 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "rootDir": "src",
     "outDir": "dist",
     "useDefineForClassFields": false,
     "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
-    "composite": true,
-    "jsx": "react-jsx"
+    "emitDecoratorMetadata": true
   },
-  "include": [
-    "src/**/*",
-    "src/foresight-debugger/lit-entry/control-panel/settings-tab/setting-group.ts"
-  ],
-  "exclude": ["node_modules", "dist"],
-  "references": [{ "path": "../js.foresight" }]
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
 }

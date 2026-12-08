@@ -43,7 +43,7 @@ rl.question("Enter your choice (1-3): ", answer => {
       process.exit(1)
   }
 
-  const child = spawn("pnpm", ["--filter", filter, "dev"], {
+  const child = spawn("vp", ["run", "-F", filter, "dev"], {
     stdio: "inherit",
     shell: true,
   })

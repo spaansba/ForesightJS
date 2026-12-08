@@ -1,39 +1,26 @@
 import { ForesightManager, type ForesightElement, type ForesightElementState } from "js.foresight"
 import { LitElement, css, html } from "lit"
 import { customElement, property, state } from "lit/decorators.js"
+import { ForesightDevtools } from "../../foresight-devtools"
 
 @customElement("reactivate-countdown")
 export class ReactivateCountdown extends LitElement {
   static styles = [
     css`
       :host {
-        display: inline-block;
+        display: inline-flex;
       }
 
       .reactivate-button {
         all: unset;
+        padding: 0 4px;
+        color: var(--fs-muted);
         cursor: pointer;
-        padding: 2px 4px;
-        transition: background-color 0.2s ease;
       }
 
       .reactivate-button:hover {
-        background-color: rgba(255, 165, 0, 0.1);
-      }
-
-      .countdown-time {
-        color: #ffa726;
-        font-weight: 500;
-        font-size: 10px;
-      }
-
-      .countdown-time.infinity {
-        font-size: 12px;
-        font-weight: 600;
-      }
-
-      .countdown-time.clickable {
-        cursor: pointer;
+        background: var(--fs-hover);
+        color: var(--fs-text);
       }
     `,
   ]
@@ -102,6 +89,10 @@ export class ReactivateCountdown extends LitElement {
       return
     }
 
+    const durationChanged =
+      this.countdownForElement === this.element &&
+      this.countdownReactivateAfter !== this.state.reactivateAfter
+
     this.clearCountdown()
 
     const state = this.state
@@ -120,11 +111,17 @@ export class ReactivateCountdown extends LitElement {
     }
 
     const reactivateAfter = state.reactivateAfter
+    const completedAt = ForesightDevtools.instance.callbackCompletedAt
 
-    // Use the current time as the anchor; the countdown is (re)started each
-    // time the state transitions to inactive, which happens right after the
-    // callback completes.
-    this.startTime = Date.now()
+    // Anchor to when the callback completed so scrolling a virtualized row out
+    // of view and back (or switching tabs) preserves the remaining time. If
+    // reactivateAfter changed mid-countdown, the manager rescheduled from now.
+    if (durationChanged) {
+      this.startTime = Date.now()
+      completedAt.set(this.element, this.startTime)
+    } else {
+      this.startTime = completedAt.get(this.element) ?? Date.now()
+    }
 
     const updateCountdown = () => {
       const elapsed = Date.now() - this.startTime
@@ -205,9 +202,9 @@ export class ReactivateCountdown extends LitElement {
         <button
           class="reactivate-button"
           @click="${this.handleTimerClick}"
-          title="Click to reactivate manually"
+          title="Never reactivates on its own. Click to reactivate"
         >
-          <span class="countdown-time infinity">∞</span>
+          ∞
         </button>
       `
     }
@@ -220,9 +217,9 @@ export class ReactivateCountdown extends LitElement {
       <button
         class="reactivate-button"
         @click="${this.handleTimerClick}"
-        title="Click to reactivate immediately"
+        title="Reactivates in this long. Click to do it now"
       >
-        <span class="countdown-time clickable">${this.formatTime(this.remainingTime)}</span>
+        ${this.formatTime(this.remainingTime)}
       </button>
     `
   }

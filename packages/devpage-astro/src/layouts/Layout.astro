@@ -34,7 +34,7 @@ const { title } = Astro.props
     </main>
     <script>
       import { ForesightManager } from "js.foresight"
-      ;(window as any).__fm = ForesightManager.instance
+      ;(window as Window & { __fm?: ForesightManager }).__fm = ForesightManager.instance
     </script>
   </body>
 </html>

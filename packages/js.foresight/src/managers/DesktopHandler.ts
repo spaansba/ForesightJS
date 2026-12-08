@@ -1,9 +1,12 @@
-import type { ForesightModuleDependencies } from "../core/BaseForesightModule"
-import { ElementObservingModule } from "../core/ElementObservingModule"
+import { BaseForesightModule, type ForesightModuleDependencies } from "../core/BaseForesightModule"
 import { MousePredictor } from "../predictors/MousePredictor"
 import { ScrollPredictor } from "../predictors/ScrollPredictor"
 import type { TabPredictor } from "../predictors/TabPredictor"
-import { PositionObserver, PositionObserverEntry } from "position-observer"
+import {
+  createPositionObserver,
+  type PositionEntry,
+  type PositionObserver,
+} from "../helpers/createPositionObserver"
 import type {
   ForesightElement,
   ForesightElementInternal,
@@ -12,12 +15,11 @@ import type {
 } from "../types/types"
 import { areRectsEqual, getExpandedRect, isPointInRectangle } from "../helpers/rectAndHitSlop"
 
-export class DesktopHandler extends ElementObservingModule {
+export class DesktopHandler extends BaseForesightModule {
   private mousePredictor: MousePredictor
   private tabPredictor: TabPredictor | null = null
   private scrollPredictor: ScrollPredictor
   private positionObserver: PositionObserver | null = null
-  private dependencies: ForesightModuleDependencies
 
   public trajectoryPositions: TrajectoryPositions = {
     currentPoint: { x: 0, y: 0 },
@@ -26,7 +28,6 @@ export class DesktopHandler extends ElementObservingModule {
 
   constructor(dependencies: ForesightModuleDependencies) {
     super(dependencies)
-    this.dependencies = dependencies
 
     const config = { dependencies, trajectoryPositions: this.trajectoryPositions }
     this.mousePredictor = new MousePredictor(config)
@@ -34,24 +35,24 @@ export class DesktopHandler extends ElementObservingModule {
   }
 
   protected onConnect(): void {
-    if (this.settings.enableTabPrediction) {
-      this.connectTabPredictor()
+    if (this.deps.settings.enableTabPrediction) {
+      this.enableTabPrediction()
     }
 
-    this.positionObserver = new PositionObserver(this.handlePositionChange)
+    this.positionObserver = createPositionObserver(this.handlePositionChange)
 
-    for (const [element, entry] of this.elements) {
+    for (const [element, entry] of this.deps.elements) {
       if (entry.state.isActive) {
         this.positionObserver.observe(element)
       }
     }
   }
 
-  private handlePositionChange = (entries: PositionObserverEntry[]) => {
-    const enableScrollPosition = this.settings.enableScrollPrediction
+  private handlePositionChange = (entries: PositionEntry[]) => {
+    const enableScrollPosition = this.deps.settings.enableScrollPrediction
 
     for (const positionEntry of entries) {
-      const entry = this.elements.get(positionEntry.target)
+      const entry = this.deps.elements.get(positionEntry.target)
 
       if (!entry) {
         continue
@@ -78,7 +79,7 @@ export class DesktopHandler extends ElementObservingModule {
 
   private checkForMouseHover = (entry: ForesightElementInternal) => {
     if (isPointInRectangle(this.trajectoryPositions.currentPoint, entry.bounds.expandedRect)) {
-      this.callCallback(entry, {
+      this.deps.callCallback(entry, {
         kind: "mouse",
         subType: "hover",
       })
@@ -87,7 +88,7 @@ export class DesktopHandler extends ElementObservingModule {
 
   private handlePositionChangeDataUpdates = (
     entry: ForesightElementInternal,
-    positionEntry: PositionObserverEntry
+    positionEntry: PositionEntry
   ) => {
     const isNowIntersecting = positionEntry.isIntersecting
 
@@ -97,19 +98,19 @@ export class DesktopHandler extends ElementObservingModule {
       isNowIntersecting &&
       !areRectsEqual(positionEntry.boundingClientRect, entry.bounds.originalRect)
     ) {
-      this.updateElementBounds(entry, {
+      this.deps.updateElementBounds(entry, {
         originalRect: positionEntry.boundingClientRect,
         expandedRect: getExpandedRect(positionEntry.boundingClientRect, entry.state.hitSlop),
       })
     }
 
     if (entry.state.isIntersectingWithViewport !== isNowIntersecting) {
-      this.updateElementState(entry, { isIntersectingWithViewport: isNowIntersecting })
+      this.deps.updateElementState(entry, { isIntersectingWithViewport: isNowIntersecting })
     }
   }
 
   protected onDisconnect(): void {
-    this.tabPredictor?.disconnect()
+    this.disableTabPrediction()
     this.positionObserver?.disconnect()
     this.positionObserver = null
   }
@@ -119,22 +120,60 @@ export class DesktopHandler extends ElementObservingModule {
       return
     }
 
-    if (this.settings.enableTabPrediction) {
-      this.connectTabPredictor()
+    if (this.deps.settings.enableTabPrediction) {
+      this.enableTabPrediction()
     } else {
-      this.tabPredictor?.disconnect()
+      this.disableTabPrediction()
     }
   }
 
-  private async connectTabPredictor(): Promise<void> {
+  private enableTabPrediction(): void {
+    if (this.tabPredictor) {
+      this.tabPredictor.connect()
+    } else if (typeof document !== "undefined") {
+      document.addEventListener("keydown", this.handleFirstTab, {
+        signal: this.abortController.signal,
+        passive: true,
+      })
+    }
+  }
+
+  private disableTabPrediction(): void {
+    if (typeof document !== "undefined") {
+      document.removeEventListener("keydown", this.handleFirstTab)
+    }
+
+    this.tabPredictor?.disconnect()
+  }
+
+  private handleFirstTab = (e: KeyboardEvent): void => {
+    if (e.key !== "Tab") {
+      return
+    }
+
+    document.removeEventListener("keydown", this.handleFirstTab)
+    void this.connectTabPredictor(e.shiftKey)
+  }
+
+  private async connectTabPredictor(initialShiftKey?: boolean): Promise<void> {
     if (!this.tabPredictor) {
       const { TabPredictor } = await import("../predictors/TabPredictor")
-      this.tabPredictor ??= new TabPredictor(this.dependencies)
+      this.tabPredictor ??= new TabPredictor(this.deps)
     }
 
     // The handler may have disconnected, or the setting flipped off, while the dynamic import was resolving.
-    if (this.isConnected && this.settings.enableTabPrediction) {
-      this.tabPredictor.connect()
+    if (!this.isConnected || !this.deps.settings.enableTabPrediction) {
+      return
+    }
+
+    this.tabPredictor.connect()
+
+    if (
+      initialShiftKey !== undefined &&
+      document.activeElement instanceof HTMLElement &&
+      document.activeElement !== document.body
+    ) {
+      this.tabPredictor.predictForFocusedElement(document.activeElement, initialShiftKey)
     }
   }
 

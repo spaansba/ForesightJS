@@ -27,7 +27,7 @@ const ForesightStats = () => {
       }
     }
 
-    fetchStats()
+    void fetchStats()
   }, [])
 
   return (

@@ -1,9 +1,9 @@
 import { fileURLToPath } from "node:url"
-import { defineConfig } from "vitest/config"
+import { defineConfig, lazyPlugins } from "vite-plus"
 import { svelte } from "@sveltejs/vite-plugin-svelte"
 
 export default defineConfig({
-  plugins: [svelte()],
+  plugins: lazyPlugins(() => [svelte()]),
   resolve: {
     alias: {
       "js.foresight": fileURLToPath(new URL("../js.foresight/src/index.ts", import.meta.url)),

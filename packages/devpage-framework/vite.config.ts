@@ -1,4 +1,4 @@
-import { defineConfig } from "vite"
+import { defineConfig, lazyPlugins } from "vite-plus"
 import angular from "@analogjs/vite-plugin-angular"
 import react from "@vitejs/plugin-react"
 import vue from "@vitejs/plugin-vue"
@@ -7,12 +7,13 @@ import tailwindcss from "@tailwindcss/vite"
 import path from "path"
 
 // One Vite app running FOUR frameworks. plugin-react handles .tsx/.jsx,
-// plugin-vue handles .vue, plugin-svelte handles Svelte files, and the Analog plugin Angular-compiles only the
-// .ts files that contain Angular decorators (it uses oxc to detect them, so
-// the React/Vue/shared .ts files pass straight through untouched).
+// plugin-vue handles .vue, plugin-svelte handles .svelte, and the Analog plugin
+// Angular-compiles only the .ts files that contain Angular decorators (it uses
+// oxc to detect them, so the React/Vue/Svelte/shared .ts files pass straight
+// through untouched).
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [angular(), react(), vue(), svelte(), tailwindcss()],
+  plugins: lazyPlugins(() => [angular(), react(), vue(), svelte(), tailwindcss()]),
   optimizeDeps: {
     exclude: [
       "js.foresight",

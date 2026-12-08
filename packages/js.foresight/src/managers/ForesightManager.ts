@@ -5,17 +5,15 @@ import {
   createDefaultManagerSettings,
   createElementInternal,
   resolveElementOptions,
-  createInitialCallbackHits,
 } from "../helpers/createInitialState"
 import { applyDataAttributes, removeDataAttributes } from "../helpers/dataAttributes"
 import { isScannable } from "../helpers/isScannable"
+import { initialViewportState } from "../helpers/initialViewportState"
 import { canBeActive } from "../helpers/canBeActive"
 import { ForesightEventEmitter } from "../core/ForesightEventEmitter"
 import type { ForesightModuleDependencies } from "../core/BaseForesightModule"
-import type { ElementObservingModule } from "../core/ElementObservingModule"
 import { applySettingsChanges } from "./SettingsManager"
 import type {
-  CallbackHits,
   CallbackHitType,
   callbackStatus,
   CurrentDeviceStrategy,
@@ -36,6 +34,9 @@ import type {
 } from "../types/types"
 import type { DesktopHandler } from "./DesktopHandler"
 import type { TouchDeviceHandler } from "./TouchDeviceHandler"
+
+const isDesktopStrategy = (strategy: CurrentDeviceStrategy) =>
+  strategy === "mouse" || strategy === "pen"
 
 /**
  * Manages the prediction of user intent based on mouse trajectory and element interactions.
@@ -62,10 +63,12 @@ export class ForesightManager {
   /**
    * Precomputed subset of {@link elementEntries} that the mouse trajectory scan
    * iterates every pointer move (see {@link isScannable}). Kept in sync by
-   * {@link updateElementState} plus register/unregister, so the hot loop skips
+   * {@link updateElementState} plus unregister, so the hot loop skips
    * the full registry and its per-element flag checks.
    */
   private scannableElements: Set<ForesightElementInternal> = new Set()
+  /** Registered this task and not yet measured, see {@link measureNewElements}. */
+  private unmeasuredElements: Set<ForesightElementInternal> = new Set()
   /** Public read-only view exposing only external state, derived from {@link elementEntries}. */
   public readonly registeredElements: ReadonlyMap<ForesightElement, ForesightElementState> =
     new DerivedMapView(this.elementEntries, (entry: ForesightElementInternal) => entry.state)
@@ -74,7 +77,7 @@ export class ForesightManager {
 
   private desktopHandler: DesktopHandler | null = null
   private touchDeviceHandler: TouchDeviceHandler | null = null
-  private currentlyActiveHandler: ElementObservingModule | null = null
+  private currentlyActiveHandler: DesktopHandler | TouchDeviceHandler | null = null
   /** Bumped per strategy switch and on teardown so a stale lazy load never connects. */
   private deviceStrategyRequest = 0
   private handlerDependencies: ForesightModuleDependencies
@@ -86,7 +89,6 @@ export class ForesightManager {
   private currentDeviceStrategy: CurrentDeviceStrategy = userUsesTouchDevice() ? "touch" : "mouse"
 
   private eventEmitter = new ForesightEventEmitter()
-  private _globalCallbackHits: CallbackHits = createInitialCallbackHits()
   private _globalSettings: ForesightManagerSettings = createDefaultManagerSettings()
 
   private constructor(initialSettings?: Partial<UpdateForsightManagerSettings>) {
@@ -146,25 +148,10 @@ export class ForesightManager {
     return `foresight-${++this.idCounter}`
   }
 
-  private get isUsingDesktopHandler(): boolean {
-    return this.currentDeviceStrategy === "mouse" || this.currentDeviceStrategy === "pen"
-  }
-
-  private get activeElementCount(): number {
+  private countElements(flag: "isActive" | "isParked"): number {
     let count = 0
-    for (const entry of this.elementEntries.values()) {
-      if (entry.state.isActive) {
-        count++
-      }
-    }
-
-    return count
-  }
-
-  private get parkedElementCount(): number {
-    let count = 0
-    for (const entry of this.elementEntries.values()) {
-      if (entry.state.isParked) {
+    for (const { state } of this.elementEntries.values()) {
+      if (state[flag]) {
         count++
       }
     }
@@ -243,15 +230,7 @@ export class ForesightManager {
     return {
       registeredElements: this.registeredElements,
       globalSettings: this._globalSettings,
-      globalCallbackHits: this._globalCallbackHits,
-      eventListeners: this.eventEmitter.getEventListeners(),
       currentDeviceStrategy: this.currentDeviceStrategy,
-      activeElementCount: this.activeElementCount,
-      parkedElementCount: this.parkedElementCount,
-      loadedModules: {
-        desktopHandler: this.desktopHandler !== null,
-        touchHandler: this.touchDeviceHandler !== null,
-      },
     }
   }
 
@@ -280,9 +259,6 @@ export class ForesightManager {
 
     if (previousEntry) {
       this.updateElementOptions(options.element, options)
-      this.updateElementState(previousEntry, {
-        registerCount: previousEntry.state.registerCount + 1,
-      })
 
       return this.buildRegisterResult(previousEntry)
     }
@@ -297,10 +273,11 @@ export class ForesightManager {
     )
 
     this.elementEntries.set(options.element, entry)
-
-    if (isScannable(entry.state)) {
-      this.scannableElements.add(entry)
+    if (this.unmeasuredElements.size === 0) {
+      queueMicrotask(this.measureNewElements)
     }
+
+    this.unmeasuredElements.add(entry)
 
     if (this._globalSettings.setDataAttributes) {
       applyDataAttributes(entry.element, entry.state)
@@ -320,6 +297,32 @@ export class ForesightManager {
     })
 
     return this.buildRegisterResult(entry)
+  }
+
+  /**
+   * Measures every element registered in the current task at once. Measuring
+   * inside register() forces a layout per element when a framework inserts and
+   * registers elements in turn (Vue function refs), which is quadratic. All
+   * reads happen before any write so the batch costs a single layout.
+   */
+  private measureNewElements = (): void => {
+    const measured = Array.from(this.unmeasuredElements, entry => ({
+      entry,
+      rect: entry.element.getBoundingClientRect(),
+    }))
+    this.unmeasuredElements.clear()
+
+    for (const { entry, rect } of measured) {
+      if (this.elementEntries.get(entry.element) !== entry) {
+        continue
+      }
+
+      this.updateElementBounds(entry, {
+        originalRect: rect,
+        expandedRect: getExpandedRect(rect, entry.state.hitSlop),
+      })
+      this.updateElementState(entry, { isIntersectingWithViewport: initialViewportState(rect) })
+    }
   }
 
   private buildRegisterResult(entry: ForesightElementInternal): ForesightRegisterResult {
@@ -650,13 +653,11 @@ export class ForesightManager {
     }
 
     this.markElementAsRunning(entry)
-    this.executeCallbackAsync(entry, callbackHitType)
+    void this.executeCallbackAsync(entry, callbackHitType)
   }
 
   private markElementAsRunning(entry: ForesightElementInternal): void {
     this.clearReactivateTimeout(entry)
-
-    entry.invokedAt = Date.now()
 
     this.updateElementState(entry, {
       isPredicted: true,
@@ -669,8 +670,6 @@ export class ForesightManager {
     entry: ForesightElementInternal,
     callbackHitType: CallbackHitType
   ): Promise<void> {
-    this.updateHitCounters(callbackHitType)
-
     if (this.eventEmitter.hasListeners("callbackInvoked")) {
       this.eventEmitter.emit({
         type: "callbackInvoked",
@@ -685,7 +684,7 @@ export class ForesightManager {
     let errorMessage: string | null = null
 
     try {
-      await entry.callback(entry.state, { hitType: callbackHitType })
+      await Promise.resolve(entry.callback(entry.state, { hitType: callbackHitType }))
     } catch (error) {
       errorMessage = error instanceof Error ? error.message : String(error)
       console.error(`Error in callback for element ${entry.state.name}:`, error)
@@ -710,7 +709,6 @@ export class ForesightManager {
     if (this.elementEntries.get(entry.element) === entry) {
       this.currentlyActiveHandler?.unobserveElement(entry.element)
 
-      entry.completedAt = Date.now()
       const next = this.updateElementState(entry, {
         isCallbackRunning: false,
         isActive: false,
@@ -736,32 +734,9 @@ export class ForesightManager {
         elapsed,
         status,
         errorMessage,
-        wasLastActiveElement: this.activeElementCount === 0,
+        wasLastActiveElement: this.countElements("isActive") === 0,
       })
     }
-  }
-
-  private updateHitCounters(callbackHitType: CallbackHitType): void {
-    switch (callbackHitType.kind) {
-      case "mouse":
-        this._globalCallbackHits.mouse[callbackHitType.subType]++
-        break
-      case "tab":
-        this._globalCallbackHits.tab[callbackHitType.subType]++
-        break
-      case "scroll":
-        this._globalCallbackHits.scroll[callbackHitType.subType]++
-        break
-      case "touch":
-        this._globalCallbackHits.touch++
-        break
-      case "viewport":
-        this._globalCallbackHits.viewport++
-        break
-      default:
-        callbackHitType satisfies never
-    }
-    this._globalCallbackHits.total++
   }
 
   private async setDeviceStrategy(strategy: CurrentDeviceStrategy): Promise<void> {
@@ -769,10 +744,9 @@ export class ForesightManager {
 
     this.currentlyActiveHandler?.disconnect()
 
-    const handler =
-      strategy === "mouse" || strategy === "pen"
-        ? await this.getOrCreateDesktopHandler()
-        : await this.getOrCreateTouchHandler()
+    const handler = isDesktopStrategy(strategy)
+      ? await this.getOrCreateDesktopHandler()
+      : await this.getOrCreateTouchHandler()
 
     // A newer switch or a teardown happened while the handler was loading.
     if (request !== this.deviceStrategyRequest) {
@@ -795,7 +769,7 @@ export class ForesightManager {
       })
 
       this.currentDeviceStrategy = e.pointerType as CurrentDeviceStrategy
-      this.setDeviceStrategy(this.currentDeviceStrategy)
+      void this.setDeviceStrategy(this.currentDeviceStrategy)
     }
 
     if (this.rafId) {
@@ -803,18 +777,11 @@ export class ForesightManager {
     }
 
     this.rafId = requestAnimationFrame(() => {
-      // Only process mouse movements for desktop handler (mouse/pen)
-      if (!this.isUsingDesktopHandler) {
-        this.rafId = null
+      this.rafId = null
 
-        return
-      }
-
-      if (this.pendingPointerEvent) {
+      if (this.pendingPointerEvent && isDesktopStrategy(this.currentDeviceStrategy)) {
         this.desktopHandler?.processMouseMovement(this.pendingPointerEvent)
       }
-
-      this.rafId = null
     })
   }
 
@@ -823,7 +790,7 @@ export class ForesightManager {
       return
     }
 
-    this.setDeviceStrategy(this.currentDeviceStrategy)
+    void this.setDeviceStrategy(this.currentDeviceStrategy)
 
     document.addEventListener("pointermove", this.handlePointerMove, { passive: true })
 
@@ -943,8 +910,10 @@ export class ForesightManager {
    * MutationObserver to detect their return).
    */
   private removeGlobalListenersIfIdle(): void {
-    if (this.activeElementCount > 0 || this.parkedElementCount > 0) {
-      return
+    for (const { state } of this.elementEntries.values()) {
+      if (state.isActive || state.isParked) {
+        return
+      }
     }
 
     this.removeGlobalListeners()

@@ -18,8 +18,13 @@ export const ForesightLink = ({
   reactivateAfter,
   ...linkProps
 }: ForesightLinkProps) => {
+  const toString =
+    typeof linkProps.to === "string"
+      ? linkProps.to
+      : `${linkProps.to.pathname ?? ""}${linkProps.to.search ?? ""}${linkProps.to.hash ?? ""}`
+
   const { elementRef } = useForesight<HTMLAnchorElement>({
-    callback: () => onPrefetch?.(linkProps.to.toString()),
+    callback: () => onPrefetch?.(toString),
     hitSlop,
     name,
     meta,

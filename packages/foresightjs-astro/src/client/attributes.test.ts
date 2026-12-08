@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "vite-plus/test"
 import { optionsForAnchor, shouldRegister } from "./attributes"
 
 const anchor = (attributes: Record<string, string> = {}): HTMLAnchorElement => {

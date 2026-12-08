@@ -14,7 +14,6 @@
         "name": "next"
       }
     ],
-    "baseUrl": ".",
     "paths": {
       "js.foresight": ["../js.foresight/src/index.ts"],
       "js.foresight/*": ["../js.foresight/src/*"],
