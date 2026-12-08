@@ -134,6 +134,45 @@ export type ForesightRegisterResult = {
 }
 
 /**
+ * Detachable registration handle created by {@link createForesight}.
+ * Can be constructed before a DOM element exists, attached/detached across
+ * element swaps, and subscribed to for its entire lifetime.
+ */
+export type ForesightHandle = {
+  /**
+   * Attaches the handle to a DOM element (registering it with ForesightManager).
+   * Passing `null` or `undefined` detaches the current element.
+   * Swapping to a different element detaches the previous one first.
+   * Calling with the already-attached element is a no-op.
+   */
+  attach: (element: ForesightElement | null | undefined) => void
+  /**
+   * Detaches from the current element (unregistering it from ForesightManager)
+   * and resets the snapshot to unregistered. No-op when already detached.
+   * When `element` is provided, only detaches if currently attached to that element.
+   */
+  detach: (element?: ForesightElement) => void
+  /**
+   * Replaces all options. When attached, patches the active registration
+   * (content-deduping `meta` and `hitSlop`, and swapping `callback` without
+   * emitting a state update). When detached, stores the options for the next
+   * `attach()`.
+   */
+  setOptions: (options: ForesightRegisterOptionsWithoutElement) => void
+  /**
+   * Subscribes to logical state changes across the handle's lifetime, including
+   * `attach()` / `detach()` transitions and element swaps.
+   * Returns an unsubscribe function.
+   */
+  subscribe: (listener: () => void) => () => void
+  /**
+   * Returns the current immutable state snapshot, or a stable unregistered
+   * snapshot while detached. Safe to call during SSR.
+   */
+  getSnapshot: () => ForesightElementState
+}
+
+/**
  * Manager-internal record. Holds the public state ref plus internal-only fields.
  * Not exposed to consumers.
  */

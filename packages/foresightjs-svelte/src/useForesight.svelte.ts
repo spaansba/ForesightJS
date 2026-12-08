@@ -1,45 +1,32 @@
-import {
-  createUnregisteredSnapshot,
-  type ForesightElementState,
-  type ForesightRegisterResult,
-} from "js.foresight"
+import { untrack } from "svelte"
+import { createForesight, type ForesightElementState } from "js.foresight"
 import { attachForesight } from "./attachForesight.svelte.js"
 import type { ForesightOptionsInput, ForesightResult } from "./types.js"
-
-const UNREGISTERED = createUnregisteredSnapshot()
 
 /**
  * Registers one element and exposes its reactive state. Call during component
  * initialization, then `{@attach result.attach}` and read `result.state`.
  */
 export const useForesight = (options: ForesightOptionsInput): ForesightResult => {
-  let state = $state.raw<ForesightElementState>(UNREGISTERED)
-  let current: ForesightRegisterResult | null = null
+  const handle = createForesight(
+    untrack(() => (typeof options === "function" ? options() : options))
+  )
+  let state = $state.raw<ForesightElementState>(handle.getSnapshot())
 
   return {
     get state() {
       return state
     },
     attach: element => {
-      const registration = attachForesight(element, options)
-      const sync = () => {
-        if (current === registration) {
-          state = registration.getSnapshot()
-        }
-      }
+      const unsubscribe = handle.subscribe(() => {
+        state = handle.getSnapshot()
+      })
 
-      current = registration
-      sync()
-      const unsubscribe = registration.subscribe(sync)
+      attachForesight(handle, element, options)
 
       return () => {
+        handle.detach(element)
         unsubscribe()
-        registration.unregister()
-
-        if (current === registration) {
-          current = null
-          state = UNREGISTERED
-        }
       }
     },
   }

@@ -7,12 +7,7 @@ import {
   watch,
   type MaybeRefOrGetter,
 } from "vue"
-import {
-  ForesightManager,
-  createUnregisteredSnapshot,
-  type ForesightCallback,
-  type ForesightRegisterResult,
-} from "js.foresight"
+import { createForesight } from "js.foresight"
 import type { MaybeElement, ForesightOptions, ForesightResult } from "../types"
 import { resolveElement } from "../utils/resolveElement"
 
@@ -36,69 +31,30 @@ import { resolveElement } from "../utils/resolveElement"
  * ```
  */
 export const useForesight = (options: MaybeRefOrGetter<ForesightOptions>): ForesightResult => {
-  const state = reactive(createUnregisteredSnapshot())
+  const handle = createForesight(toValue(options))
+  const state = reactive({ ...handle.getSnapshot() })
 
-  let currentElement: Element | null = null
-  let registerResults: ForesightRegisterResult | null = null
-  let unsubscribe: (() => void) | null = null
-
-  const callback: ForesightCallback = (...args) => toValue(options).callback(...args)
-
-  const registerElement = (element: Element, registerOptions: ForesightOptions) => {
-    registerResults = ForesightManager.instance.register({
-      ...registerOptions,
-      element,
-      callback,
-    })
-
-    Object.assign(state, registerResults.getSnapshot())
-    unsubscribe = registerResults.subscribe(() => {
-      if (registerResults) {
-        Object.assign(state, registerResults.getSnapshot())
-      }
-    })
-  }
-
-  const unregisterElement = () => {
-    unsubscribe?.()
-    unsubscribe = null
-    registerResults?.unregister()
-    registerResults = null
-    Object.assign(state, createUnregisteredSnapshot())
-  }
+  const unsubscribe = handle.subscribe(() => {
+    Object.assign(state, handle.getSnapshot())
+  })
 
   const elementRef = (el: MaybeElement) => {
-    const resolved = resolveElement(el)
-
-    if (resolved === currentElement) {
-      return
-    }
-
-    // Tear down the old registration before swapping the element.
-    if (currentElement && registerResults) {
-      unregisterElement()
-    }
-
-    currentElement = resolved
-    if (resolved) {
-      registerElement(resolved, toValue(options))
-    }
+    handle.attach(resolveElement(el))
   }
 
   // Patch options (incl. enabled) on change. Deep so in-place mutations of a
-  // ref/reactive options object fire too; no same-ref guard — on in-place
-  // mutation new and old are the same object, so the manager's internal
-  // diffing is the only correct dedupe.
+  // ref/reactive options object fire too.
   watch(
     () => toValue(options),
     newOptions => {
-      registerResults?.setOptions({ ...newOptions, callback })
+      handle.setOptions(newOptions)
     },
     { deep: true, flush: "post" }
   )
 
   onScopeDispose(() => {
-    unregisterElement()
+    handle.detach()
+    unsubscribe()
   })
 
   return { ...toRefs(readonly(state)), elementRef }

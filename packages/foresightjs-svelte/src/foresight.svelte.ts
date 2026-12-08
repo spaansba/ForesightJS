@@ -1,4 +1,6 @@
+import { untrack } from "svelte"
 import type { Attachment } from "svelte/attachments"
+import { createForesight } from "js.foresight"
 import { attachForesight } from "./attachForesight.svelte.js"
 import type { ForesightOptionsInput } from "./types.js"
 
@@ -8,5 +10,12 @@ import type { ForesightOptionsInput } from "./types.js"
  */
 export const foresight =
   (options: ForesightOptionsInput): Attachment =>
-  element =>
-    attachForesight(element, options).unregister
+  element => {
+    const handle = createForesight(
+      untrack(() => (typeof options === "function" ? options() : options))
+    )
+
+    attachForesight(handle, element, options)
+
+    return handle.detach
+  }

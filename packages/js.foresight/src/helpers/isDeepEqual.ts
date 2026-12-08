@@ -1,5 +1,3 @@
-import { useRef } from "react"
-
 export const isDeepEqual = (
   a: unknown,
   b: unknown,
@@ -17,11 +15,39 @@ export const isDeepEqual = (
     return a.getTime() === b.getTime()
   }
 
+  if (a instanceof RegExp && b instanceof RegExp) {
+    return a.source === b.source && a.flags === b.flags
+  }
+
   if (visited.has(a)) {
     return visited.get(a) === b
   }
 
   visited.set(a, b)
+
+  if (a instanceof Map && b instanceof Map) {
+    if (a.size !== b.size) {
+      return false
+    }
+    for (const [key, value] of a) {
+      if (!b.has(key) || !isDeepEqual(value, b.get(key), visited)) {
+        return false
+      }
+    }
+    return true
+  }
+
+  if (a instanceof Set && b instanceof Set) {
+    if (a.size !== b.size) {
+      return false
+    }
+    for (const value of a) {
+      if (!b.has(value)) {
+        return false
+      }
+    }
+    return true
+  }
 
   if (Array.isArray(a) !== Array.isArray(b)) {
     return false
@@ -34,18 +60,4 @@ export const isDeepEqual = (
     entries.length === other.size &&
     entries.every(([key, value]) => other.has(key) && isDeepEqual(value, other.get(key), visited))
   )
-}
-
-export const useDeepStable = <T>(value: T): T => {
-  const ref = useRef(value)
-
-  // Synchronous deep-equality cache: using useState here would re-render in a
-  // loop if a caller passes a value that changes on every render (e.g. a timestamp).
-  /* oxlint-disable react/refs */
-  if (!isDeepEqual(ref.current, value)) {
-    ref.current = value
-  }
-
-  return ref.current
-  /* oxlint-enable react/refs */
 }

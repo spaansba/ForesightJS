@@ -72,10 +72,8 @@ const ForesightRenderProp = <T extends HTMLElement>({
   children,
   ...options
 }: ForesightProps<T>): ReactNode => {
-  const { elementRef, registerResults } = useForesightRegistration<T>(
-    toRegistrationOptions(options)
-  )
-  const state = useForesightState(registerResults)
+  const { elementRef, handle } = useForesightRegistration<T>(toRegistrationOptions(options))
+  const state = useForesightState(handle)
 
   return children({ elementRef, ...state })
 }
@@ -111,7 +109,7 @@ const ForesightElement = ({
     enabled,
   } satisfies Record<keyof ForesightOptions, unknown>
 
-  const { elementRef, registerResults } = useForesightRegistration(options)
+  const { elementRef, handle } = useForesightRegistration(options)
 
   const mergedRef = useMergedRef(elementRef, forwardedRef)
 
@@ -120,7 +118,7 @@ const ForesightElement = ({
   const readsState =
     typeof children === "function" || typeof className === "function" || typeof style === "function"
 
-  const state = useForesightState(readsState ? registerResults : null)
+  const state = useForesightState(readsState ? handle : null)
 
   return (
     <Tag

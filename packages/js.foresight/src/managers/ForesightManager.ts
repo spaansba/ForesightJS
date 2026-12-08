@@ -1,5 +1,6 @@
 import { DerivedMapView } from "../helpers/DerivedMapView"
 import { areRectsEqual, getExpandedRect, normalizeHitSlop } from "../helpers/rectAndHitSlop"
+import { isDeepEqual } from "../helpers/isDeepEqual"
 import { hasConnectionLimitations, userUsesTouchDevice } from "../helpers/shouldRegister"
 import {
   createElementInternal,
@@ -374,9 +375,14 @@ export class ForesightManager {
       }
     }
 
+    const meta =
+      options.meta !== undefined && !isDeepEqual(options.meta, current.meta)
+        ? options.meta
+        : current.meta
+
     return this.updateElementState(entry, {
       name: options.name || current.name,
-      meta: options.meta ?? current.meta,
+      meta,
       reactivateAfter: options.reactivateAfter ?? current.reactivateAfter,
       hitSlop,
       isEnabled: options.enabled ?? current.isEnabled,

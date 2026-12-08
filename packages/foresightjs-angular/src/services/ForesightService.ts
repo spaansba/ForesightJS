@@ -2,12 +2,11 @@ import { Injectable, NgZone, PLATFORM_ID, inject, signal } from "@angular/core"
 import { isPlatformBrowser } from "@angular/common"
 import {
   ForesightManager,
+  createForesight,
   createUnregisteredSnapshot,
-  type ForesightCallback,
   type ForesightElementState,
   type ForesightEvent,
   type ForesightEventMap,
-  type ForesightRegisterResult,
 } from "js.foresight"
 import type { ForesightOptions, ForesightRegistration } from "../types"
 
@@ -28,9 +27,6 @@ export class ForesightService {
       }
     }
 
-    const state = signal<Readonly<ForesightElementState>>(UNREGISTERED_STATE)
-    let optionsRef = options
-
     // Run ForesightManager calls outside Angular's zone so its global
     // pointermove listener, rAF loop, MutationObserver, and reactivation
     // timers do not trigger 60 Hz change detection or keep NgZone.isStable
@@ -39,46 +35,29 @@ export class ForesightService {
     // event listeners); Angular 17 does not schedule change detection for
     // signal writes made outside the zone (18+ does via the hybrid
     // scheduler). Both methods are passthroughs in zoneless apps.
-    const callback: ForesightCallback = (...args) =>
-      this.zone.run(() => optionsRef.callback(...args))
-    const setState = (s: Readonly<ForesightElementState>) => this.zone.run(() => state.set(s))
-
-    let result: ForesightRegisterResult | null = this.zone.runOutsideAngular(() =>
-      ForesightManager.instance.register({
-        ...optionsRef,
-        element,
-        callback,
-      })
-    )
-    setState(result.getSnapshot())
-    let unsubscribe: (() => void) | null = result.subscribe(() => {
-      if (result) {
-        setState(result.getSnapshot())
-      }
+    const withZonedCallback = (opts: ForesightOptions): ForesightOptions => ({
+      ...opts,
+      callback: (...args) => this.zone.run(() => opts.callback(...args)),
     })
+
+    const handle = createForesight(withZonedCallback(options))
+    const state = signal<Readonly<ForesightElementState>>(handle.getSnapshot())
+    const unsubscribe = handle.subscribe(() => {
+      this.zone.run(() => state.set(handle.getSnapshot()))
+    })
+
+    this.zone.runOutsideAngular(() => handle.attach(element))
 
     return {
       state: state.asReadonly(),
       update: nextOptions => {
-        optionsRef = nextOptions
-
-        this.zone.runOutsideAngular(() => {
-          result?.setOptions({ ...optionsRef, callback })
-        })
+        this.zone.runOutsideAngular(() => handle.setOptions(withZonedCallback(nextOptions)))
       },
       unregister: () => {
-        if (!result) {
-          return
-        }
-
-        const current = result
-        result = null
-        unsubscribe?.()
-        unsubscribe = null
-        this.zone.runOutsideAngular(() => current.unregister())
-        setState(UNREGISTERED_STATE)
+        this.zone.runOutsideAngular(() => handle.detach())
+        unsubscribe()
       },
-      getSnapshot: () => result?.getSnapshot() ?? UNREGISTERED_STATE,
+      getSnapshot: handle.getSnapshot,
     }
   }
 
