@@ -15,8 +15,8 @@ last_updated:
 
 # Installation
 
-[![npm version](https://img.shields.io/npm/v/@foresightjs/react.svg)](https://www.npmjs.com/package/@foresightjs/react)
-[![npm downloads](https://img.shields.io/npm/dt/@foresightjs/react.svg)](https://www.npmjs.com/package/@foresightjs/react)
+[![npm version](https://img.shields.io/npm/v/@foresightjs/react?style=flat&colorA=000000&colorB=000000)](https://www.npmjs.com/package/@foresightjs/react)
+[![npm downloads](https://img.shields.io/npm/dt/@foresightjs/react?style=flat&colorA=000000&colorB=000000)](https://www.npmjs.com/package/@foresightjs/react)
 
 `@foresightjs/react` is the official React package for ForesightJS. It gives you [`useForesight`](./useForesight.md), the [`Foresight` component](./foresight-component.md) and [`useForesightEvent`](./useForesightEvent.md) so you can register elements and read their prediction state straight from a component.
 

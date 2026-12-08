@@ -16,8 +16,8 @@ last_updated:
 
 # Installation
 
-[![npm version](https://img.shields.io/npm/v/@foresightjs/svelte.svg)](https://www.npmjs.com/package/@foresightjs/svelte)
-[![npm downloads](https://img.shields.io/npm/dt/@foresightjs/svelte.svg)](https://www.npmjs.com/package/@foresightjs/svelte)
+[![npm version](https://img.shields.io/npm/v/@foresightjs/svelte?style=flat&colorA=000000&colorB=000000)](https://www.npmjs.com/package/@foresightjs/svelte)
+[![npm downloads](https://img.shields.io/npm/dt/@foresightjs/svelte?style=flat&colorA=000000&colorB=000000)](https://www.npmjs.com/package/@foresightjs/svelte)
 
 `@foresightjs/svelte` is the official Svelte 5 package for ForesightJS. It ships the [`foresight`](./foresight.md) attachment for the common case, plus [`useForesight`](./useForesight.md) when you want the element's prediction state and [`useForesightEvent`](./useForesightEvent.md) for manager events.
 

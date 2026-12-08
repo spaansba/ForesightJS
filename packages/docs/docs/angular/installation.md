@@ -15,8 +15,8 @@ last_updated:
 
 # Installation
 
-[![npm version](https://img.shields.io/npm/v/@foresightjs/angular.svg)](https://www.npmjs.com/package/@foresightjs/angular)
-[![npm downloads](https://img.shields.io/npm/dt/@foresightjs/angular.svg)](https://www.npmjs.com/package/@foresightjs/angular)
+[![npm version](https://img.shields.io/npm/v/@foresightjs/angular?style=flat&colorA=000000&colorB=000000)](https://www.npmjs.com/package/@foresightjs/angular)
+[![npm downloads](https://img.shields.io/npm/dt/@foresightjs/angular?style=flat&colorA=000000&colorB=000000)](https://www.npmjs.com/package/@foresightjs/angular)
 
 `@foresightjs/angular` is the official Angular package for ForesightJS. It ships the standalone [`[fsForesight]`](./directive.md) directive for the common case, plus [`ForesightService`](./foresight-service.md), [`ForesightComponent`](./foresight-component.md), and [`injectForesightEvent`](./injectForesightEvent.md) for manual registration and event listeners.
 
