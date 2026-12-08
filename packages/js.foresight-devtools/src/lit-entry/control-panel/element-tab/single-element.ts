@@ -163,7 +163,7 @@ export class SingleElement extends LitElement {
 
     if (ForesightManager.instance.getManagerData.isLimitedConnection) {
       reasons.push({
-        label: "slow-net",
+        label: "limited",
         description: "Save-Data is on or the connection is below minimumConnectionType",
       })
     }
