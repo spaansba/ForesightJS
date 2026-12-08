@@ -1,23 +1,16 @@
+import type { Type } from "@angular/core"
 import type { Routes } from "@angular/router"
+import { PAGES, type PageId } from "../shared/pages"
 
-// Lazy imports double as prefetch triggers for the nav links (mirrors the React
-// routes.ts and Vue router), so predicting a nav link warms its route chunk.
-export const routeImports = {
-  "/": () => import("./pages/home.page"),
-  "/elements": () => import("./pages/elements.page"),
-  "/mass": () => import("./pages/mass.page"),
-  "/events": () => import("./pages/events.page"),
-} as const
+export const routeImports: Record<PageId, () => Promise<Type<unknown>>> = {
+  home: () => import("./pages/home.page").then(m => m.HomePage),
+  elements: () => import("./pages/elements.page").then(m => m.ElementsPage),
+  mass: () => import("./pages/mass.page").then(m => m.MassPage),
+  events: () => import("./pages/events.page").then(m => m.EventsPage),
+  extras: () => import("./pages/extras.page").then(m => m.ExtrasPage),
+}
 
-export const routes: Routes = [
-  { path: "", loadComponent: () => routeImports["/"]().then(m => m.HomePageComponent) },
-  {
-    path: "elements",
-    loadComponent: () => routeImports["/elements"]().then(m => m.ElementsPageComponent),
-  },
-  { path: "mass", loadComponent: () => routeImports["/mass"]().then(m => m.MassPageComponent) },
-  {
-    path: "events",
-    loadComponent: () => routeImports["/events"]().then(m => m.EventsPageComponent),
-  },
-]
+export const routes: Routes = PAGES.map(page => ({
+  path: page.path.slice(1),
+  loadComponent: routeImports[page.id],
+}))

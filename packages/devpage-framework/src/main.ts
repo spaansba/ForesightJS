@@ -3,7 +3,7 @@
 import { scan, setOptions } from "react-scan"
 import { ForesightManager } from "js.foresight"
 import { ForesightDevtools } from "js.foresight-devtools"
-import { getReactivateAfter, setReactivateAfter, triggerReset } from "./shared/controls"
+import { demoState, resetDemo } from "./shared/demo"
 
 // Initialise react-scan disabled and hidden; its toolbar is only shown while
 // the React demo is mounted (see activate()), never on the Vue page.
@@ -34,26 +34,13 @@ let active: Framework | null = null
 let mounted: { unmount: () => void | Promise<void> } | null = null
 
 const mountReact = async () => {
-  const [
-    { createRoot },
-    { createElement, StrictMode },
-    { QueryClient, QueryClientProvider },
-    { default: App },
-  ] = await Promise.all([
+  const [{ createRoot }, { createElement, StrictMode }, { default: App }] = await Promise.all([
     import("react-dom/client"),
     import("react"),
-    import("@tanstack/react-query"),
     import("./react/App"),
   ])
-  const queryClient = new QueryClient()
   const root = createRoot(reactRoot)
-  root.render(
-    createElement(
-      StrictMode,
-      null,
-      createElement(QueryClientProvider, { client: queryClient }, createElement(App))
-    )
-  )
+  root.render(createElement(StrictMode, null, createElement(App)))
   mounted = { unmount: () => root.unmount() }
 }
 
@@ -161,13 +148,13 @@ for (const b of buttons) {
 // --- Shared controls (work on whichever framework is mounted) ---
 
 const reactivateInput = document.getElementById("reactivate-input") as HTMLInputElement
-reactivateInput.value = String(getReactivateAfter())
+reactivateInput.value = String(demoState.get().reactivateAfter)
 reactivateInput.addEventListener("input", () => {
-  setReactivateAfter(Number(reactivateInput.value))
+  demoState.set({ reactivateAfter: Number(reactivateInput.value) })
 })
 
 const resetButton = document.getElementById("btn-reset") as HTMLButtonElement
-resetButton.addEventListener("click", () => triggerReset())
+resetButton.addEventListener("click", resetDemo)
 
 const debugButton = document.getElementById("btn-debug") as HTMLButtonElement
 const syncDebugButton = (on: boolean) => {

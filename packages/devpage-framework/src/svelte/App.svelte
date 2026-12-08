@@ -1,43 +1,48 @@
 <script lang="ts">
+  import type { Component } from "svelte"
   import { foresight } from "@foresightjs/svelte"
-  import { pageFromPath, pageIds, pages, type PageId } from "./pages"
-  import { resetKey } from "./controls"
+  import { PAGES, type PageId } from "../shared/pages"
 
-  let current = $state(pageFromPath(location.pathname))
+  const routeImports: Record<PageId, () => Promise<{ default: Component }>> = {
+    home: () => import("./pages/home.svelte"),
+    elements: () => import("./pages/elements.svelte"),
+    mass: () => import("./pages/mass.svelte"),
+    events: () => import("./pages/events.svelte"),
+    extras: () => import("./pages/extras.svelte"),
+  }
 
-  const navigate = (event: MouseEvent, id: PageId) => {
+  const pageFromPath = () => PAGES.find(page => page.path === location.pathname) ?? PAGES[0]
+
+  let current = $state(pageFromPath())
+
+  const navigate = (event: MouseEvent, page: (typeof PAGES)[number]) => {
     event.preventDefault()
-    history.pushState(null, "", pages[id].path)
-    current = id
+    history.pushState(null, "", page.path)
+    current = page
   }
 </script>
 
-<svelte:window onpopstate={() => (current = pageFromPath(location.pathname))} />
+<svelte:window onpopstate={() => (current = pageFromPath())} />
 
-<div class="min-h-screen bg-stone-50 text-gray-900">
-  <header class="bg-white border-b border-gray-300 sticky top-0 z-10">
-    <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
-      <h1 class="text-base font-semibold">ForesightJS Svelte</h1>
-      <nav class="flex items-center gap-4 text-sm">
-        {#each pageIds as id (id)}
+<div class="shell">
+  <header class="topnav">
+    <div class="topnav-inner">
+      <span class="topnav-brand">ForesightJS Svelte</span>
+      <nav class="topnav-links">
+        {#each PAGES as page (page.id)}
           <a
-            href={pages[id].path}
-            class={current === id ? "text-gray-900 font-medium" : "text-gray-700 hover:text-gray-900"}
-            onclick={event => navigate(event, id)}
-            {@attach foresight({ name: `nav-${id}`, callback: pages[id].load })}
+            href={page.path}
+            class="topnav-link"
+            onclick={event => navigate(event, page)}
+            {@attach foresight({ name: `nav-${page.id}`, callback: routeImports[page.id] })}
           >
-            {pages[id].label}
+            {page.label}
           </a>
         {/each}
       </nav>
     </div>
   </header>
-
-  <main>
-    {#key resetKey.current}
-      {#await pages[current].load() then { default: Page }}
-        <Page />
-      {/await}
-    {/key}
-  </main>
+  {#await routeImports[current.id]() then { default: Page }}
+    <Page />
+  {/await}
 </div>
