@@ -15,7 +15,7 @@ import { BaseForesightModule } from "../core/BaseForesightModule"
  */
 export class TabPredictor extends BaseForesightModule {
   // Internal state for tab prediction
-  private pendingTabShift: boolean | null = null
+  private lastKeyDown: KeyboardEvent | null = null
   private tabbableElementsCache: FocusableElement[] = []
   private lastFocusedIndex: number | null = null
 
@@ -43,30 +43,26 @@ export class TabPredictor extends BaseForesightModule {
   protected onDisconnect(): void {
     this.tabbableElementsCache = []
     this.lastFocusedIndex = null
-    this.pendingTabShift = null
+    this.lastKeyDown = null
   }
 
-  public setPendingTab(isReversed: boolean): void {
-    this.pendingTabShift = isReversed
-  }
-
-  // We store the Tab direction for the focusin event, meaning we know if the user is tabbing around the page.
+  // We store the last key for the FocusIn event, meaning we know if the user is tabbing around the page.
   // We dont use handleKeyDown for the full event because of 2 main reasons:
   // 1: handleKeyDown e.target returns the target on which the keydown is pressed (meaning we dont know which target got the focus)
   // 2: handleKeyUp does return the correct e.target however when holding tab the event doesnt repeat (handleKeyDown does)
   private handleKeyDown = (e: KeyboardEvent) => {
     if (e.key === "Tab") {
-      this.pendingTabShift = e.shiftKey
+      this.lastKeyDown = e
     }
   }
 
   private handleFocusIn = (e: FocusEvent) => {
-    if (this.pendingTabShift === null || !(e.target instanceof HTMLElement)) {
+    if (!this.lastKeyDown || !(e.target instanceof HTMLElement)) {
       return
     }
 
-    const isReversed = this.pendingTabShift
-    this.pendingTabShift = null
+    const isReversed = this.lastKeyDown.shiftKey
+    this.lastKeyDown = null
 
     this.predictForFocusedElement(e.target, isReversed)
   }

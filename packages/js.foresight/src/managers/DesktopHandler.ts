@@ -18,10 +18,6 @@ import { areRectsEqual, getExpandedRect, isPointInRectangle } from "../helpers/r
 export class DesktopHandler extends BaseForesightModule {
   private mousePredictor: MousePredictor
   private tabPredictor: TabPredictor | null = null
-  private tabLoadPromise: Promise<TabPredictor> | null = null
-  private consumeTabTrigger:
-    | (() => { focus: { element: HTMLElement; isReversed: boolean } | null; shift: boolean | null })
-    | null = null
   private scrollPredictor: ScrollPredictor
   private positionObserver: PositionObserver | null = null
 
@@ -134,110 +130,50 @@ export class DesktopHandler extends BaseForesightModule {
   private enableTabPrediction(): void {
     if (this.tabPredictor) {
       this.tabPredictor.connect()
-
-      return
+    } else if (typeof document !== "undefined") {
+      document.addEventListener("keydown", this.handleFirstTab, {
+        signal: this.abortController.signal,
+        passive: true,
+      })
     }
-
-    this.armTabTrigger()
   }
 
   private disableTabPrediction(): void {
-    this.consumeTabTrigger?.()
+    if (typeof document !== "undefined") {
+      document.removeEventListener("keydown", this.handleFirstTab)
+    }
+
     this.tabPredictor?.disconnect()
   }
 
-  private armTabTrigger(): void {
-    if (typeof document === "undefined" || this.consumeTabTrigger) {
+  private handleFirstTab = (e: KeyboardEvent): void => {
+    if (e.key !== "Tab") {
       return
     }
 
-    const controller = new AbortController()
-    const { signal } = controller
-    let hasFocusListener = false
-    let pendingShift: boolean | null = null
-    let pendingFocus: { element: HTMLElement; isReversed: boolean } | null = null
-
-    const consume = () => {
-      const snapshot = { focus: pendingFocus, shift: pendingShift }
-      controller.abort()
-      pendingShift = null
-      pendingFocus = null
-
-      if (this.consumeTabTrigger === consume) {
-        this.consumeTabTrigger = null
-      }
-
-      return snapshot
-    }
-
-    const onFocusIn = (e: FocusEvent) => {
-      if (pendingShift === null || !(e.target instanceof HTMLElement)) {
-        return
-      }
-
-      pendingFocus = { element: e.target, isReversed: pendingShift }
-      pendingShift = null
-    }
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Tab") {
-        return
-      }
-
-      pendingShift = e.shiftKey
-
-      // Only attach focusin once Tab has been pressed so mouse-only users pay no focusin overhead.
-      if (!hasFocusListener) {
-        hasFocusListener = true
-        document.addEventListener("focusin", onFocusIn, { signal, passive: true })
-      }
-
-      if (!this.tabLoadPromise) {
-        void this.loadTabPredictor()
-      }
-    }
-
-    this.consumeTabTrigger = consume
-    document.addEventListener("keydown", onKeyDown, { signal, passive: true })
+    document.removeEventListener("keydown", this.handleFirstTab)
+    void this.connectTabPredictor(e.shiftKey)
   }
 
-  private async loadTabPredictor(): Promise<void> {
-    this.tabLoadPromise = import("../predictors/TabPredictor").then(({ TabPredictor }) => {
+  private async connectTabPredictor(initialShiftKey?: boolean): Promise<void> {
+    if (!this.tabPredictor) {
+      const { TabPredictor } = await import("../predictors/TabPredictor")
       this.tabPredictor ??= new TabPredictor(this.deps)
-
-      return this.tabPredictor
-    })
-
-    let predictor: TabPredictor
-    try {
-      predictor = await this.tabLoadPromise
-    } catch {
-      this.tabLoadPromise = null
-      this.consumeTabTrigger?.()
-
-      if (this.isConnected && this.deps.settings.enableTabPrediction) {
-        this.armTabTrigger()
-      }
-
-      return
     }
-
-    this.tabLoadPromise = null
 
     // The handler may have disconnected, or the setting flipped off, while the dynamic import was resolving.
     if (!this.isConnected || !this.deps.settings.enableTabPrediction) {
       return
     }
 
-    const pending = this.consumeTabTrigger?.()
-    predictor.connect()
+    this.tabPredictor.connect()
 
-    if (pending?.focus?.element.isConnected) {
-      predictor.predictForFocusedElement(pending.focus.element, pending.focus.isReversed)
-    }
-
-    if (pending && pending.shift !== null) {
-      predictor.setPendingTab(pending.shift)
+    if (
+      initialShiftKey !== undefined &&
+      document.activeElement instanceof HTMLElement &&
+      document.activeElement !== document.body
+    ) {
+      this.tabPredictor.predictForFocusedElement(document.activeElement, initialShiftKey)
     }
   }
 
