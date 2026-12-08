@@ -1,3 +1,4 @@
+import { untrack } from "svelte"
 import { ForesightManager, type ForesightEvent, type ForesightEventMap } from "js.foresight"
 
 /**
@@ -10,7 +11,9 @@ export const useForesightEvent = <K extends ForesightEvent>(
 ): void => {
   $effect.pre(() => {
     const controller = new AbortController()
-    ForesightManager.instance.addEventListener(eventType, listener, { signal: controller.signal })
+    ForesightManager.instance.addEventListener(eventType, event => untrack(() => listener(event)), {
+      signal: controller.signal,
+    })
 
     return () => controller.abort()
   })

@@ -8,19 +8,17 @@ export const attachForesight = (
 ): ForesightRegisterResult => {
   const getOptions = typeof options === "function" ? options : () => options
   const manager = ForesightManager.instance
-  let registration: ForesightRegisterResult | undefined
+  const registration = untrack(() => manager.register({ ...getOptions(), element }))
 
   $effect.pre(() => {
     const next = getOptions()
 
     untrack(() => {
-      if (!registration) {
-        registration = manager.register({ ...next, element })
-      } else if (manager.registeredElements.has(element)) {
+      if (manager.registeredElements.has(element)) {
         manager.replaceElementOptions(element, next)
       }
     })
   })
 
-  return registration!
+  return registration
 }

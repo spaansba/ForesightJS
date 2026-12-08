@@ -15,14 +15,11 @@
     "test:watch": "vp test --watch",
     "prepublishOnly": "vp run test:run && vp run build:prod"
   },
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "svelte": "./dist/index.js",
-      "default": "./dist/index.js"
+      "svelte": "./dist/index.js"
     },
     "./package.json": "./package.json"
   },
@@ -69,6 +66,5 @@
     "svelte-check": "^4.7.8",
     "typescript": "^6.0.3",
     "vite-plus": "catalog:"
-  },
-  "svelte": "./dist/index.js"
+  }
 }
