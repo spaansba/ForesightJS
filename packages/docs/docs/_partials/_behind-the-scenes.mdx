@@ -9,7 +9,7 @@ ForesightJS uses a singleton pattern with `ForesightManager` as the central inst
 Since DOM elements can change position and we need to keep the DOM clean, we require `element.getBoundingClientRect()` for each element on each update. To avoid triggering reflows, ForesightJS uses observers:
 
 - **`MutationObserver`**: Detects when registered elements are detached from or reattached to the DOM, so they can be parked (kept registered but inactive) and resumed. This keeps prediction working across detach/reattach and re-parenting
-- **Position observer**: A built-in observer, based on Shopify's `position-observer`, that asynchronously monitors element position changes without polling
+- **Position observer**: A built-in observer inspired by [Shopify's `position-observer`](https://github.com/Shopify/position-observer) that asynchronously monitors element position changes without polling
 
 The position observer uses layered observation:
 

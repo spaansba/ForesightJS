@@ -24,6 +24,9 @@ const getViewport = () => ({
   height: window.visualViewport?.height ?? window.innerHeight,
 })
 
+const isDocumentScroll = (target: EventTarget | null) =>
+  target === document || target === document.documentElement || target === window
+
 // Keep threshold delta above 32-bit float ULP (Blink stores thresholds as float).
 const computeDelta = (visW: number, visH: number, area: number) =>
   area > 0 ? Math.max(1e-5, Math.min(0.001, (0.5 * Math.min(visW || 1, visH || 1)) / area)) : 0.001
@@ -40,6 +43,27 @@ const toClip = (rect: DOMRectReadOnly, ir: DOMRectReadOnly, ratio: number): Clip
     (rect.bottom - ir.bottom > 0.5 ? 8 : 0)
 
   return [mask, ratio, computeDelta(ir.width, ir.height, rect.width * rect.height)]
+}
+
+const projectClip = (
+  next: DOMRectReadOnly,
+  ir: DOMRectReadOnly,
+  ratio: number,
+  mask: number
+): Clip | null => {
+  if (ratio >= 1) {
+    return null
+  }
+
+  const w = Math.max(0, (mask & 4 ? ir.right : next.right) - (mask & 2 ? ir.left : next.left))
+  const h = Math.max(0, (mask & 8 ? ir.bottom : next.bottom) - (mask & 1 ? ir.top : next.top))
+  const area = next.width * next.height
+  const nextRatio = area > 0 ? Math.min(1, (w * h) / area) : 0
+  if (nextRatio >= 1) {
+    return null
+  }
+
+  return [mask, nextRatio, computeDelta(w, h, area)]
 }
 
 export const createPositionObserver = (
@@ -99,10 +123,12 @@ export const createPositionObserver = (
     }
 
     pending.set(entry.target, entry)
-    if (!flushScheduled) {
-      flushScheduled = true
-      channel.port2.postMessage(null)
+    if (flushScheduled) {
+      return
     }
+
+    flushScheduled = true
+    channel.port2.postMessage(null)
   }
 
   const intersectsViewport = (rect: DOMRectReadOnly) =>
@@ -115,10 +141,12 @@ export const createPositionObserver = (
 
   const untrack = (element: Element) => {
     const observer = positionObservers.get(element)
-    if (observer) {
-      observer.disconnect()
-      positionObservers.delete(element)
+    if (!observer) {
+      return
     }
+
+    observer.disconnect()
+    positionObservers.delete(element)
   }
 
   const markHidden = (element: Element, rect: DOMRect) => {
@@ -132,6 +160,26 @@ export const createPositionObserver = (
     }
 
     enqueue({ target: element, boundingClientRect: rect, isIntersecting: false })
+  }
+
+  const hasSameBorderSize = (target: Element, size: ResizeObserverSize | undefined) => {
+    if (!size) {
+      return false
+    }
+
+    const prev = lastBorderSizes.get(target)
+    lastBorderSizes.set(target, [size.inlineSize, size.blockSize])
+    if (prev) {
+      return prev[0] === size.inlineSize && prev[1] === size.blockSize
+    }
+
+    const last = latestRects.get(target) ?? lastEntries.get(target)?.boundingClientRect
+
+    return (
+      !!last &&
+      Math.round(last.width) === Math.round(size.inlineSize) &&
+      Math.round(last.height) === Math.round(size.blockSize)
+    )
   }
 
   const track = (
@@ -192,11 +240,13 @@ export const createPositionObserver = (
           // Recalibrate once if expected clip/ratio disagreed with actual geometry
           // (e.g. a newly clipped edge after a resize or container change).
           const mismatch = clip ? Math.abs(ratio - expectedRatio) >= delta : ratio < 1
-          if (allowRecalibrate && mismatch) {
-            const actualClip = toClip(next, entry.intersectionRect, ratio)
-            clipStates.set(element, actualClip)
-            track(element, next, actualClip, false)
+          if (!allowRecalibrate || !mismatch) {
+            return
           }
+
+          const actualClip = toClip(next, entry.intersectionRect, ratio)
+          clipStates.set(element, actualClip)
+          track(element, next, actualClip, false)
 
           return
         }
@@ -204,24 +254,7 @@ export const createPositionObserver = (
         latestRects.set(element, next)
         enqueue({ target: element, boundingClientRect: next, isIntersecting: true })
 
-        let nextClip: Clip | null = null
-        if (ratio < 1) {
-          const ir = entry.intersectionRect
-          const w = Math.max(
-            0,
-            (mask & 4 ? ir.right : next.right) - (mask & 2 ? ir.left : next.left)
-          )
-          const h = Math.max(
-            0,
-            (mask & 8 ? ir.bottom : next.bottom) - (mask & 1 ? ir.top : next.top)
-          )
-          const area = next.width * next.height
-          const nextRatio = area > 0 ? Math.min(1, (w * h) / area) : 0
-          if (nextRatio < 1) {
-            nextClip = [mask, nextRatio, computeDelta(w, h, area)]
-          }
-        }
-
+        const nextClip = projectClip(next, entry.intersectionRect, ratio, mask)
         clipStates.set(element, nextClip)
         track(element, next, nextClip)
       },
@@ -240,12 +273,16 @@ export const createPositionObserver = (
     }
 
     for (const element of visibleElements) {
-      if (!positionObservers.has(element)) {
-        const rect = latestRects.get(element)
-        if (rect) {
-          track(element, rect, clipStates.get(element) ?? null)
-        }
+      if (positionObservers.has(element)) {
+        continue
       }
+
+      const rect = latestRects.get(element)
+      if (!rect) {
+        continue
+      }
+
+      track(element, rect, clipStates.get(element) ?? null)
     }
   }
 
@@ -265,13 +302,14 @@ export const createPositionObserver = (
         continue
       }
 
-      if (isIntersecting) {
-        clipStates.set(target, toClip(boundingClientRect, intersectionRect, intersectionRatio))
-        latestRects.set(target, boundingClientRect)
-        enqueue({ target, boundingClientRect, isIntersecting: true })
-      } else {
+      if (!isIntersecting) {
         markHidden(target, boundingClientRect)
+        continue
       }
+
+      clipStates.set(target, toClip(boundingClientRect, intersectionRect, intersectionRatio))
+      latestRects.set(target, boundingClientRect)
+      enqueue({ target, boundingClientRect, isIntersecting: true })
     }
   })
 
@@ -281,11 +319,7 @@ export const createPositionObserver = (
     }
 
     const scrollTarget = event.target
-    if (
-      scrollTarget === document ||
-      scrollTarget === document.documentElement ||
-      scrollTarget === window
-    ) {
+    if (isDocumentScroll(scrollTarget)) {
       if (positionObservers.size > 0) {
         positionObservers.forEach(observer => observer.disconnect())
         positionObservers.clear()
@@ -297,23 +331,28 @@ export const createPositionObserver = (
           probeObserver.observe(element)
         }
       }
-    } else if (scrollTarget instanceof Node) {
+    } else {
+      if (!(scrollTarget instanceof Node)) {
+        return
+      }
+
       let affected = false
       for (const element of visibleElements) {
-        if (scrollTarget.contains(element)) {
-          affected = true
-          untrack(element)
-          if (probeState < 2) {
-            probeState = 1
-            probeObserver.observe(element)
-          }
+        if (!scrollTarget.contains(element)) {
+          continue
+        }
+
+        affected = true
+        untrack(element)
+        if (probeState < 2) {
+          probeState = 1
+          probeObserver.observe(element)
         }
       }
+
       if (!affected) {
         return
       }
-    } else {
-      return
     }
 
     clearTimeout(scrollTimer)
@@ -326,41 +365,22 @@ export const createPositionObserver = (
     }
 
     for (const { target, borderBoxSize } of entries) {
-      if (!visibleElements.has(target)) {
+      if (!visibleElements.has(target) || hasSameBorderSize(target, borderBoxSize[0])) {
         continue
       }
 
-      const size = borderBoxSize[0]
-      if (size) {
-        const prev = lastBorderSizes.get(target)
-        if (prev && prev[0] === size.inlineSize && prev[1] === size.blockSize) {
-          continue
-        }
-
-        lastBorderSizes.set(target, [size.inlineSize, size.blockSize])
-        if (!prev) {
-          const last = latestRects.get(target) ?? lastEntries.get(target)?.boundingClientRect
-          if (
-            last &&
-            Math.round(last.width) === Math.round(size.inlineSize) &&
-            Math.round(last.height) === Math.round(size.blockSize)
-          ) {
-            continue
-          }
-        }
-      }
-
       const rect = target.getBoundingClientRect()
-      if (intersectsViewport(rect)) {
-        latestRects.set(target, rect)
-        if (positionObservers.has(target) || scrollTimer === undefined) {
-          track(target, rect, clipStates.get(target) ?? null)
-        }
-
-        enqueue({ target, boundingClientRect: rect, isIntersecting: true })
-      } else {
+      if (!intersectsViewport(rect)) {
         markHidden(target, rect)
+        continue
       }
+
+      latestRects.set(target, rect)
+      if (positionObservers.has(target) || scrollTimer === undefined) {
+        track(target, rect, clipStates.get(target) ?? null)
+      }
+
+      enqueue({ target, boundingClientRect: rect, isIntersecting: true })
     }
   })
 
@@ -374,24 +394,26 @@ export const createPositionObserver = (
         const { target, isIntersecting, boundingClientRect, intersectionRect, intersectionRatio } =
           entry
 
-        if (isIntersecting) {
-          const wasVisible = visibleElements.has(target)
-          visibleElements.add(target)
-          const clip = toClip(boundingClientRect, intersectionRect, intersectionRatio)
-          clipStates.set(target, clip)
-          latestRects.set(target, boundingClientRect)
-          if (scrollTimer === undefined) {
-            track(target, boundingClientRect, clip)
-          }
-
-          if (!wasVisible) {
-            resizeObserver.observe(target)
-          }
-
-          enqueue({ target, boundingClientRect, isIntersecting: true })
-        } else {
+        if (!isIntersecting) {
           markHidden(target, boundingClientRect)
+          continue
         }
+
+        const wasVisible = visibleElements.has(target)
+        visibleElements.add(target)
+        const clip = toClip(boundingClientRect, intersectionRect, intersectionRatio)
+        clipStates.set(target, clip)
+        latestRects.set(target, boundingClientRect)
+
+        if (scrollTimer === undefined) {
+          track(target, boundingClientRect, clip)
+        }
+
+        if (!wasVisible) {
+          resizeObserver.observe(target)
+        }
+
+        enqueue({ target, boundingClientRect, isIntersecting: true })
       }
     },
     { threshold: VISIBILITY_THRESHOLDS }
@@ -429,15 +451,20 @@ export const createPositionObserver = (
     passive: true,
     signal: abortController.signal,
   })
-  ;(window.visualViewport ?? window).addEventListener("resize", handleViewportResize, {
+
+  const resizeTarget = window.visualViewport ?? window
+
+  resizeTarget.addEventListener("resize", handleViewportResize, {
     signal: abortController.signal,
   })
 
   return {
     observe: element => {
-      if (!disconnected) {
-        visibilityObserver.observe(element)
+      if (disconnected) {
+        return
       }
+
+      visibilityObserver.observe(element)
     },
     unobserve: element => {
       visibleElements.delete(element)
