@@ -9,6 +9,12 @@ import type {
   ForesightRegisterResult,
 } from "../types/types"
 
+type Binding = {
+  element: ForesightElement
+  registration: ForesightRegisterResult
+  unsubscribe: (() => void) | null
+}
+
 /**
  * Identity helper for defining reusable, strongly typed foresight option
  * objects (matching TanStack's `queryOptions` pattern).
@@ -26,13 +32,25 @@ export const createForesightHandle = (
   manager?: ForesightManager
 ): ForesightHandle => {
   let currentOptions = { ...initialOptions }
-  let currentElement: ForesightElement | null = null
-  let registration: ForesightRegisterResult | null = null
-  let unsubscribeRegistration: (() => void) | null = null
+  let binding: Binding | null = null
   const subscribers = new Set<() => void>()
 
   const getManager = (): ForesightManager => manager ?? ForesightManager.instance
   const forwardCallback: ForesightCallback = (...args) => currentOptions.callback(...args)
+
+  // Returns the active binding, evicting it if the element was unregistered
+  // externally (e.g. via DevTools or ForesightManager.unregister).
+  const getBinding = (): Binding | null => {
+    if (!binding) {
+      return null
+    }
+    if (!binding.registration.getSnapshot().isRegistered) {
+      binding.unsubscribe?.()
+      binding = null
+      return null
+    }
+    return binding
+  }
 
   const notify = (): void => {
     for (const listener of subscribers) {
@@ -44,102 +62,98 @@ export const createForesightHandle = (
     }
   }
 
-  const clearAttachment = (): void => {
-    currentElement = null
-    unsubscribeRegistration?.()
-    unsubscribeRegistration = null
-    registration = null
-  }
-
   const onRegistrationChange = (): void => {
-    if (registration && !registration.getSnapshot().isRegistered) {
-      clearAttachment()
-    }
+    getBinding()
     notify()
   }
 
-  const syncRegistrationSubscription = (): void => {
-    if (registration && subscribers.size > 0) {
-      unsubscribeRegistration ??= registration.subscribe(onRegistrationChange)
-    } else if (unsubscribeRegistration) {
-      unsubscribeRegistration()
-      unsubscribeRegistration = null
+  const syncSubscription = (): void => {
+    const active = getBinding()
+    if (!active) {
+      return
+    }
+    if (subscribers.size > 0) {
+      active.unsubscribe ??= active.registration.subscribe(onRegistrationChange)
+    } else if (active.unsubscribe) {
+      active.unsubscribe()
+      active.unsubscribe = null
     }
   }
 
-  const detachInternal = (shouldNotify: boolean): void => {
-    if (!currentElement && !registration) {
-      return
-    }
+  const unbind = (active: Binding, shouldNotify: boolean): void => {
+    binding = null
+    active.unsubscribe?.()
+    active.registration.unregister()
 
-    const wasRegistered = registration?.getSnapshot().isRegistered ?? false
-    const prev = registration
-    clearAttachment()
-    prev?.unregister()
-
-    if (shouldNotify && wasRegistered) {
+    if (shouldNotify) {
       notify()
     }
   }
 
   const attach = (element: ForesightElement | null | undefined): void => {
     const next = element ?? null
-    if (next === currentElement && (!next || registration?.getSnapshot().isRegistered)) {
+    const active = getBinding()
+    if (next === (active?.element ?? null)) {
       return
     }
 
     // Only emit an unregistered notification if we are transitioning to detached,
     // not when swapping directly to another element.
-    detachInternal(next === null)
+    if (active) {
+      unbind(active, next === null)
+    }
 
     if (!next) {
       return
     }
 
-    currentElement = next
-    registration = getManager().register({
-      ...currentOptions,
+    binding = {
       element: next,
-      callback: forwardCallback,
-    })
-    syncRegistrationSubscription()
+      registration: getManager().register({
+        ...currentOptions,
+        element: next,
+        callback: forwardCallback,
+      }),
+      unsubscribe: null,
+    }
+    syncSubscription()
     notify()
   }
 
   const detach = (element?: ForesightElement): void => {
-    if (element !== undefined && element !== currentElement) {
+    const active = getBinding()
+    if (!active || (element !== undefined && element !== active.element)) {
       return
     }
 
-    detachInternal(true)
+    unbind(active, true)
   }
 
   const setOptions: ForesightHandle["setOptions"] = nextOptions => {
     const resolved = typeof nextOptions === "function" ? nextOptions(currentOptions) : nextOptions
     currentOptions = { ...resolved }
-    registration?.setOptions({ ...resolved, callback: forwardCallback })
+    getBinding()?.registration.setOptions({ ...resolved, callback: forwardCallback })
   }
 
   const reactivate = (): void => {
-    if (currentElement) {
-      getManager().reactivate(currentElement)
+    const active = getBinding()
+    if (active) {
+      getManager().reactivate(active.element)
     }
   }
 
   const subscribe = (listener: () => void): (() => void) => {
     subscribers.add(listener)
-    syncRegistrationSubscription()
+    syncSubscription()
 
     return () => {
       subscribers.delete(listener)
-      syncRegistrationSubscription()
+      syncSubscription()
     }
   }
 
-  const getSnapshot = (): ForesightElementState => {
-    const snapshot = registration?.getSnapshot()
-    return snapshot?.isRegistered ? snapshot : UNREGISTERED_SNAPSHOT
-  }
+  const getSnapshot = (): ForesightElementState =>
+    getBinding()?.registration.getSnapshot() ?? UNREGISTERED_SNAPSHOT
 
   return {
     attach,
