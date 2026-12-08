@@ -16,8 +16,8 @@ last_updated:
 
 # Installation
 
-[![npm version](https://img.shields.io/npm/v/@foresightjs/vue.svg)](https://www.npmjs.com/package/@foresightjs/vue)
-[![npm downloads](https://img.shields.io/npm/dt/@foresightjs/vue.svg)](https://www.npmjs.com/package/@foresightjs/vue)
+[![npm version](https://img.shields.io/npm/v/@foresightjs/vue?style=flat&colorA=000000&colorB=000000)](https://www.npmjs.com/package/@foresightjs/vue)
+[![npm downloads](https://img.shields.io/npm/dt/@foresightjs/vue?style=flat&colorA=000000&colorB=000000)](https://www.npmjs.com/package/@foresightjs/vue)
 
 `@foresightjs/vue` is the official Vue 3 package for ForesightJS. It ships the [`v-foresight`](./directive.md) directive for the common case, plus the [`useForesight`](./useForesight.md) and [`useForesightEvent`](./useForesightEvent.md) composables and the [`Foresight`](./foresight-component.md) component when you want the element's prediction state.
 
