@@ -39,9 +39,18 @@ Besides all regular `<a>` attributes it accepts the options from [`ForesightLink
 ```html
 <ForesightLink
   href="/checkout"
-  hitSlop={{ top: 20, right: 50, bottom: 20, left: 50 }}
+  hitSlop="{{"
+  top:
+  20,
+  right:
+  50,
+  bottom:
+  20,
+  left:
+  50
+  }}
   name="checkout-cta"
-  reactivateAfter={30_000}
+  reactivateAfter="{30_000}"
 >
   Checkout
 </ForesightLink>
