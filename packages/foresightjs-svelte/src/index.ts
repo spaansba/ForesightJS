@@ -1,6 +1,5 @@
 export {
   ForesightManager,
-  foresightOptions,
   type ForesightElementState,
   type ForesightRegisterOptionsWithoutElement,
   type ForesightCallback,

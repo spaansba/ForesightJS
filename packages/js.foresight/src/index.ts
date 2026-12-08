@@ -1,5 +1,5 @@
 export { ForesightManager } from "./managers/ForesightManager"
-export { createForesightHandle, foresightOptions } from "./core/createForesightHandle"
+export { createForesightHandle } from "./core/createForesightHandle"
 export { UNREGISTERED_SNAPSHOT, createUnregisteredSnapshot } from "./helpers/createInitialState"
 export type {
   ForesightRegister,

@@ -16,13 +16,6 @@ type Binding = {
 }
 
 /**
- * Identity helper for defining reusable, strongly typed foresight option
- * objects (matching TanStack's `queryOptions` pattern).
- */
-export const foresightOptions = <T extends ForesightRegisterOptionsWithoutElement>(options: T): T =>
-  options
-
-/**
  * Creates a detachable ForesightJS handle that can exist before a DOM element
  * mounts and survive element swaps. Safe to construct during SSR (never touches
  * `ForesightManager.instance` or the DOM until `attach(element)` is called).

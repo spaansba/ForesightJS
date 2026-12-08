@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { UNREGISTERED_SNAPSHOT } from "../helpers/createInitialState"
 import { ForesightManager } from "../managers/ForesightManager"
-import { createForesightHandle, foresightOptions } from "./createForesightHandle"
+import { createForesightHandle } from "./createForesightHandle"
 
 const makeButton = (id?: string) => {
   const el = document.createElement("button")
@@ -342,11 +342,5 @@ describe("createForesightHandle", () => {
     unsubscribe()
     fs.detach()
     expect(listener).toHaveBeenCalledTimes(1)
-  })
-
-  it("foresightOptions returns the exact options object passed in", () => {
-    const opts = foresightOptions({ callback: vi.fn(), name: "shared", hitSlop: 20 })
-    expect(opts.name).toBe("shared")
-    expect(opts.hitSlop).toBe(20)
   })
 })
