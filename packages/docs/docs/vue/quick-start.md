@@ -70,14 +70,14 @@ When you want to read the element's prediction state, you have two options: the 
 <script setup lang="ts">
   import { useForesight } from "@foresightjs/vue"
 
-  const { elementRef, isPredicted } = useForesight({
+  const { elementRef, phase } = useForesight({
     callback: () => console.log("prefetch logic here"),
     name: "my-button",
   })
 </script>
 
 <template>
-  <button :ref="elementRef">{{ isPredicted ? "Predicted!" : "Prefetch" }}</button>
+  <button :ref="elementRef">{{ phase !== "armed" ? "Predicted!" : "Prefetch" }}</button>
 </template>
 ```
 

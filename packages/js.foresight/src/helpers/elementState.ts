@@ -1,8 +1,6 @@
 import type { ElementPhase, ForesightElementState } from "../types/types"
 
-type DerivedKey = "isActive" | "isPredicted" | "isCallbackRunning"
-
-export type ElementInputs = Omit<ForesightElementState, DerivedKey>
+export type ElementInputs = Omit<ForesightElementState, "isActive">
 
 export type ElementPatch = Partial<ElementInputs>
 
@@ -12,8 +10,6 @@ export const isEligible = (state: ElementInputs): boolean =>
 export const deriveState = (inputs: ElementInputs): ForesightElementState => ({
   ...inputs,
   isActive: isEligible(inputs) && inputs.phase !== "fired",
-  isPredicted: inputs.phase !== "armed",
-  isCallbackRunning: inputs.phase === "running",
 })
 
 export const isScannable = (state: ForesightElementState): boolean =>

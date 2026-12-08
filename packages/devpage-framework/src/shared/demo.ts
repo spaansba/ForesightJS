@@ -47,15 +47,10 @@ const failAfterDelay = async () => {
 export type Row = { label: string; value: string; on: boolean }
 
 export const statsRows = (
-  state: Pick<ForesightElementState, "isPredicted" | "hitCount" | "isCallbackRunning" | "status">
+  state: Pick<ForesightElementState, "phase" | "hitCount" | "status">
 ): Row[] => [
-  { label: "predicted", value: state.isPredicted ? "yes" : "no", on: state.isPredicted },
+  { label: "phase", value: state.phase, on: state.phase !== "armed" },
   { label: "hits", value: String(state.hitCount), on: state.hitCount > 0 },
-  {
-    label: "cb running",
-    value: state.isCallbackRunning ? "yes" : "no",
-    on: state.isCallbackRunning,
-  },
   { label: "status", value: state.status ?? "-", on: !!state.status },
 ]
 

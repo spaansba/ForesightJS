@@ -292,12 +292,12 @@ describe("ForesightManager", () => {
       const { element } = setup()
 
       expect(element.hasAttribute("data-active")).toBe(true)
-      expect(element.hasAttribute("data-predicted")).toBe(false)
+      expect(element.getAttribute("data-phase")).toBe("armed")
 
       await hover(element)
       await settle()
 
-      expect(element.hasAttribute("data-predicted")).toBe(true)
+      expect(element.getAttribute("data-phase")).toBe("fired")
       expect(element.getAttribute("data-status")).toBe("success")
       expect(element.hasAttribute("data-active")).toBe(false)
     })
@@ -318,10 +318,10 @@ describe("ForesightManager", () => {
       await settle()
 
       manager.alterGlobalSettings({ setDataAttributes: false })
-      expect(element.hasAttribute("data-predicted")).toBe(false)
+      expect(element.hasAttribute("data-phase")).toBe(false)
 
       manager.alterGlobalSettings({ setDataAttributes: true })
-      expect(element.hasAttribute("data-predicted")).toBe(true)
+      expect(element.getAttribute("data-phase")).toBe("fired")
     })
   })
 
@@ -527,8 +527,6 @@ describe("ForesightManager", () => {
         phase: "armed",
         isRegistered: false,
         isActive: false,
-        isPredicted: false,
-        isCallbackRunning: false,
       })
 
       resolve()
@@ -954,7 +952,7 @@ describe("ForesightManager", () => {
 
       await hover(element)
 
-      expect(captured?.isPredicted).toBe(true)
+      expect(captured?.phase).toBe("fired")
     })
 
     it("reflects changes made while unsubscribed", async () => {
@@ -1427,7 +1425,7 @@ describe("ForesightManager", () => {
 
       await hover(element)
       await detach(element)
-      expect(state()).toMatchObject({ phase: "running", isCallbackRunning: true, isActive: false })
+      expect(state()).toMatchObject({ phase: "running", isActive: false })
       resolve()
       await vi.advanceTimersByTimeAsync(1000)
       expect(state()).toMatchObject({ isParked: true, isActive: false })

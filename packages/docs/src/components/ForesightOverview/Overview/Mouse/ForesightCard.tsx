@@ -14,10 +14,10 @@ export const ForesightCard = () => {
       foresightName="foresight-card"
       className={styles.cardContent}
     >
-      {({ isPredicted, isCallbackRunning }) => (
+      {({ phase }) => (
         <BaseCard
-          isLoaded={isPredicted && !isCallbackRunning}
-          isLoading={isCallbackRunning}
+          isLoaded={phase === "fired"}
+          isLoading={phase === "running"}
           text={
             <span>
               <b>ForesightJS</b> to prefetch

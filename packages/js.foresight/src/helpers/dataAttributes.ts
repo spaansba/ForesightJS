@@ -6,9 +6,8 @@ const DATA_ATTRIBUTES: Record<
   string,
   (state: ForesightElementState) => boolean | string | undefined
 > = {
-  "data-predicted": state => state.isPredicted,
+  "data-phase": state => state.phase,
   "data-active": state => state.isActive,
-  "data-callback-running": state => state.isCallbackRunning,
   "data-status": state => state.status,
 }
 
@@ -17,7 +16,7 @@ const DATA_ATTRIBUTE_NAMES = Object.keys(DATA_ATTRIBUTES)
 
 /**
  * Mirror the element's prediction state onto `data-*` attributes via direct DOM
- * mutation, so plain CSS (e.g. `[data-predicted]`) can style predictions without
+ * mutation, so plain CSS (e.g. `[data-phase="fired"]`) can style predictions without
  * any subscriber re-render. Controlled globally via the `setDataAttributes`
  * manager setting.
  */

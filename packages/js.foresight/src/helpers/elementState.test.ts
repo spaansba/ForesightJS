@@ -21,11 +21,11 @@ const state = (patch: ElementPatch = {}) =>
 
 describe("deriveState", () => {
   it.each([
-    ["armed", { isActive: true, isPredicted: false, isCallbackRunning: false }],
-    ["running", { isActive: true, isPredicted: true, isCallbackRunning: true }],
-    ["fired", { isActive: false, isPredicted: true, isCallbackRunning: false }],
-  ] as const)("derives flags for an eligible %s element", (phase, flags) => {
-    expect(state({ phase })).toMatchObject(flags)
+    ["armed", true],
+    ["running", true],
+    ["fired", false],
+  ] as const)("an eligible %s element has isActive %s", (phase, isActive) => {
+    expect(state({ phase }).isActive).toBe(isActive)
   })
 
   it.each([
@@ -37,13 +37,6 @@ describe("deriveState", () => {
     for (const phase of ["armed", "running", "fired"] as const) {
       expect(state({ ...gate, phase }).isActive).toBe(false)
     }
-  })
-
-  it("keeps the lifecycle flags when a gate closes", () => {
-    expect(state({ phase: "running", isParked: true })).toMatchObject({
-      isPredicted: true,
-      isCallbackRunning: true,
-    })
   })
 })
 

@@ -51,10 +51,10 @@ describe("ForesightService", () => {
     const service = createService()
     const registration = service.register(document.createElement("button"), { callback: vi.fn() })
 
-    mockState.currentSnapshot = { ...createUnregisteredSnapshot(false), isPredicted: true }
+    mockState.currentSnapshot = { ...createUnregisteredSnapshot(false), phase: "fired" }
     mockState.listeners.forEach(listener => listener())
 
-    expect(registration.state().isPredicted).toBe(true)
+    expect(registration.state().phase).toBe("fired")
   })
 
   it("runs ForesightManager calls outside the Angular zone", () => {
@@ -107,7 +107,7 @@ describe("ForesightService", () => {
     service.register(document.createElement("button"), { callback })
 
     run.mockClear()
-    const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
+    const fired = { ...createUnregisteredSnapshot(false), phase: "fired" as const }
     mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(run).toHaveBeenCalledTimes(1)
@@ -120,11 +120,11 @@ describe("ForesightService", () => {
     const registration = service.register(document.createElement("button"), { callback: vi.fn() })
 
     run.mockClear()
-    mockState.currentSnapshot = { ...createUnregisteredSnapshot(false), isPredicted: true }
+    mockState.currentSnapshot = { ...createUnregisteredSnapshot(false), phase: "fired" }
     mockState.listeners.forEach(listener => listener())
 
     expect(run).toHaveBeenCalledTimes(1)
-    expect(registration.state().isPredicted).toBe(true)
+    expect(registration.state().phase).toBe("fired")
 
     run.mockClear()
     registration.unregister()

@@ -89,13 +89,9 @@ export type ForesightElementState = {
    * stays registered but inactive. Note: an enabled element is still inactive on a
    * limited connection (see `isLimitedConnection`). */
   isEnabled: boolean
-  /** Where the element is in its prediction lifecycle. The only stored lifecycle
-   * value: `isActive`, `isPredicted` and `isCallbackRunning` are derived from it. */
+  /** Where the element is in its prediction lifecycle. `running` while the (awaited)
+   * callback executes, `fired` once it completed until the element is reactivated. */
   phase: ElementPhase
-  /** True once the element's callback has been triggered by a prediction hit (`phase !== "armed"`). Stays true until the element is reactivated or unregistered. */
-  isPredicted: boolean
-  /** True while the callback is executing (`phase === "running"`). The callback is awaited, so this stays true for async callbacks until they resolve or reject. */
-  isCallbackRunning: boolean
   /** Number of times the callback has fired for this element. */
   hitCount: number
   /** Duration in ms of the most recent callback run. */
@@ -262,9 +258,8 @@ type BaseForesightManagerSettings = {
    * onto `data-*` attributes via direct DOM mutation, so plain CSS can style
    * predictions without any framework re-render. Toggling this applies or
    * removes the attributes on all currently-registered elements.
-   *  - `data-predicted` — present while `isPredicted` is `true`
+   *  - `data-phase` — the element's `phase`: `"armed"`, `"running"` or `"fired"`
    *  - `data-active` — present while `isActive` is `true`
-   *  - `data-callback-running` — present while `isCallbackRunning` is `true`
    *  - `data-status` — set to `"success"` or `"error"` once a callback completes
    *
    * @link https://foresightjs.com/docs/getting_started/config#available-global-settings

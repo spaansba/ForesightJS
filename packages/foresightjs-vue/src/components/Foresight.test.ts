@@ -29,11 +29,11 @@ const List = defineComponent({
           Foresight,
           { key: item.id, foresightName: item.label, callback: vi.fn() },
           {
-            default: ({ elementRef, isPredicted }: ForesightSlotProps) =>
+            default: ({ elementRef, phase }: ForesightSlotProps) =>
               h(
                 "button",
                 { ref: elementRef, "data-testid": `el-${item.id}` },
-                isPredicted ? "hot" : "cold"
+                phase === "fired" ? "hot" : "cold"
               ),
           }
         )
@@ -97,7 +97,7 @@ describe("Foresight", () => {
     await nextTick()
     expect(wrapper.get('[data-testid="el-1"]').text()).toBe("cold")
 
-    await emitSnapshot({ isPredicted: true })
+    await emitSnapshot({ phase: "fired" })
 
     expect(wrapper.get('[data-testid="el-1"]').text()).toBe("hot")
   })
@@ -165,14 +165,14 @@ describe("Foresight", () => {
         props: { as: "button", callback: vi.fn() },
         attrs: { "data-testid": "btn" },
         slots: {
-          default: ({ isPredicted }: ForesightSlotProps) => h("span", isPredicted ? "hot" : "cold"),
+          default: ({ phase }: ForesightSlotProps) => h("span", phase === "fired" ? "hot" : "cold"),
         },
         attachTo: document.body,
       })
       await nextTick()
       expect(wrapper.get('[data-testid="btn"]').text()).toBe("cold")
 
-      await emitSnapshot({ isPredicted: true })
+      await emitSnapshot({ phase: "fired" })
 
       expect(wrapper.get('[data-testid="btn"]').text()).toBe("hot")
     })

@@ -138,7 +138,7 @@ describe("useForesight", () => {
     mount(Component, { attachTo: document.body })
     await nextTick()
 
-    const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
+    const fired = { ...createUnregisteredSnapshot(false), phase: "fired" as const }
     mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(cb).toHaveBeenCalledWith(fired, HOVER_CONTEXT)
@@ -170,7 +170,7 @@ describe("useForesight", () => {
         return h("button", {
           ref: this.elementRef,
           "data-testid": "el",
-          "data-predicted": this.isPredicted,
+          "data-phase": this.phase,
         })
       },
     })
@@ -178,13 +178,13 @@ describe("useForesight", () => {
     const wrapper = mount(Component, { attachTo: document.body })
     await nextTick()
 
-    expect(wrapper.get("[data-testid=el]").attributes("data-predicted")).toBe("false")
+    expect(wrapper.get("[data-testid=el]").attributes("data-phase")).toBe("armed")
 
-    mockState.currentSnapshot = { ...createUnregisteredSnapshot(false), isPredicted: true }
+    mockState.currentSnapshot = { ...createUnregisteredSnapshot(false), phase: "fired" }
     mockState.listeners.forEach(l => l())
     await nextTick()
 
-    expect(wrapper.get("[data-testid=el]").attributes("data-predicted")).toBe("true")
+    expect(wrapper.get("[data-testid=el]").attributes("data-phase")).toBe("fired")
   })
 
   it("forwards the latest callback (no stale closure)", async () => {
@@ -213,7 +213,7 @@ describe("useForesight", () => {
     await nextTick()
     await nextTick()
 
-    const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
+    const fired = { ...createUnregisteredSnapshot(false), phase: "fired" as const }
     mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(cb1).not.toHaveBeenCalled()

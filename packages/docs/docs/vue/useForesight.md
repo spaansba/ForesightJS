@@ -17,13 +17,13 @@ last_updated:
 
 # useForesight
 
-`useForesight` registers a single element and gives you back the element's reactive prediction state as refs, plus an `elementRef` function to bind to the element. Use it over the [`v-foresight`](./directive.md) directive when you want to read state like `isPredicted` in your template.
+`useForesight` registers a single element and gives you back the element's reactive prediction state as refs, plus an `elementRef` function to bind to the element. Use it over the [`v-foresight`](./directive.md) directive when you want to read state like `phase` in your template.
 
 ```html
 <script setup lang="ts">
   import { useForesight } from "@foresightjs/vue"
 
-  const { elementRef, isPredicted } = useForesight({
+  const { elementRef, phase } = useForesight({
     callback: () => console.log("user is likely to click this"),
     name: "about-link",
     hitSlop: 10,
@@ -31,7 +31,7 @@ last_updated:
 </script>
 
 <template>
-  <a :ref="elementRef" href="/about" :class="{ predicted: isPredicted }">About</a>
+  <a :ref="elementRef" href="/about" :class="{ predicted: phase !== 'armed' }">About</a>
 </template>
 ```
 
@@ -62,15 +62,14 @@ To make options reactive, pass a ref, reactive object, or getter. The composable
 
 Every [state](./configuration/registration-options.md#state-fields) field comes back as a reactive ref, so reading it in your template re-renders when it changes. The ones you'll reach for most:
 
-- `isPredicted` → the callback has fired for this element
+- `phase` → `"armed"` waiting for a hit, `"running"` while your (awaited) callback is mid-flight, `"fired"` once it completed
 - `isActive` → eligible to fire (not disabled, not on a limited connection, not parked)
 - `isParked` → detached from the DOM and parked; resumes when it reconnects
-- `isCallbackRunning` → your (awaited) callback is mid-flight
 - `hitCount`, `status`, `error` → how the last run went
 
 ```html
 <script setup lang="ts">
-  const { elementRef, isPredicted, isCallbackRunning } = useForesight({
+  const { elementRef, phase } = useForesight({
     callback: async () => {
       await fetch("/api/about")
     },
@@ -79,8 +78,8 @@ Every [state](./configuration/registration-options.md#state-fields) field comes 
 </script>
 
 <template>
-  <a :ref="elementRef" href="/about" :class="{ predicted: isPredicted }">
-    About <span v-if="isCallbackRunning">…</span>
+  <a :ref="elementRef" href="/about" :class="{ predicted: phase !== 'armed' }">
+    About <span v-if="phase === 'running'">…</span>
   </a>
 </template>
 ```

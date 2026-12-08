@@ -51,13 +51,13 @@ describe("ForesightComponent", () => {
     component.callback = vi.fn()
     component.ngOnChanges()
 
-    mockState.currentSnapshot = { ...createUnregisteredSnapshot(false), isPredicted: true }
+    mockState.currentSnapshot = { ...createUnregisteredSnapshot(false), phase: "fired" }
     mockState.listeners.forEach(listener => listener())
-    expect(component.state().isPredicted).toBe(true)
+    expect(component.state().phase).toBe("fired")
 
     component.ngOnDestroy()
 
     expect(unregisterSpy).toHaveBeenCalledTimes(1)
-    expect(component.state().isPredicted).toBe(false)
+    expect(component.state().phase).toBe("armed")
   })
 })

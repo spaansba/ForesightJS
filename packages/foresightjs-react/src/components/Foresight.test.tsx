@@ -10,8 +10,8 @@ const List = ({ items }: { items: Item[] }) => (
   <div>
     {items.map(item => (
       <Foresight<HTMLButtonElement> key={item.id} foresightName={item.label} callback={vi.fn()}>
-        {({ elementRef, isPredicted }) => (
-          <button data-testid={`el-${item.id}`} data-predicted={isPredicted} ref={elementRef}>
+        {({ elementRef, phase }) => (
+          <button data-testid={`el-${item.id}`} data-phase={phase} ref={elementRef}>
             {item.label}
           </button>
         )}
@@ -27,7 +27,7 @@ describe("Foresight", () => {
     expect(registerSpy).toHaveBeenCalledTimes(1)
     expect(registerSpy.mock.calls[0][0].name).toBe("a")
     expect(registerSpy.mock.calls[0][0].element).toBeInstanceOf(HTMLButtonElement)
-    expect(getByTestId("el-1").getAttribute("data-predicted")).toBe("false")
+    expect(getByTestId("el-1").getAttribute("data-phase")).toBe("armed")
   })
 
   it("unregisters on unmount", () => {
@@ -57,11 +57,11 @@ describe("Foresight", () => {
 
   it("reflects state updates pushed through subscribe", async () => {
     const { getByTestId } = render(<List items={[{ id: "1", label: "a" }]} />)
-    expect(getByTestId("el-1").getAttribute("data-predicted")).toBe("false")
+    expect(getByTestId("el-1").getAttribute("data-phase")).toBe("armed")
 
-    await emitSnapshot({ isPredicted: true })
+    await emitSnapshot({ phase: "fired" })
 
-    expect(getByTestId("el-1").getAttribute("data-predicted")).toBe("true")
+    expect(getByTestId("el-1").getAttribute("data-phase")).toBe("fired")
   })
 
   it("patches option changes without re-registering", () => {
@@ -123,12 +123,12 @@ describe("Foresight", () => {
     it("passes state to function children", async () => {
       const { getByTestId } = render(
         <Foresight as="button" data-testid="btn" callback={vi.fn()}>
-          {({ isPredicted }) => <span>{isPredicted ? "hot" : "cold"}</span>}
+          {({ phase }) => <span>{phase === "fired" ? "hot" : "cold"}</span>}
         </Foresight>
       )
       expect(getByTestId("btn").textContent).toBe("cold")
 
-      await emitSnapshot({ isPredicted: true })
+      await emitSnapshot({ phase: "fired" })
 
       expect(getByTestId("btn").textContent).toBe("hot")
     })
@@ -138,7 +138,7 @@ describe("Foresight", () => {
         <Foresight
           as="button"
           data-testid="btn"
-          className={({ isPredicted }) => (isPredicted ? "hot" : "cold")}
+          className={({ phase }) => (phase === "fired" ? "hot" : "cold")}
           callback={vi.fn()}
         >
           Checkout
@@ -146,7 +146,7 @@ describe("Foresight", () => {
       )
       expect(getByTestId("btn").className).toBe("cold")
 
-      await emitSnapshot({ isPredicted: true })
+      await emitSnapshot({ phase: "fired" })
 
       expect(getByTestId("btn").className).toBe("hot")
     })
@@ -156,7 +156,7 @@ describe("Foresight", () => {
         <Foresight
           as="button"
           data-testid="btn"
-          style={({ isPredicted }) => ({ opacity: isPredicted ? 1 : 0.5 })}
+          style={({ phase }) => ({ opacity: phase === "fired" ? 1 : 0.5 })}
           callback={vi.fn()}
         >
           Checkout
@@ -164,7 +164,7 @@ describe("Foresight", () => {
       )
       expect(getByTestId("btn").style.opacity).toBe("0.5")
 
-      await emitSnapshot({ isPredicted: true })
+      await emitSnapshot({ phase: "fired" })
 
       expect(getByTestId("btn").style.opacity).toBe("1")
     })

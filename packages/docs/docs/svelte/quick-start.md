@@ -73,7 +73,7 @@ When you want to read the element's prediction state, use [`useForesight`](./use
 </script>
 
 <button {@attach button.attach}>
-  {button.state.isPredicted ? "Predicted!" : "Prefetch"}
+  {button.state.phase !== "armed" ? "Predicted!" : "Prefetch"}
 </button>
 ```
 

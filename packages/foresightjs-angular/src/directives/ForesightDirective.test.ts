@@ -95,7 +95,7 @@ describe("ForesightDirective", () => {
     directive.fsForesight = { callback: second, name: "callback" }
     directive.ngOnChanges()
 
-    const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
+    const fired = { ...createUnregisteredSnapshot(false), phase: "fired" as const }
     mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(first).not.toHaveBeenCalled()
@@ -107,12 +107,12 @@ describe("ForesightDirective", () => {
     directive.fsForesight = vi.fn<ForesightCallback>()
     directive.ngOnChanges()
 
-    expect(directive.state().isPredicted).toBe(false)
+    expect(directive.state().phase).toBe("armed")
 
-    mockState.currentSnapshot = { ...createUnregisteredSnapshot(false), isPredicted: true }
+    mockState.currentSnapshot = { ...createUnregisteredSnapshot(false), phase: "fired" }
     mockState.listeners.forEach(listener => listener())
 
-    expect(directive.state().isPredicted).toBe(true)
+    expect(directive.state().phase).toBe("fired")
   })
 
   it("registers SVG elements", () => {

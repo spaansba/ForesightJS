@@ -3,7 +3,7 @@ import Layout from "../layouts/Layout.astro"
 
 const card =
   "block border border-gray-300 bg-white p-6 space-y-1 " +
-  "data-predicted:border-emerald-600 data-predicted:bg-emerald-50"
+  "data-[phase=fired]:border-emerald-600 data-[phase=fired]:bg-emerald-50"
 
 const strategies = [
   { strategy: "foresight", detail: "fires on predicted intent, before arrival" },

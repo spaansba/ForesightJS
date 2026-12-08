@@ -144,7 +144,7 @@ export class SingleElement extends LitElement {
   }
 
   private getInactiveReasons(): { label: string; description: string }[] {
-    const { isEnabled, isParked, isLimitedConnection, isActive, isPredicted } = this.state
+    const { isEnabled, isParked, isLimitedConnection, phase } = this.state
     const reasons: { label: string; description: string }[] = []
 
     if (!isEnabled) {
@@ -168,7 +168,7 @@ export class SingleElement extends LitElement {
       })
     }
 
-    if (isEnabled && !isParked && !isLimitedConnection && !isActive && isPredicted) {
+    if (phase === "fired") {
       reasons.push({
         label: "fired",
         description: "Callback already ran. Comes back after reactivateAfter (never by default)",
@@ -179,7 +179,7 @@ export class SingleElement extends LitElement {
   }
 
   private getStatus(): "running" | "live" | "offscreen" | "inactive" {
-    if (this.state.isCallbackRunning) {
+    if (this.state.phase === "running") {
       return "running"
     }
 
