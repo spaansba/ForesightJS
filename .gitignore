@@ -5,3 +5,4 @@ dist
 .astro
 .vitest/
 .svelte-kit
+packages/docs/src/bundle-size.json

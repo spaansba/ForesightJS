@@ -1,0 +1,146 @@
+name: CI
+
+on:
+  pull_request: ~
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref || '' }}
+
+      - uses: $/.github/actions/setup
+
+      - name: Format code and commit fixes
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          vp fmt .
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "style: format code with oxfmt"
+            git push
+          fi
+
+      - name: Check formatting
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+        run: vp fmt --check .
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: $/.github/actions/setup
+
+      - run: vp run build
+
+      - run: vp lint --deny-warnings .
+
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: $/.github/actions/setup
+
+      - run: vp run build
+
+      - run: vp run -F js.foresight test:types
+
+      - run: vp run typecheck
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: $/.github/actions/setup
+
+      - name: Install Playwright browser
+        working-directory: packages/js.foresight
+        run: vp exec playwright install --with-deps chromium-headless-shell
+
+      - run: vp test run
+
+  changeset:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: $/.github/actions/setup
+
+      - if: github.actor != 'dependabot[bot]'
+        run: vp exec changeset status --since=origin/${{ github.base_ref }}
+
+  bundle-size:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: $/.github/actions/setup
+
+      - name: Build base
+        run: |
+          git fetch --depth 1 origin "$BASE_SHA"
+          git worktree add "$RUNNER_TEMP/base" "$BASE_SHA"
+          cd "$RUNNER_TEMP/base"
+          vp install --frozen-lockfile
+          vp run build:prod
+
+      - run: vp run build:prod
+
+      - id: measure
+        run: node scripts/bundle-size.ts --base "$RUNNER_TEMP/base" > "$RUNNER_TEMP/bundle-size.md"
+
+      - if: always() && steps.measure.outcome != 'skipped'
+        run: cat "$RUNNER_TEMP/bundle-size.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment on PR
+        if: always() && steps.measure.outcome != 'skipped' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          comment_id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.body | startswith("<!-- bundle-size -->")) | .id' | head -n 1)
+          if [ -n "$comment_id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" -F body=@"$RUNNER_TEMP/bundle-size.md" > /dev/null
+          else
+            gh pr comment "$PR" --body-file "$RUNNER_TEMP/bundle-size.md"
+          fi
+
+  status:
+    runs-on: ubuntu-slim
+    timeout-minutes: 1
+    needs: [format, lint, typecheck, test, changeset, bundle-size]
+    if: github.event_name == 'pull_request' && always()
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: exit 1

@@ -22,3 +22,19 @@ updates:
     cooldown:
       default-days: 21
       semver-major-days: 40
+
+  - package-ecosystem: "github-actions"
+    directories:
+      - "/"
+      - "/.github/actions/*"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    schedule:
+      interval: "monthly"
+      time: "09:00"
+      timezone: "Europe/Amsterdam"
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 21
