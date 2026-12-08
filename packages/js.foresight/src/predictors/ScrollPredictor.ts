@@ -8,101 +8,64 @@ import type {
   ScrollTrajectoryUpdateEvent,
   TrajectoryPositions,
 } from "../types/types"
-import { BaseForesightModule, type ForesightModuleDependencies } from "../core/BaseForesightModule"
+import type { PredictorContext } from "./types"
 
-interface ScrollPredictorConfig {
-  dependencies: ForesightModuleDependencies
-  trajectoryPositions: Readonly<TrajectoryPositions>
-}
-
-export class ScrollPredictor extends BaseForesightModule {
+export const createScrollPredictor = (
+  ctx: PredictorContext,
+  { currentPoint }: Readonly<TrajectoryPositions>
+) => {
   // Reused across the batch to avoid allocating a point per scroll change
-  private readonly predictedScrollPoint: Point = { x: 0, y: 0 }
-  private hasPredictedScrollPoint = false
-  private scrollDirection: Exclude<ScrollDirection, "none"> | null = null
-  private trajectoryPositions: Readonly<TrajectoryPositions>
+  const predictedScrollPoint: Point = { x: 0, y: 0 }
+  let scrollDirection: Exclude<ScrollDirection, "none"> | null = null
 
   // Pre-allocated event object to avoid creating a new object every scroll frame
-  private readonly scrollTrajectoryEvent: ScrollTrajectoryUpdateEvent
-
-  constructor(config: ScrollPredictorConfig) {
-    super(config.dependencies)
-    this.trajectoryPositions = config.trajectoryPositions
-    this.scrollTrajectoryEvent = {
-      type: "scrollTrajectoryUpdate",
-      currentPoint: this.trajectoryPositions.currentPoint,
-      predictedPoint: { x: 0, y: 0 },
-      scrollDirection: "none",
-    }
+  const scrollTrajectoryEvent: ScrollTrajectoryUpdateEvent = {
+    type: "scrollTrajectoryUpdate",
+    currentPoint,
+    predictedPoint: predictedScrollPoint,
+    scrollDirection: "none",
   }
 
-  public resetScrollProps(): void {
-    this.scrollDirection = null
-    this.hasPredictedScrollPoint = false
-  }
-
-  public handleScrollPrefetch(entry: ForesightElementInternal, newRect: DOMRect): void {
-    const state = entry.state
-    if (!state.isIntersectingWithViewport || !state.isActive) {
-      return
-    }
-
-    // ONCE per handlePositionChange batch we lock in a real scroll direction.
-    // A "none" element (e.g. position:fixed) does not move, so we must keep
-    // probing later elements instead of caching "none" for the whole batch.
-    // entry.bounds still holds the PRE-scroll rect here - the DesktopHandler only
-    // updates bounds after this runs (see handlePositionChange ordering).
-    if (!this.scrollDirection) {
-      const direction = getScrollDirection(entry.bounds.originalRect, newRect)
-      if (direction === "none") {
+  return {
+    predict(entry: ForesightElementInternal, newRect: DOMRect): void {
+      const state = entry.state
+      if (!state.isIntersectingWithViewport || !state.isActive) {
         return
       }
 
-      this.scrollDirection = direction
-    }
+      // ONCE per position-change batch we lock in a real scroll direction and
+      // predicted point. A "none" element (e.g. position:fixed) does not move,
+      // so we must keep probing later elements instead of caching "none".
+      // entry.bounds still holds the PRE-scroll rect here - the desktop predictor
+      // only updates bounds after this runs.
+      if (!scrollDirection) {
+        const direction = getScrollDirection(entry.bounds.originalRect, newRect)
+        if (direction === "none") {
+          return
+        }
 
-    // ONCE per handlePositionChange batch we decide the predicted scroll point
-    if (!this.hasPredictedScrollPoint) {
-      predictNextScrollPosition(
-        this.trajectoryPositions.currentPoint,
-        this.scrollDirection,
-        this.deps.settings.scrollMargin,
-        this.predictedScrollPoint
-      )
-      this.hasPredictedScrollPoint = true
-    }
+        scrollDirection = direction
+        predictNextScrollPosition(
+          currentPoint,
+          scrollDirection,
+          ctx.settings.scrollMargin,
+          predictedScrollPoint
+        )
+      }
 
-    // Check if the scroll is going to intersect with an registered element
-    if (
-      lineSegmentIntersectsRect(
-        this.trajectoryPositions.currentPoint,
-        this.predictedScrollPoint,
-        entry.bounds.expandedRect
-      )
-    ) {
-      this.deps.callCallback(entry, {
-        kind: "scroll",
-        subType: this.scrollDirection,
-      })
-    }
-  }
+      if (
+        lineSegmentIntersectsRect(currentPoint, predictedScrollPoint, entry.bounds.expandedRect)
+      ) {
+        ctx.callCallback(entry, { kind: "scroll", subType: scrollDirection })
+      }
+    },
 
-  /**
-   * Emits a single trajectory update for the whole position-change batch;
-   * direction and predicted point are identical for every element in it.
-   * Called by the DesktopHandler after the batch, before resetScrollProps.
-   */
-  public emitTrajectoryUpdate(): void {
-    if (
-      !this.scrollDirection ||
-      !this.hasPredictedScrollPoint ||
-      !this.deps.hasListeners("scrollTrajectoryUpdate")
-    ) {
-      return
-    }
-
-    this.scrollTrajectoryEvent.predictedPoint = this.predictedScrollPoint
-    this.scrollTrajectoryEvent.scrollDirection = this.scrollDirection
-    this.deps.emit(this.scrollTrajectoryEvent)
+    endBatch(): void {
+      if (scrollDirection) {
+        scrollTrajectoryEvent.scrollDirection = scrollDirection
+        ctx.emit(scrollTrajectoryEvent)
+        scrollDirection = null
+      }
+    },
   }
 }

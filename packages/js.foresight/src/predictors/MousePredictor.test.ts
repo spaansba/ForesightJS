@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vite-plus/test"
-import { MousePredictor } from "./MousePredictor"
+import { createMousePredictor } from "./MousePredictor"
 import { isScannable } from "../helpers/elementState"
-import type { ForesightModuleDependencies } from "../core/BaseForesightModule"
+import type { PredictorContext } from "./types"
 import type {
   ForesightElement,
   ForesightElementInternal,
@@ -28,12 +28,11 @@ const setupPredictor = (entries: ForesightElementInternal[]) => {
 
   const callCallback = vi.fn()
   const emit = vi.fn()
-  const dependencies: ForesightModuleDependencies = {
+  const ctx: PredictorContext = {
     elements,
     scannableElements,
     callCallback,
     emit,
-    hasListeners: vi.fn(() => true),
     updateElementState: vi.fn(),
     updateElementBounds: vi.fn(),
     settings: {
@@ -47,9 +46,9 @@ const setupPredictor = (entries: ForesightElementInternal[]) => {
     predictedPoint: { x: 0, y: 0 },
   }
 
-  const predictor = new MousePredictor({ dependencies, trajectoryPositions })
+  const processMouseMovement = createMousePredictor(ctx, trajectoryPositions)
 
-  return { predictor, callCallback, emit }
+  return { processMouseMovement, callCallback, emit }
 }
 
 describe("MousePredictor", () => {
@@ -58,9 +57,9 @@ describe("MousePredictor", () => {
       const overlappingRect: Rect = { top: 100, left: 100, right: 200, bottom: 200 }
       const entryA = createInternalEntry("a", overlappingRect)
       const entryB = createInternalEntry("b", overlappingRect)
-      const { predictor, callCallback } = setupPredictor([entryA, entryB])
+      const { processMouseMovement, callCallback } = setupPredictor([entryA, entryB])
 
-      predictor.processMouseMovement({ clientX: 150, clientY: 150 } as MouseEvent)
+      processMouseMovement({ clientX: 150, clientY: 150 } as MouseEvent)
 
       expect(callCallback).toHaveBeenCalledTimes(2)
       expect(callCallback).toHaveBeenCalledWith(entryA, { kind: "mouse", subType: "hover" })
@@ -69,9 +68,9 @@ describe("MousePredictor", () => {
 
     it("should still emit mouseTrajectoryUpdate after a hover hit", () => {
       const entry = createInternalEntry("a", { top: 100, left: 100, right: 200, bottom: 200 })
-      const { predictor, callCallback, emit } = setupPredictor([entry])
+      const { processMouseMovement, callCallback, emit } = setupPredictor([entry])
 
-      predictor.processMouseMovement({ clientX: 150, clientY: 150 } as MouseEvent)
+      processMouseMovement({ clientX: 150, clientY: 150 } as MouseEvent)
 
       expect(callCallback).toHaveBeenCalledTimes(1)
       expect(emit).toHaveBeenCalledWith(
@@ -81,9 +80,9 @@ describe("MousePredictor", () => {
 
     it("should not fire callback when the mouse is outside the element", () => {
       const entry = createInternalEntry("a", { top: 100, left: 100, right: 200, bottom: 200 })
-      const { predictor, callCallback } = setupPredictor([entry])
+      const { processMouseMovement, callCallback } = setupPredictor([entry])
 
-      predictor.processMouseMovement({ clientX: 50, clientY: 50 } as MouseEvent)
+      processMouseMovement({ clientX: 50, clientY: 50 } as MouseEvent)
 
       expect(callCallback).not.toHaveBeenCalled()
     })

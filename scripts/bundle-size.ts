@@ -74,24 +74,17 @@ const change = (size: number, base: number | undefined) => {
 const writeDocsSizes = async (path: string) => {
   const chunks = await bundleChunks(repo, core.dir, core.entries)
   if (!chunks) throw new Error(`No build output for ${core.dir}, run build first`)
-  const lazyChunk = (prefix: string) => {
-    const chunk = chunks.find(({ fileName }) => fileName.startsWith(`${prefix}-`))
-    if (!chunk) throw new Error(`No ${prefix} chunk in the ${core.dir} bundle`)
-    return chunk.min
-  }
-  const desktop = lazyChunk("DesktopHandler")
-  const tab = lazyChunk("TabPredictor")
-  const touch = lazyChunk("TouchDeviceHandler")
+  const tabChunk = chunks.find(({ fileName }) => fileName.startsWith("TabPredictor-"))
+  if (!tabChunk) throw new Error(`No TabPredictor chunk in the ${core.dir} bundle`)
+  const tab = tabChunk.min
   const min = chunks.reduce((sum, chunk) => sum + chunk.min, 0)
   const gzip = chunks.reduce((sum, chunk) => sum + chunk.gzip, 0)
   const roundKb = (bytes: number) => Number((bytes / 1000).toFixed(1))
   const sizes = {
     min: roundKb(min),
     gzip: roundKb(gzip),
-    core: roundKb(min - desktop - tab - touch),
-    desktop: roundKb(desktop),
+    core: roundKb(min - tab),
     tab: roundKb(tab),
-    touch: roundKb(touch),
   }
   writeFileSync(path, `${JSON.stringify(sizes, null, 2)}\n`)
 }

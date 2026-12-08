@@ -686,19 +686,8 @@ describe("ForesightManager", () => {
     })
   })
 
-  describe("Lazy loading", () => {
-    it("loads the desktop handler on first registration", async () => {
-      const manager = ForesightManager.initialize()
-      expect(manager["desktopHandler"]).toBeNull()
-      expect(manager["touchDeviceHandler"]).toBeNull()
-
-      manager.register({ element: createElement(), callback: vi.fn() })
-      await settle()
-
-      expect(manager["desktopHandler"]).not.toBeNull()
-    })
-
-    it("does not connect a handler that finished loading after teardown", async () => {
+  describe("Predictor lifecycle", () => {
+    it("stops observing positions after teardown", async () => {
       const { manager, element } = setup()
 
       manager.unregister(element)
@@ -707,20 +696,66 @@ describe("ForesightManager", () => {
       expect(positionObservers.size).toBe(0)
     })
 
-    it("only connects the latest device strategy when switching mid-load", async () => {
-      const { manager, element, callback } = setup()
+    it("only keeps the latest device strategy predictor", async () => {
+      const { element, callback } = setup()
       await settle()
 
       pointerMove(-999, -999, "touch")
       pointerMove(-999, -999, "mouse")
       await settle()
-      expect(manager["touchDeviceHandler"]).not.toBeNull()
 
       element.dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch" }))
       expect(callback).not.toHaveBeenCalled()
     })
 
-    it("does not load the tab predictor until the user presses Tab", async () => {
+    it("keeps the desktop predictor alive when switching between mouse and pen", async () => {
+      const { manager } = setup()
+      await settle()
+
+      const initialObserver = [...positionObservers][0]
+      const strategyListener = vi.fn()
+      manager.addEventListener("deviceStrategyChanged", strategyListener)
+
+      pointerMove(10, 10, "pen")
+      await settle()
+
+      expect(strategyListener).toHaveBeenCalledWith(
+        expect.objectContaining({ oldStrategy: "mouse", newStrategy: "pen" })
+      )
+      expect([...positionObservers][0]).toBe(initialObserver)
+    })
+
+    it("does not schedule animation frames for pointermove on touch devices", async () => {
+      const manager = ForesightManager.initialize({ touchDeviceStrategy: "onTouchStart" })
+      manager.register({ element: createElement(), callback: vi.fn() })
+      await settle()
+
+      pointerMove(10, 10, "touch")
+      await settle()
+
+      const rafSpy = vi.spyOn(globalThis, "requestAnimationFrame")
+      pointerMove(20, 20, "touch")
+
+      expect(rafSpy).not.toHaveBeenCalled()
+      rafSpy.mockRestore()
+    })
+
+    it("triggers onTouchStart for SVG elements", async () => {
+      const manager = ForesightManager.initialize({ touchDeviceStrategy: "onTouchStart" })
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
+      document.body.appendChild(svg)
+      const callback = vi.fn<ForesightCallback>()
+      manager.register({ element: svg, callback })
+      await settle()
+
+      pointerMove(0, 0, "touch")
+      svg.dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch" }))
+
+      expect(callback).toHaveBeenCalledTimes(1)
+      expect(callback.mock.calls[0]?.[1].hitType).toEqual({ kind: "touch" })
+    })
+
+    it("does not predict tab focus before the user presses Tab", async () => {
       const manager = ForesightManager.initialize({ enableTabPrediction: true })
       const first = createElement("first")
       const second = createElement("second")
@@ -733,12 +768,10 @@ describe("ForesightManager", () => {
       pointerMove(0, 0)
       await settle()
 
-      expect(manager["desktopHandler"]?.["tabPredictor"]).toBeNull()
       expect(callback).not.toHaveBeenCalled()
 
       await tabTo(second)
 
-      expect(manager["desktopHandler"]?.["tabPredictor"]).not.toBeNull()
       expect(callback).toHaveBeenCalledTimes(1)
       expect(callback.mock.calls[0]?.[1].hitType).toEqual({ kind: "tab", subType: "forwards" })
     })
@@ -787,7 +820,7 @@ describe("ForesightManager", () => {
       expect(callback).not.toHaveBeenCalled()
     })
 
-    it("does not connect tab predictor when desktop handler disconnects mid-load", async () => {
+    it("does not predict tab focus when the desktop predictor stops mid-load", async () => {
       const manager = ForesightManager.initialize({ enableTabPrediction: true })
       const element = createElement("target")
       const callback = vi.fn<ForesightCallback>()
@@ -800,7 +833,6 @@ describe("ForesightManager", () => {
       await settle()
 
       expect(callback).not.toHaveBeenCalled()
-      expect(manager["desktopHandler"]?.["tabPredictor"]?.isConnected).not.toBe(true)
     })
 
     it("disconnects the previous touch predictor when the strategy changes", async () => {

@@ -1,111 +1,78 @@
 import { tabbable, type FocusableElement } from "tabbable"
 import { getFocusedElementIndex } from "../helpers/getFocusedElementIndex"
-import { BaseForesightModule } from "../core/BaseForesightModule"
+import type { PredictorContext } from "./types"
 
-/**
- * Manages the prediction of user intent based on Tab key navigation.
- *
- * This class is a specialist module controlled by the ForesightManager.
- * Its responsibilities are:
- * - Listening for `keydown` and `focusin` events to detect tabbing.
- * - Caching the list of tabbable elements on the page for performance.
- * - Invalidating the cache when the DOM changes.
- * - Predicting which registered elements the user is about to focus.
- * - Calling a provided callback when a prediction is made.
- */
-export class TabPredictor extends BaseForesightModule {
-  // Internal state for tab prediction
-  private lastKeyDown: KeyboardEvent | null = null
-  private tabbableElementsCache: FocusableElement[] = []
-  private lastFocusedIndex: number | null = null
+export const startTabPredictor = (ctx: PredictorContext, signal: AbortSignal) => {
+  let lastKeyDown: KeyboardEvent | null = null
+  let tabbableElementsCache: FocusableElement[] = []
+  let lastFocusedIndex: number | null = null
 
-  public invalidateCache() {
-    this.tabbableElementsCache = []
-    this.lastFocusedIndex = null
-  }
-
-  protected onConnect(): void {
-    if (typeof document === "undefined") {
-      return
+  const predict = (target: HTMLElement, isReversed: boolean): void => {
+    // tabbable uses element.getBoundingClientRect under the hood, to avoid a lot of computations we cache its values
+    if (!tabbableElementsCache.length || lastFocusedIndex === -1) {
+      tabbableElementsCache = tabbable(document.documentElement)
     }
-
-    document.addEventListener("keydown", this.handleKeyDown, {
-      signal: this.abortController.signal,
-      passive: true,
-    })
-
-    document.addEventListener("focusin", this.handleFocusIn, {
-      signal: this.abortController.signal,
-      passive: true,
-    })
-  }
-
-  protected onDisconnect(): void {
-    this.tabbableElementsCache = []
-    this.lastFocusedIndex = null
-    this.lastKeyDown = null
-  }
-
-  // We store the last key for the FocusIn event, meaning we know if the user is tabbing around the page.
-  // We dont use handleKeyDown for the full event because of 2 main reasons:
-  // 1: handleKeyDown e.target returns the target on which the keydown is pressed (meaning we dont know which target got the focus)
-  // 2: handleKeyUp does return the correct e.target however when holding tab the event doesnt repeat (handleKeyDown does)
-  private handleKeyDown = (e: KeyboardEvent) => {
-    if (e.key === "Tab") {
-      this.lastKeyDown = e
-    }
-  }
-
-  private handleFocusIn = (e: FocusEvent) => {
-    if (!this.lastKeyDown || !(e.target instanceof HTMLElement)) {
-      return
-    }
-
-    const isReversed = this.lastKeyDown.shiftKey
-    this.lastKeyDown = null
-
-    this.predictForFocusedElement(e.target, isReversed)
-  }
-
-  public predictForFocusedElement(target: HTMLElement, isReversed: boolean): void {
-    this.ensureTabbableCache()
 
     const currentIndex = getFocusedElementIndex(
       isReversed,
-      this.lastFocusedIndex,
-      this.tabbableElementsCache,
+      lastFocusedIndex,
+      tabbableElementsCache,
       target
     )
-    this.lastFocusedIndex = currentIndex
+    lastFocusedIndex = currentIndex
 
-    this.predictUpcomingTabs(currentIndex, isReversed)
-  }
-
-  private ensureTabbableCache(): void {
-    // tabbable uses element.GetBoundingClientRect under the hood, to avoid alot of computations we cache its values
-    if (this.tabbableElementsCache.length && this.lastFocusedIndex !== -1) {
-      return
-    }
-
-    this.tabbableElementsCache = tabbable(document.documentElement)
-  }
-
-  private predictUpcomingTabs(currentIndex: number, isReversed: boolean): void {
-    const tabOffset = this.deps.settings.tabOffset
     const subType = isReversed ? "reverse" : "forwards"
 
-    for (let i = 0; i <= tabOffset; i++) {
-      const elementIndex = isReversed ? currentIndex - i : currentIndex + i
-      const element = this.tabbableElementsCache[elementIndex]
+    for (let i = 0; i <= ctx.settings.tabOffset; i++) {
+      const element = tabbableElementsCache[isReversed ? currentIndex - i : currentIndex + i]
 
       if (!(element instanceof Element)) {
         continue
       }
 
-      const entry = this.deps.elements.get(element)
-      if (entry && entry.state.isActive) {
-        this.deps.callCallback(entry, { kind: "tab", subType })
+      const entry = ctx.elements.get(element)
+      if (entry) {
+        ctx.callCallback(entry, { kind: "tab", subType })
       }
     }
+  }
+
+  // We store the last key for the focusin event, meaning we know if the user is tabbing around the page.
+  // We dont use keydown for the full event because of 2 main reasons:
+  // 1: keydown e.target returns the target on which the keydown is pressed (meaning we dont know which target got the focus)
+  // 2: keyup does return the correct e.target however when holding tab the event doesnt repeat (keydown does)
+  document.addEventListener(
+    "keydown",
+    e => {
+      if (e.key === "Tab") {
+        lastKeyDown = e
+      }
+    },
+    { signal, passive: true }
+  )
+
+  document.addEventListener(
+    "focusin",
+    e => {
+      if (!lastKeyDown || !(e.target instanceof HTMLElement)) {
+        return
+      }
+
+      const isReversed = lastKeyDown.shiftKey
+      lastKeyDown = null
+
+      if (ctx.settings.enableTabPrediction) {
+        predict(e.target, isReversed)
+      }
+    },
+    { signal, passive: true }
+  )
+
+  return {
+    predict,
+    invalidateCache: () => {
+      tabbableElementsCache = []
+      lastFocusedIndex = null
+    },
   }
 }
