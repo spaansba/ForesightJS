@@ -12,20 +12,20 @@ type ProbeProps = {
 }
 
 const ButtonProbe = ({ options, attach = true }: ProbeProps) => {
-  const { elementRef, phase, isRegistered } = useForesight<HTMLButtonElement>(options)
+  const { elementRef, status, isRegistered } = useForesight<HTMLButtonElement>(options)
   if (!attach) {
     return null
   }
 
   return (
-    <button data-testid="el" data-phase={phase} data-registered={isRegistered} ref={elementRef} />
+    <button data-testid="el" data-status={status} data-registered={isRegistered} ref={elementRef} />
   )
 }
 
 const AnchorProbe = ({ options }: ProbeProps) => {
-  const { elementRef, phase, isRegistered } = useForesight<HTMLAnchorElement>(options)
+  const { elementRef, status, isRegistered } = useForesight<HTMLAnchorElement>(options)
 
-  return <a data-testid="el" data-phase={phase} data-registered={isRegistered} ref={elementRef} />
+  return <a data-testid="el" data-status={status} data-registered={isRegistered} ref={elementRef} />
 }
 
 describe("useForesight", () => {
@@ -54,7 +54,7 @@ describe("useForesight", () => {
     const { rerender } = render(<ButtonProbe options={{ name: "x", callback: cb1 }} />)
     rerender(<ButtonProbe options={{ name: "x", callback: cb2 }} />)
 
-    const fired = { ...createUnregisteredSnapshot(), phase: "succeeded" as const }
+    const fired = { ...createUnregisteredSnapshot(), status: "succeeded" as const }
     act(() => {
       mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
     })
@@ -91,11 +91,11 @@ describe("useForesight", () => {
 
   it("reflects manager state updates pushed through subscribe", async () => {
     const { getByTestId } = render(<ButtonProbe options={{ callback: vi.fn() }} />)
-    expect(getByTestId("el").getAttribute("data-phase")).toBe("armed")
+    expect(getByTestId("el").getAttribute("data-status")).toBe("idle")
 
-    await emitSnapshot({ phase: "succeeded" })
+    await emitSnapshot({ status: "succeeded" })
 
-    expect(getByTestId("el").getAttribute("data-phase")).toBe("succeeded")
+    expect(getByTestId("el").getAttribute("data-status")).toBe("succeeded")
   })
 
   it("returns the unregistered initial snapshot before any node attaches", () => {

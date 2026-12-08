@@ -13,11 +13,11 @@ const ButtonGrid = memo(function ButtonGrid({
     <div className="flex flex-wrap gap-1">
       {Array.from({ length: count }, (_, i) => (
         <Foresight<HTMLButtonElement> key={i} hitSlop={0} callback={onHit}>
-          {({ elementRef, phase }) => (
+          {({ elementRef, status }) => (
             <button
               ref={elementRef}
               type="button"
-              className={`flex items-center justify-center size-10 text-xs font-medium border ${phase !== "armed" ? "bg-emerald-500 text-white border-emerald-600" : "bg-white text-gray-700 border-gray-300"}`}
+              className={`flex items-center justify-center size-10 text-xs font-medium border ${status !== "idle" ? "bg-emerald-500 text-white border-emerald-600" : "bg-white text-gray-700 border-gray-300"}`}
             >
               {i}
             </button>

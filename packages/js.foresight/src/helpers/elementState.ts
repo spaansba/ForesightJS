@@ -1,11 +1,11 @@
-import type { ElementPhase, ForesightElementState } from "../types/types"
+import type { ElementStatus, ForesightElementState } from "../types/types"
 
 export type ElementInputs = Omit<ForesightElementState, "isActive">
 
 export type ElementPatch = Partial<ElementInputs>
 
-export const isSettled = (phase: ElementPhase): boolean =>
-  phase === "succeeded" || phase === "failed"
+export const isSettled = (status: ElementStatus): boolean =>
+  status === "succeeded" || status === "failed"
 
 export const deriveState = (
   inputs: ElementInputs,
@@ -13,7 +13,7 @@ export const deriveState = (
 ): ForesightElementState => ({
   ...inputs,
   isActive:
-    inputs.phase === "armed" &&
+    inputs.status === "idle" &&
     inputs.isRegistered &&
     inputs.isEnabled &&
     !inputs.isParked &&
@@ -24,4 +24,4 @@ export const isScannable = (state: ForesightElementState): boolean =>
   state.isActive && state.isIntersectingWithViewport
 
 export const reactivateDelay = (state: ElementInputs): number | undefined =>
-  isSettled(state.phase) && state.reactivateAfter !== Infinity ? state.reactivateAfter : undefined
+  isSettled(state.status) && state.reactivateAfter !== Infinity ? state.reactivateAfter : undefined

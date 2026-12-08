@@ -144,7 +144,7 @@ export class SingleElement extends LitElement {
   }
 
   private getInactiveReasons(): { label: string; description: string }[] {
-    const { isEnabled, isParked, phase } = this.state
+    const { isEnabled, isParked, status } = this.state
     const reasons: { label: string; description: string }[] = []
 
     if (!isEnabled) {
@@ -168,9 +168,9 @@ export class SingleElement extends LitElement {
       })
     }
 
-    if (phase === "succeeded" || phase === "failed") {
+    if (status === "succeeded" || status === "failed") {
       reasons.push({
-        label: phase,
+        label: status,
         description: "Callback already ran. Comes back after reactivateAfter (never by default)",
       })
     }
@@ -179,7 +179,7 @@ export class SingleElement extends LitElement {
   }
 
   private getStatus(): "running" | "live" | "offscreen" | "inactive" {
-    if (this.state.phase === "running") {
+    if (this.state.status === "running") {
       return "running"
     }
 
@@ -208,7 +208,7 @@ export class SingleElement extends LitElement {
       return ""
     }
 
-    return JSON.stringify({ ...this.state, status: this.getStatusText() }, null, 2)
+    return JSON.stringify({ ...this.state, summary: this.getStatusText() }, null, 2)
   }
 
   private handleUnregister = (e: MouseEvent) => {

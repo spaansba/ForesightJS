@@ -21,12 +21,12 @@ import { resolveElement } from "../utils/resolveElement"
  *
  * @param options - Registration options as a plain object, ref, or getter.
  *
- * Returns reactive refs for all element state (`phase`, `hitCount`, etc.)
+ * Returns reactive refs for all element state (`status`, `hitCount`, etc.)
  * plus an `elementRef` function to bind the target element.
  *
  * @example
  * ```ts
- * const { phase, elementRef } = useForesight({
+ * const { status, elementRef } = useForesight({
  *   callback: () => prefetch('/about'),
  *   name: 'about-link',
  * })

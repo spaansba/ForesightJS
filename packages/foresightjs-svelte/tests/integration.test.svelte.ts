@@ -120,9 +120,9 @@ for (const mode of ["hook", "attachment"] as const) {
 it("publishes immutable snapshots through prediction and completion, then unsubscribes", async () => {
   render({ callback: vi.fn() })
   expect(snapshot().isRegistered).toBe(true)
-  expect(snapshot().phase).toBe("armed")
+  expect(snapshot().status).toBe("idle")
   await predict(document.querySelector("a")!)
-  expect(snapshot().phase).toBe("succeeded")
+  expect(snapshot().status).toBe("succeeded")
   expect(snapshot().hitCount).toBe(1)
   click(0)
   expect(snapshot().isRegistered).toBe(false)
@@ -173,14 +173,14 @@ it("tracks an async callback and ignores its completion after destruction", asyn
       }),
   })
   await predict(document.querySelector("a")!)
-  expect(snapshot().phase).toBe("running")
+  expect(snapshot().status).toBe("running")
   click(0)
   expect(snapshot().isRegistered).toBe(false)
   complete()
   await new Promise(resolve => setTimeout(resolve, 0))
   flushSync()
   expect(snapshot().isRegistered).toBe(false)
-  expect(snapshot().phase).toBe("armed")
+  expect(snapshot().status).toBe("idle")
 })
 
 it("reflects callback failures in the snapshot", async () => {
@@ -191,7 +191,7 @@ it("reflects callback failures in the snapshot", async () => {
   })
   await predict(document.querySelector("a")!)
   expect(snapshot().error).toBe("preload failed")
-  expect(snapshot().phase).toBe("failed")
+  expect(snapshot().status).toBe("failed")
 })
 
 it("does not patch an element unregistered externally", () => {

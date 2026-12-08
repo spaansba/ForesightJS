@@ -185,18 +185,18 @@
 }
 
 /* Shared foresight prediction styling (identical in both standalone devpages). */
-[data-phase="running"] {
+[data-status="running"] {
   outline: 2px solid var(--color-amber-500);
   outline-offset: 2px;
   animation: foresight-pulse 0.8s ease-in-out infinite;
 }
 
-[data-phase="succeeded"] {
+[data-status="succeeded"] {
   outline: 2px solid var(--color-green-500);
   outline-offset: 2px;
 }
 
-[data-phase="failed"] {
+[data-status="failed"] {
   outline: 2px solid var(--color-red-500);
   outline-offset: 2px;
 }

@@ -47,8 +47,8 @@ In the `as` form there is no way to pass your own `ref` to the rendered element,
 To use the [reactive state](./useForesight.md#reactive-state) in this form, read it from the scoped default slot:
 
 ```html
-<Foresight as="button" :callback="() => prefetch('/checkout')" #default="{ phase }">
-  {{ phase === "running" ? "Prefetching…" : "Checkout" }}
+<Foresight as="button" :callback="() => prefetch('/checkout')" #default="{ status }">
+  {{ status === "running" ? "Prefetching…" : "Checkout" }}
 </Foresight>
 ```
 
@@ -65,9 +65,9 @@ Without `as`, `Foresight` renders only its default slot. The scoped slot receive
   <Foresight
     foresight-name="checkout"
     :callback="() => prefetch('/checkout')"
-    #default="{ elementRef, phase }"
+    #default="{ elementRef, status }"
   >
-    <button :ref="elementRef" :class="{ predicted: phase !== 'armed' }">Checkout</button>
+    <button :ref="elementRef" :class="{ predicted: status !== 'idle' }">Checkout</button>
   </Foresight>
 </template>
 ```

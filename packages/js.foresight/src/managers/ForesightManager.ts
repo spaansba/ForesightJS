@@ -475,7 +475,7 @@ export class ForesightManager {
       entry.reactivateTimeoutId =
         delay === undefined
           ? undefined
-          : setTimeout(() => this.updateElementState(entry, { phase: "armed" }), delay)
+          : setTimeout(() => this.updateElementState(entry, { status: "idle" }), delay)
     }
 
     if (prev.isActive === next.isActive) {
@@ -550,7 +550,7 @@ export class ForesightManager {
     const finalState = this.updateElementState(entry, {
       isRegistered: false,
       isParked: false,
-      phase: "armed",
+      status: "idle",
     })
 
     this.elementEntries.delete(element)
@@ -585,8 +585,8 @@ export class ForesightManager {
 
   private reactivateElement(element: ForesightElement): void {
     const entry = this.elementEntries.get(element)
-    if (entry && isSettled(entry.state.phase)) {
-      this.updateElementState(entry, { phase: "armed" })
+    if (entry && isSettled(entry.state.status)) {
+      this.updateElementState(entry, { status: "idle" })
     }
   }
 
@@ -595,7 +595,7 @@ export class ForesightManager {
       return
     }
 
-    this.updateElementState(entry, { phase: "running", hitCount: entry.state.hitCount + 1 })
+    this.updateElementState(entry, { status: "running", hitCount: entry.state.hitCount + 1 })
     void this.executeCallbackAsync(entry, callbackHitType)
   }
 
@@ -624,11 +624,11 @@ export class ForesightManager {
     }
 
     const elapsed = performance.now() - start
-    const status: callbackStatus = errorMessage !== null ? "error" : "success"
+    const status: callbackStatus = errorMessage === null ? "succeeded" : "failed"
 
-    if (entry.state.phase === "running") {
+    if (entry.state.status === "running") {
       this.updateElementState(entry, {
-        phase: errorMessage === null ? "succeeded" : "failed",
+        status,
         durationMs: elapsed,
         error: errorMessage,
       })

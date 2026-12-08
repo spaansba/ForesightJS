@@ -23,7 +23,7 @@ const createBaseInputs = (): ElementInputs => {
     isRegistered: false,
     isParked: false,
     isEnabled: false,
-    phase: "armed",
+    status: "idle",
     hitCount: 0,
     durationMs: undefined,
     error: null,

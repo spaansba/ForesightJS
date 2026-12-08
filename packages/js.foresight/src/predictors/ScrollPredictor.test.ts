@@ -18,7 +18,7 @@ const createInternalEntry = (
     state: {
       id,
       isActive: true,
-      phase: "armed",
+      status: "idle",
       isIntersectingWithViewport: true,
     },
     bounds: { originalRect, expandedRect },

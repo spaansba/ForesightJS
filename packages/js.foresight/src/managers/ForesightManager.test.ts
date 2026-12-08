@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import type { PositionEntry } from "../helpers/createPositionObserver"
 import type { ForesightManager as ForesightManagerClass } from "./ForesightManager"
 import type {
-  ElementPhase,
+  ElementStatus,
   ForesightCallback,
   ForesightElement,
   ForesightElementState,
@@ -125,8 +125,8 @@ const isListening = async (manager: ForesightManagerClass) => {
   return listener.mock.calls.length > 0
 }
 
-const expectPhase = (state: ForesightElementState, phase: ElementPhase, isActive: boolean) =>
-  expect(state).toMatchObject({ phase, isActive })
+const expectStatus = (state: ForesightElementState, status: ElementStatus, isActive: boolean) =>
+  expect(state).toMatchObject({ status, isActive })
 
 describe("ForesightManager", () => {
   beforeEach(async () => {
@@ -292,12 +292,12 @@ describe("ForesightManager", () => {
       const { element } = setup()
 
       expect(element.hasAttribute("data-active")).toBe(true)
-      expect(element.getAttribute("data-phase")).toBe("armed")
+      expect(element.getAttribute("data-status")).toBe("idle")
 
       await hover(element)
       await settle()
 
-      expect(element.getAttribute("data-phase")).toBe("succeeded")
+      expect(element.getAttribute("data-status")).toBe("succeeded")
       expect(element.hasAttribute("data-active")).toBe(false)
     })
 
@@ -317,10 +317,10 @@ describe("ForesightManager", () => {
       await settle()
 
       manager.alterGlobalSettings({ setDataAttributes: false })
-      expect(element.hasAttribute("data-phase")).toBe(false)
+      expect(element.hasAttribute("data-status")).toBe(false)
 
       manager.alterGlobalSettings({ setDataAttributes: true })
-      expect(element.getAttribute("data-phase")).toBe("succeeded")
+      expect(element.getAttribute("data-status")).toBe("succeeded")
     })
   })
 
@@ -384,12 +384,12 @@ describe("ForesightManager", () => {
       await settle()
 
       const hitType = { kind: "mouse", subType: "trajectory" }
-      expect(callback).toHaveBeenCalledWith(expect.objectContaining({ phase: "running" }), {
+      expect(callback).toHaveBeenCalledWith(expect.objectContaining({ status: "running" }), {
         hitType,
       })
       expect(invoked).toHaveBeenCalledWith(expect.objectContaining({ hitType }))
       expect(completed).toHaveBeenCalledWith(
-        expect.objectContaining({ hitType, status: "success", errorMessage: null })
+        expect.objectContaining({ hitType, status: "succeeded", errorMessage: null })
       )
     })
 
@@ -417,13 +417,13 @@ describe("ForesightManager", () => {
       await settle()
 
       expect(completed).toHaveBeenCalledWith(
-        expect.objectContaining({ status: "error", errorMessage: "callback failed" })
+        expect.objectContaining({ status: "failed", errorMessage: "callback failed" })
       )
-      expectPhase(state(), "failed", false)
+      expectStatus(state(), "failed", false)
       expect(state().error).toBe("callback failed")
 
       await vi.advanceTimersByTimeAsync(1000)
-      expectPhase(state(), "armed", true)
+      expectStatus(state(), "idle", true)
     })
   })
 
@@ -432,20 +432,20 @@ describe("ForesightManager", () => {
       const { callback, resolve } = deferredCallback()
       const { element, state } = setup({ callback, reactivateAfter: 1000 })
 
-      expectPhase(state(), "armed", true)
+      expectStatus(state(), "idle", true)
 
       await hover(element)
-      expectPhase(state(), "running", false)
+      expectStatus(state(), "running", false)
 
       await vi.advanceTimersByTimeAsync(5000)
-      expectPhase(state(), "running", false)
+      expectStatus(state(), "running", false)
 
       resolve()
       await vi.advanceTimersByTimeAsync(0)
-      expectPhase(state(), "succeeded", false)
+      expectStatus(state(), "succeeded", false)
 
       await vi.advanceTimersByTimeAsync(1000)
-      expectPhase(state(), "armed", true)
+      expectStatus(state(), "idle", true)
     })
 
     it("runs multiple cycles via timed reactivation", async () => {
@@ -491,7 +491,7 @@ describe("ForesightManager", () => {
       await settle()
 
       manager.reactivate(element)
-      expectPhase(state(), "armed", true)
+      expectStatus(state(), "idle", true)
 
       await hover(element)
       expect(callback).toHaveBeenCalledTimes(2)
@@ -509,11 +509,11 @@ describe("ForesightManager", () => {
       await hover(element)
 
       manager.reactivate(element)
-      expectPhase(state(), "running", false)
+      expectStatus(state(), "running", false)
 
       resolve()
       await settle()
-      expectPhase(state(), "succeeded", false)
+      expectStatus(state(), "succeeded", false)
     })
 
     it("resets all flags when unregistered mid-callback and leaves no attributes", async () => {
@@ -523,7 +523,7 @@ describe("ForesightManager", () => {
       await hover(element)
       manager.unregister(element)
       expect(state()).toMatchObject({
-        phase: "armed",
+        status: "idle",
         isRegistered: false,
         isActive: false,
       })
@@ -917,7 +917,7 @@ describe("ForesightManager", () => {
         name: "snap-test",
         isRegistered: true,
         isActive: true,
-        phase: "armed",
+        status: "idle",
       })
     })
 
@@ -952,7 +952,7 @@ describe("ForesightManager", () => {
 
       await hover(element)
 
-      expect(captured?.phase).toBe("succeeded")
+      expect(captured?.status).toBe("succeeded")
     })
 
     it("reflects changes made while unsubscribed", async () => {
@@ -963,7 +963,7 @@ describe("ForesightManager", () => {
       await settle()
 
       expect(result.getSnapshot()).toMatchObject({
-        phase: "succeeded",
+        status: "succeeded",
         isActive: false,
       })
     })
@@ -1216,7 +1216,7 @@ describe("ForesightManager", () => {
       manager.updateElementOptions(element, { reactivateAfter: 1000 })
       await vi.advanceTimersByTimeAsync(1000)
 
-      expectPhase(state(), "armed", true)
+      expectStatus(state(), "idle", true)
     })
 
     it("keeps a pending reactivation when reactivateAfter is unchanged", async () => {
@@ -1227,7 +1227,7 @@ describe("ForesightManager", () => {
       manager.updateElementOptions(element, { name: "updated-name" })
       await vi.advanceTimersByTimeAsync(2000)
 
-      expectPhase(state(), "armed", true)
+      expectStatus(state(), "idle", true)
     })
 
     it("throws when the element is not registered", () => {
@@ -1311,7 +1311,7 @@ describe("ForesightManager", () => {
       expect(await isListening(manager)).toBe(false)
     })
 
-    it("never changes the phase when toggling enabled", async () => {
+    it("never changes the status when toggling enabled", async () => {
       const { manager, element, state } = setup()
       await hover(element)
       await settle()
@@ -1319,17 +1319,17 @@ describe("ForesightManager", () => {
       manager.updateElementOptions(element, { enabled: false })
       manager.updateElementOptions(element, { enabled: true })
 
-      expectPhase(state(), "succeeded", false)
+      expectStatus(state(), "succeeded", false)
       expect(await isListening(manager)).toBe(false)
     })
 
-    it("re-arms listeners when a disabled element is enabled", async () => {
+    it("starts listening when a disabled element is enabled", async () => {
       const { manager, element, state } = setup({ enabled: false })
       expect(await isListening(manager)).toBe(false)
 
       manager.updateElementOptions(element, { enabled: true })
 
-      expectPhase(state(), "armed", true)
+      expectStatus(state(), "idle", true)
       expect(await isListening(manager)).toBe(true)
     })
 
@@ -1339,17 +1339,17 @@ describe("ForesightManager", () => {
       await hover(element)
 
       manager.updateElementOptions(element, { enabled: false })
-      expectPhase(state(), "running", false)
+      expectStatus(state(), "running", false)
 
       resolve()
       await settle()
-      expectPhase(state(), "succeeded", false)
+      expectStatus(state(), "succeeded", false)
 
       await vi.advanceTimersByTimeAsync(1000)
-      expectPhase(state(), "armed", false)
+      expectStatus(state(), "idle", false)
 
       manager.updateElementOptions(element, { enabled: true })
-      expectPhase(state(), "armed", true)
+      expectStatus(state(), "idle", true)
     })
   })
 
@@ -1393,7 +1393,7 @@ describe("ForesightManager", () => {
       device.hasConnectionLimitations.mockReturnValue(true)
       manager.alterGlobalSettings({ minimumConnectionType: "4g" })
       expect(manager.getManagerData.isLimitedConnection).toBe(true)
-      expect(state()).toMatchObject({ phase: "armed", isActive: false })
+      expect(state()).toMatchObject({ status: "idle", isActive: false })
       expect(await isListening(manager)).toBe(false)
     })
   })
@@ -1445,17 +1445,17 @@ describe("ForesightManager", () => {
 
       await hover(element)
       await detach(element)
-      expect(state()).toMatchObject({ phase: "running", isParked: true })
+      expect(state()).toMatchObject({ status: "running", isParked: true })
 
       resolve()
       await settle()
-      expectPhase(state(), "succeeded", false)
+      expectStatus(state(), "succeeded", false)
 
       await vi.advanceTimersByTimeAsync(1000)
-      expectPhase(state(), "armed", false)
+      expectStatus(state(), "idle", false)
 
       await reattach(element)
-      expectPhase(state(), "armed", true)
+      expectStatus(state(), "idle", true)
     })
 
     it("stays inactive on reconnect when disabled", async () => {
@@ -1475,7 +1475,7 @@ describe("ForesightManager", () => {
       await detach(element)
       await reattach(element)
 
-      expectPhase(state(), "succeeded", false)
+      expectStatus(state(), "succeeded", false)
     })
 
     it("parks elements while nothing is active", async () => {
@@ -1493,13 +1493,13 @@ describe("ForesightManager", () => {
 
       await detach(element)
       await vi.advanceTimersByTimeAsync(5000)
-      expect(state()).toMatchObject({ phase: "armed", isParked: true, isActive: false })
+      expect(state()).toMatchObject({ status: "idle", isParked: true, isActive: false })
 
       await reattach(element)
-      expectPhase(state(), "armed", true)
+      expectStatus(state(), "idle", true)
     })
 
-    it("re-arms but never fires an element detached during its cooldown", async () => {
+    it("goes idle but never fires an element detached during its cooldown", async () => {
       const { element, callback, state } = setup({ reactivateAfter: 1000 })
       await hover(element)
       await settle()
@@ -1509,7 +1509,7 @@ describe("ForesightManager", () => {
       await hover(element)
 
       expect(callback).toHaveBeenCalledTimes(1)
-      expectPhase(state(), "armed", false)
+      expectStatus(state(), "idle", false)
     })
   })
 })

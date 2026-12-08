@@ -95,7 +95,7 @@ describe("vForesight directive", () => {
 
     mount(Component, { attachTo: document.body })
 
-    const fired = { ...createUnregisteredSnapshot(), phase: "succeeded" as const }
+    const fired = { ...createUnregisteredSnapshot(), status: "succeeded" as const }
     mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(cb).toHaveBeenCalledWith(fired, HOVER_CONTEXT)
@@ -116,7 +116,7 @@ describe("vForesight directive", () => {
 
     expect(registerSpy).toHaveBeenCalledTimes(1)
 
-    const fired = { ...createUnregisteredSnapshot(), phase: "succeeded" as const }
+    const fired = { ...createUnregisteredSnapshot(), status: "succeeded" as const }
     mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(cb).toHaveBeenCalled()

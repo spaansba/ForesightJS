@@ -65,7 +65,7 @@ export class ReactivateCountdown extends LitElement {
       return
     }
 
-    const isSettled = state.phase === "succeeded" || state.phase === "failed"
+    const isSettled = state.status === "succeeded" || state.status === "failed"
     const shouldShowCountdown = isSettled && state.reactivateAfter > 0
 
     if (shouldShowCountdown) {

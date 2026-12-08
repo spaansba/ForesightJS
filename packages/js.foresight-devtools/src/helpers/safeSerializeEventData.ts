@@ -57,7 +57,7 @@ interface CallbackCompletedPayload extends PayloadBase {
   elapsed: string
   name: string
   hitType: CallbackHitType
-  status: "success" | "error"
+  status: "succeeded" | "failed"
   errorMessage: string | null
   state: ForesightElementState
   wasLastActiveElement: boolean

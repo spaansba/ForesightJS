@@ -68,7 +68,7 @@ export type ForesightElementState = {
   /** The normalized hit slop applied to this element. The element's rects live in
    * {@link ElementBounds} (see `getBounds`/`subscribeToBounds`), not in this snapshot. */
   hitSlop: Exclude<HitSlop, number>
-  /** Time in ms after which a finished element re-arms (Infinity = never). */
+  /** Time in ms after which a finished element goes back to `idle` (Infinity = never). */
   reactivateAfter: number
   /** Whether the element is tracked by the manager. Stays `true` from registration
    * until it is unregistered. Detaching it from the DOM parks it instead (see `isParked`). */
@@ -80,9 +80,9 @@ export type ForesightElementState = {
   isParked: boolean
   /** Whether the element is currently intersecting the viewport. */
   isIntersectingWithViewport: boolean
-  /** Where the element is in its prediction lifecycle, see {@link ElementPhase}. */
-  phase: ElementPhase
-  /** Whether a prediction hit fires the callback right now: `phase` is `armed`, the
+  /** Where the element is in its prediction lifecycle, see {@link ElementStatus}. */
+  status: ElementStatus
+  /** Whether a prediction hit fires the callback right now: `status` is `idle`, the
    * element is registered, enabled and not parked, and the connection is not limited
    * (see {@link ForesightManagerData.isLimitedConnection}). */
   isActive: boolean
@@ -96,12 +96,12 @@ export type ForesightElementState = {
 
 /**
  * Prediction lifecycle of a registered element.
- * - `armed`: waiting for a prediction hit
+ * - `idle`: waiting for a prediction hit
  * - `running`: the (awaited) callback is executing
- * - `succeeded` / `failed`: the callback completed. Re-arms after `reactivateAfter`
+ * - `succeeded` / `failed`: the callback completed. Back to `idle` after `reactivateAfter`
  *   or on `reactivate()`
  */
-export type ElementPhase = "armed" | "running" | "succeeded" | "failed"
+export type ElementStatus = "idle" | "running" | "succeeded" | "failed"
 
 export type ForesightRegisterResult = {
   /** Unregisters the element. No-op once it is unregistered. */
@@ -156,7 +156,7 @@ export type ForesightElementInternal = {
   handle: ForesightRegisterResult | undefined
 }
 
-export type callbackStatus = "error" | "success"
+export type callbackStatus = Extract<ElementStatus, "succeeded" | "failed">
 
 export type ScrollDirection = "down" | "up" | "left" | "right" | "none"
 
@@ -258,7 +258,7 @@ type BaseForesightManagerSettings = {
    * onto `data-*` attributes via direct DOM mutation, so plain CSS can style
    * predictions without any framework re-render. Toggling this applies or
    * removes the attributes on all currently-registered elements.
-   *  - `data-phase` — the element's `phase`: `"armed"`, `"running"`, `"succeeded"` or `"failed"`
+   *  - `data-status` — the element's `status`: `"idle"`, `"running"`, `"succeeded"` or `"failed"`
    *  - `data-active` — present while `isActive` is `true`
    *
    * @link https://foresightjs.com/docs/getting_started/config#available-global-settings

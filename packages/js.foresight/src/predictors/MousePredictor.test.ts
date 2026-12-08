@@ -14,7 +14,7 @@ const createInternalEntry = (id: string, expandedRect: Rect): ForesightElementIn
   ({
     state: {
       id,
-      phase: "armed",
+      status: "idle",
       isActive: true,
       isIntersectingWithViewport: true,
     },

@@ -41,7 +41,7 @@ import { ForesightDirective } from "@foresightjs/angular"
       fsForesightName="pricing-link"
       #foresight="foresight"
     >
-      Pricing {{ foresight.state().phase === "succeeded" ? "(ready)" : "" }}
+      Pricing {{ foresight.state().status === "succeeded" ? "(ready)" : "" }}
     </a>
   `,
 })
