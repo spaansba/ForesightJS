@@ -10,7 +10,6 @@ import {
 import type {
   ForesightElement,
   ForesightElementInternal,
-  ForesightManagerSettings,
   TrajectoryPositions,
 } from "../types/types"
 import { areRectsEqual, getExpandedRect, isPointInRectangle } from "../helpers/rectAndHitSlop"
@@ -120,8 +119,8 @@ export class DesktopHandler extends BaseForesightModule {
     this.positionObserver = null
   }
 
-  public onSettingsChanged(changed: ReadonlySet<keyof ForesightManagerSettings>): void {
-    if (!this.isConnected || !changed.has("enableTabPrediction")) {
+  public syncTabPrediction(): void {
+    if (!this.isConnected) {
       return
     }
 

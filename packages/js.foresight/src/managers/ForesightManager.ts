@@ -1,18 +1,14 @@
 import { DerivedMapView } from "../helpers/DerivedMapView"
 import { areRectsEqual, getExpandedRect, normalizeHitSlop } from "../helpers/rectAndHitSlop"
 import { hasConnectionLimitations, userUsesTouchDevice } from "../helpers/shouldRegister"
-import {
-  createDefaultManagerSettings,
-  createElementInternal,
-  resolveElementOptions,
-} from "../helpers/createInitialState"
+import { createElementInternal, resolveElementOptions } from "../helpers/createInitialState"
 import { applyDataAttributes, removeDataAttributes } from "../helpers/dataAttributes"
 import { isScannable } from "../helpers/isScannable"
 import { initialViewportState } from "../helpers/initialViewportState"
 import { canBeActive } from "../helpers/canBeActive"
 import { ForesightEventEmitter } from "../core/ForesightEventEmitter"
 import type { ForesightModuleDependencies } from "../core/BaseForesightModule"
-import { applySettingsChanges } from "./SettingsManager"
+import { applySettingsChanges, createSettings } from "./SettingsManager"
 import type {
   CallbackHitType,
   callbackStatus,
@@ -89,12 +85,10 @@ export class ForesightManager {
   private currentDeviceStrategy: CurrentDeviceStrategy = userUsesTouchDevice() ? "touch" : "mouse"
 
   private eventEmitter = new ForesightEventEmitter()
-  private _globalSettings: ForesightManagerSettings = createDefaultManagerSettings()
+  private _globalSettings: ForesightManagerSettings
 
   private constructor(initialSettings?: Partial<UpdateForsightManagerSettings>) {
-    // Side-effect flags in the result are no-ops here: handlers are still null
-    // and the settings-changed event only fires from alterGlobalSettings.
-    applySettingsChanges(this._globalSettings, initialSettings)
+    this._globalSettings = createSettings(initialSettings)
 
     this.handlerDependencies = {
       elements: this.elementEntries,
@@ -928,32 +922,31 @@ export class ForesightManager {
       return
     }
 
-    const changed = new Set(changedSettings.map(s => s.setting))
-
-    this.desktopHandler?.onSettingsChanged(changed)
-    this.touchDeviceHandler?.onSettingsChanged(changed)
-
-    if (changed.has("defaultHitSlop")) {
-      this.forceUpdateAllElementBounds()
-    }
-
-    if (changed.has("minimumConnectionType")) {
-      const isLimitedConnection = hasConnectionLimitations(
-        this._globalSettings.minimumConnectionType
-      )
-      for (const entry of this.elementEntries.values()) {
-        this.setElementEligibility(entry, { isLimitedConnection })
-      }
-      this.removeGlobalListenersIfIdle()
-    }
-
-    if (changed.has("setDataAttributes")) {
-      const mirror = this._globalSettings.setDataAttributes
-      for (const entry of this.elementEntries.values()) {
-        if (mirror) {
-          applyDataAttributes(entry.element, entry.state)
-        } else {
-          removeDataAttributes(entry.element)
+    for (const change of changedSettings) {
+      switch (change.setting) {
+        case "enableTabPrediction":
+          this.desktopHandler?.syncTabPrediction()
+          break
+        case "touchDeviceStrategy":
+          this.touchDeviceHandler?.syncStrategy()
+          break
+        case "defaultHitSlop":
+          this.forceUpdateAllElementBounds()
+          break
+        case "minimumConnectionType": {
+          const isLimitedConnection = hasConnectionLimitations(change.newValue)
+          for (const entry of this.elementEntries.values()) {
+            this.setElementEligibility(entry, { isLimitedConnection })
+          }
+          this.removeGlobalListenersIfIdle()
+          break
+        }
+        case "setDataAttributes": {
+          const syncAttributes = change.newValue ? applyDataAttributes : removeDataAttributes
+          for (const entry of this.elementEntries.values()) {
+            syncAttributes(entry.element, entry.state)
+          }
+          break
         }
       }
     }
@@ -968,22 +961,15 @@ export class ForesightManager {
 
   private forceUpdateAllElementBounds(): void {
     for (const entry of this.elementEntries.values()) {
-      if (entry.state.isIntersectingWithViewport) {
-        this.forceUpdateElementBounds(entry)
+      if (!entry.state.isIntersectingWithViewport) {
+        continue
       }
+
+      const originalRect = entry.element.getBoundingClientRect()
+      this.updateElementBounds(entry, {
+        originalRect,
+        expandedRect: getExpandedRect(originalRect, entry.state.hitSlop),
+      })
     }
-  }
-
-  /**
-   * ONLY use this function when you want to change the rect bounds via code, if the rects are changing because of updates in the DOM do not use this function.
-   * We need an observer for that
-   */
-  private forceUpdateElementBounds(entry: ForesightElementInternal): void {
-    const newOriginalRect = entry.element.getBoundingClientRect()
-
-    this.updateElementBounds(entry, {
-      originalRect: newOriginalRect,
-      expandedRect: getExpandedRect(newOriginalRect, entry.state.hitSlop),
-    })
   }
 }

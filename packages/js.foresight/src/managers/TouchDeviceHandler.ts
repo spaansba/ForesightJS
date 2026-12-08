@@ -1,4 +1,4 @@
-import type { ForesightElement, ForesightManagerSettings } from "../types/types"
+import type { ForesightElement } from "../types/types"
 import { BaseForesightModule, type ForesightModuleDependencies } from "../core/BaseForesightModule"
 import { ViewportPredictor } from "../predictors/ViewportPredictor"
 import { TouchStartPredictor } from "../predictors/TouchStartPredictor"
@@ -15,8 +15,8 @@ export class TouchDeviceHandler extends BaseForesightModule {
     }
   }
 
-  public onSettingsChanged(changed: ReadonlySet<keyof ForesightManagerSettings>): void {
-    if (changed.has("touchDeviceStrategy") && this.isConnected) {
+  public syncStrategy(): void {
+    if (this.isConnected) {
       this.connectPredictor()
     }
   }

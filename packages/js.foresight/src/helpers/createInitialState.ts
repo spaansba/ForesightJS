@@ -1,17 +1,7 @@
-import {
-  DEFAULT_ENABLE_MOUSE_PREDICTION,
-  DEFAULT_ENABLE_SCROLL_PREDICTION,
-  DEFAULT_ENABLE_TAB_PREDICTION,
-  DEFAULT_HITSLOP,
-  DEFAULT_REACTIVATE_AFTER,
-  DEFAULT_SCROLL_MARGIN,
-  DEFAULT_TAB_OFFSET,
-  DEFAULT_TRAJECTORY_PREDICTION_TIME,
-} from "../constants"
+import { DEFAULT_REACTIVATE_AFTER } from "../constants"
 import type {
   ForesightElementInternal,
   ForesightElementState,
-  ForesightManagerSettings,
   ForesightMeta,
   ForesightRegisterOptions,
   ForesightRegisterOptionsWithoutElement,
@@ -19,26 +9,6 @@ import type {
 } from "../types/types"
 import { normalizeHitSlop } from "./rectAndHitSlop"
 import { canBeActive } from "./canBeActive"
-
-export const createDefaultManagerSettings = (): ForesightManagerSettings => {
-  return {
-    enableMousePrediction: DEFAULT_ENABLE_MOUSE_PREDICTION,
-    enableScrollPrediction: DEFAULT_ENABLE_SCROLL_PREDICTION,
-    trajectoryPredictionTime: DEFAULT_TRAJECTORY_PREDICTION_TIME,
-    scrollMargin: DEFAULT_SCROLL_MARGIN,
-    defaultHitSlop: {
-      top: DEFAULT_HITSLOP,
-      left: DEFAULT_HITSLOP,
-      right: DEFAULT_HITSLOP,
-      bottom: DEFAULT_HITSLOP,
-    },
-    enableTabPrediction: DEFAULT_ENABLE_TAB_PREDICTION,
-    tabOffset: DEFAULT_TAB_OFFSET,
-    touchDeviceStrategy: "onTouchStart",
-    minimumConnectionType: "3g",
-    setDataAttributes: true,
-  }
-}
 
 const EMPTY_META = Object.freeze({}) as ForesightMeta
 

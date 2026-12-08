@@ -1,4 +1,11 @@
 import {
+  DEFAULT_ENABLE_MOUSE_PREDICTION,
+  DEFAULT_ENABLE_SCROLL_PREDICTION,
+  DEFAULT_ENABLE_TAB_PREDICTION,
+  DEFAULT_HITSLOP,
+  DEFAULT_SCROLL_MARGIN,
+  DEFAULT_TAB_OFFSET,
+  DEFAULT_TRAJECTORY_PREDICTION_TIME,
   MAX_SCROLL_MARGIN,
   MAX_TAB_OFFSET,
   MAX_TRAJECTORY_PREDICTION_TIME,
@@ -9,72 +16,93 @@ import {
 import { areRectsEqual, normalizeHitSlop } from "../helpers/rectAndHitSlop"
 import type {
   ForesightManagerSettings,
+  HitSlop,
   NumericSettingKeys,
+  Rect,
   UpdatedManagerSetting,
   UpdateForsightManagerSettings,
 } from "../types/types"
 
-const NUMERIC_SETTING_RANGES = {
+const NUMERIC_RANGES = {
   trajectoryPredictionTime: [MIN_TRAJECTORY_PREDICTION_TIME, MAX_TRAJECTORY_PREDICTION_TIME],
   scrollMargin: [MIN_SCROLL_MARGIN, MAX_SCROLL_MARGIN],
   tabOffset: [MIN_TAB_OFFSET, MAX_TAB_OFFSET],
-} satisfies Record<NumericSettingKeys, [min: number, max: number]>
+} satisfies Record<NumericSettingKeys, readonly [min: number, max: number]>
 
-const NUMERIC_SETTING_KEYS = Object.keys(NUMERIC_SETTING_RANGES) as NumericSettingKeys[]
+export const createSettings = (
+  initial?: Partial<UpdateForsightManagerSettings>
+): ForesightManagerSettings => {
+  const settings: ForesightManagerSettings = {
+    enableMousePrediction: DEFAULT_ENABLE_MOUSE_PREDICTION,
+    enableScrollPrediction: DEFAULT_ENABLE_SCROLL_PREDICTION,
+    enableTabPrediction: DEFAULT_ENABLE_TAB_PREDICTION,
+    trajectoryPredictionTime: DEFAULT_TRAJECTORY_PREDICTION_TIME,
+    scrollMargin: DEFAULT_SCROLL_MARGIN,
+    tabOffset: DEFAULT_TAB_OFFSET,
+    defaultHitSlop: normalizeHitSlop(DEFAULT_HITSLOP),
+    touchDeviceStrategy: "onTouchStart",
+    minimumConnectionType: "3g",
+    setDataAttributes: true,
+  }
 
-const PLAIN_SETTING_KEYS = [
-  "enableMousePrediction",
-  "enableScrollPrediction",
-  "enableTabPrediction",
-  "setDataAttributes",
-  "touchDeviceStrategy",
-  "minimumConnectionType",
-] satisfies Exclude<keyof ForesightManagerSettings, NumericSettingKeys | "defaultHitSlop">[]
+  applySettingsChanges(settings, initial)
+  return settings
+}
+
+const applySetting = <K extends keyof ForesightManagerSettings>(
+  settings: ForesightManagerSettings,
+  setting: K,
+  raw: UpdateForsightManagerSettings[K] | undefined,
+  changes: UpdatedManagerSetting[]
+): void => {
+  if (raw === undefined) {
+    return
+  }
+
+  const oldValue = settings[setting]
+  let newValue: ForesightManagerSettings[K]
+
+  if (setting === "defaultHitSlop") {
+    newValue = normalizeHitSlop(raw as HitSlop) as ForesightManagerSettings[K]
+    if (areRectsEqual(oldValue as Rect, newValue as Rect)) {
+      return
+    }
+  } else {
+    const range = NUMERIC_RANGES[setting as NumericSettingKeys]
+    newValue = (
+      range ? Math.min(Math.max(raw as number, range[0]), range[1]) : raw
+    ) as ForesightManagerSettings[K]
+    if (newValue === oldValue) {
+      return
+    }
+  }
+
+  settings[setting] = newValue
+  changes.push({ setting, oldValue, newValue } as UpdatedManagerSetting)
+}
 
 /**
- * Apply settings changes at runtime. Numeric settings are clamped to their
- * range. Returns the list of changed settings; the caller derives which side
- * effects to run from the set of changed keys.
+ * Apply settings changes in-place, clamping numeric settings to their valid
+ * ranges and normalizing `defaultHitSlop`. Returns only the settings whose
+ * value actually changed.
  */
 export const applySettingsChanges = (
   settings: ForesightManagerSettings,
-  props: Partial<UpdateForsightManagerSettings> | undefined
+  props?: Partial<UpdateForsightManagerSettings>
 ): UpdatedManagerSetting[] => {
-  const changedSettings: UpdatedManagerSetting[] = []
-
+  const changes: UpdatedManagerSetting[] = []
   if (!props) {
-    return changedSettings
+    return changes
   }
 
-  const apply = <K extends keyof ForesightManagerSettings>(
-    setting: K,
-    newValue: ForesightManagerSettings[K] | undefined
-  ): void => {
-    const oldValue = settings[setting]
-    if (newValue === undefined || newValue === oldValue) {
-      return
+  for (const key in props) {
+    if (!Object.hasOwn(settings, key)) {
+      continue
     }
 
-    settings[setting] = newValue
-    changedSettings.push({ setting, oldValue, newValue } as UpdatedManagerSetting)
+    const setting = key as keyof ForesightManagerSettings
+    applySetting(settings, setting, props[setting], changes)
   }
 
-  for (const key of NUMERIC_SETTING_KEYS) {
-    const value = props[key]
-    const [min, max] = NUMERIC_SETTING_RANGES[key]
-    apply(key, value === undefined ? value : Math.min(Math.max(value, min), max))
-  }
-
-  for (const key of PLAIN_SETTING_KEYS) {
-    apply(key, props[key])
-  }
-
-  if (props.defaultHitSlop !== undefined) {
-    const normalized = normalizeHitSlop(props.defaultHitSlop)
-    if (!areRectsEqual(settings.defaultHitSlop, normalized)) {
-      apply("defaultHitSlop", normalized)
-    }
-  }
-
-  return changedSettings
+  return changes
 }
