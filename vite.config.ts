@@ -47,9 +47,26 @@ export default defineConfig({
       "typescript/ban-ts-comment": "error",
       "typescript/no-explicit-any": "error",
       "typescript/no-empty-object-type": "error",
+      "typescript/no-restricted-types": [
+        "error",
+        {
+          types: {
+            "Record<string, unknown>": {
+              message:
+                "Avoid `Record<string, unknown>` (especially as a cast target). Use a concrete type, generic key constraint, or `unknown` with narrowing instead.",
+            },
+          },
+        },
+      ],
       "vite-plus/prefer-vite-plus-imports": "error",
     },
     overrides: [
+      {
+        files: ["**/*.d.ts", "packages/js.foresight/type-tests/default.ts"],
+        rules: {
+          "typescript/no-restricted-types": "off",
+        },
+      },
       {
         files: ["packages/js.foresight/src/types/types.ts"],
         rules: {

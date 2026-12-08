@@ -2,7 +2,8 @@ export interface ForesightRegister {}
 
 export type ForesightMeta = ForesightRegister extends { meta: infer Meta extends object }
   ? Meta
-  : Record<string, unknown>
+  : // oxlint-disable-next-line typescript/no-restricted-types -- public default fallback when ForesightRegister is not augmented
+    Record<string, unknown>
 
 export type Rect = {
   top: number

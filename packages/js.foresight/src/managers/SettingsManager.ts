@@ -49,6 +49,38 @@ export const createSettings = (
   return settings
 }
 
+const applySetting = <K extends keyof ForesightManagerSettings>(
+  settings: ForesightManagerSettings,
+  setting: K,
+  raw: UpdateForsightManagerSettings[K] | undefined,
+  changes: UpdatedManagerSetting[]
+): void => {
+  if (raw === undefined) {
+    return
+  }
+
+  const oldValue = settings[setting]
+  let newValue: ForesightManagerSettings[K]
+
+  if (setting === "defaultHitSlop") {
+    newValue = normalizeHitSlop(raw as HitSlop) as ForesightManagerSettings[K]
+    if (areRectsEqual(oldValue as Rect, newValue as Rect)) {
+      return
+    }
+  } else {
+    const range = NUMERIC_RANGES[setting as NumericSettingKeys]
+    newValue = (
+      range ? Math.min(Math.max(raw as number, range[0]), range[1]) : raw
+    ) as ForesightManagerSettings[K]
+    if (newValue === oldValue) {
+      return
+    }
+  }
+
+  settings[setting] = newValue
+  changes.push({ setting, oldValue, newValue } as UpdatedManagerSetting)
+}
+
 /**
  * Apply settings changes in-place, clamping numeric settings to their valid
  * ranges and normalizing `defaultHitSlop`. Returns only the settings whose
@@ -64,31 +96,12 @@ export const applySettingsChanges = (
   }
 
   for (const key in props) {
-    const raw = props[key as keyof UpdateForsightManagerSettings]
-    if (!Object.hasOwn(settings, key) || raw === undefined) {
+    if (!Object.hasOwn(settings, key)) {
       continue
     }
 
-    const oldValue = settings[key as keyof ForesightManagerSettings]
-    let newValue: unknown = raw
-
-    if (key === "defaultHitSlop") {
-      newValue = normalizeHitSlop(raw as HitSlop)
-      if (areRectsEqual(oldValue as Rect, newValue as Rect)) {
-        continue
-      }
-    } else {
-      const range = NUMERIC_RANGES[key as NumericSettingKeys]
-      if (range) {
-        newValue = Math.min(Math.max(raw as number, range[0]), range[1])
-      }
-      if (newValue === oldValue) {
-        continue
-      }
-    }
-
-    ;(settings as Record<string, unknown>)[key] = newValue
-    changes.push({ setting: key, oldValue, newValue } as UpdatedManagerSetting)
+    const setting = key as keyof ForesightManagerSettings
+    applySetting(settings, setting, props[setting], changes)
   }
 
   return changes
