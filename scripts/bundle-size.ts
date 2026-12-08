@@ -1,35 +1,59 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs"
-import { join } from "node:path"
+import { existsSync, readFileSync } from "node:fs"
+import { join, resolve } from "node:path"
 import { parseArgs } from "node:util"
 import { gzipSync } from "node:zlib"
+import { rolldown } from "vite/rolldown"
 
-const budgetsKb = {
-  "packages/js.foresight": 12,
-  "packages/js.foresight-devtools": 22,
-  "packages/foresightjs-angular": 2.5,
-  "packages/foresightjs-astro": 2,
-  "packages/foresightjs-react": 1.5,
-  "packages/foresightjs-svelte": 2,
-  "packages/foresightjs-vue": 1.75,
-}
+const packages = [
+  { dir: "packages/js.foresight", entries: ["dist/index.mjs"], budgetKb: 13.5 },
+  { dir: "packages/js.foresight-devtools", entries: ["dist/index.mjs"], budgetKb: 38 },
+  {
+    dir: "packages/foresightjs-angular",
+    entries: ["dist/fesm2022/foresightjs-angular.mjs"],
+    budgetKb: 2,
+  },
+  {
+    dir: "packages/foresightjs-astro",
+    entries: ["dist/index.mjs", "dist/client.mjs"],
+    budgetKb: 1.75,
+  },
+  { dir: "packages/foresightjs-react", entries: ["dist/index.mjs"], budgetKb: 1.4 },
+  { dir: "packages/foresightjs-svelte", entries: ["dist/index.js"], budgetKb: 0.6 },
+  { dir: "packages/foresightjs-vue", entries: ["dist/index.mjs"], budgetKb: 1.6 },
+]
+
+type PackageJson = { name: string; peerDependencies?: { [name: string]: string } }
 
 const { values } = parseArgs({ options: { base: { type: "string" } } })
 
-const gzipSize = (root: string, dir: string) => {
-  const dist = join(root, dir, "dist")
-  if (!existsSync(dist)) return undefined
-  return readdirSync(dist, { recursive: true, withFileTypes: true })
-    .filter(entry => entry.isFile() && /\.m?js$/.test(entry.name))
+const measure = async (root: string, dir: string, entries: string[]) => {
+  const input = entries.map(entry => resolve(root, dir, entry))
+  if (!input.every(existsSync)) return undefined
+  const { peerDependencies = {} }: PackageJson = JSON.parse(
+    readFileSync(join(root, dir, "package.json"), "utf8")
+  )
+  const peers = Object.keys(peerDependencies)
+  const bundle = await rolldown({
+    input,
+    logLevel: "silent",
+    external: id => peers.some(peer => id === peer || id.startsWith(`${peer}/`)),
+  })
+  const { output } = await bundle.generate({ format: "esm", minify: true })
+  await bundle.close()
+  return output
+    .filter(chunk => chunk.type === "chunk")
     .reduce(
-      (sum, entry) =>
-        sum + gzipSync(readFileSync(join(entry.parentPath, entry.name)), { level: 9 }).length,
-      0
+      (size, chunk) => ({
+        min: size.min + Buffer.byteLength(chunk.code),
+        gzip: size.gzip + gzipSync(chunk.code, { level: 9 }).length,
+      }),
+      { min: 0, gzip: 0 }
     )
 }
 
-const kb = (bytes: number) => `${(bytes / 1024).toFixed(2)} kB`
+const kb = (bytes: number) => `${(bytes / 1000).toFixed(2)} kB`
 
-const bytesOrKb = (bytes: number) => (bytes < 1024 ? `${bytes} B` : kb(bytes))
+const bytesOrKb = (bytes: number) => (bytes < 1000 ? `${bytes} B` : kb(bytes))
 
 const change = (size: number, base: number | undefined) => {
   if (base === undefined) return values.base ? "new" : "-"
@@ -39,13 +63,15 @@ const change = (size: number, base: number | undefined) => {
   return `${sign}${bytesOrKb(Math.abs(diff))} (${sign}${((Math.abs(diff) / base) * 100).toFixed(1)}%)`
 }
 
-const rows = Object.entries(budgetsKb).map(([dir, budgetKb]) => {
-  const size = gzipSize(".", dir)
-  if (size === undefined) throw new Error(`No build output for ${dir}, run build:prod first`)
-  const name: string = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).name
-  const base = values.base ? gzipSize(values.base, dir) : undefined
-  return { name, size, base, budgetKb, over: size > budgetKb * 1024 }
-})
+const rows = await Promise.all(
+  packages.map(async ({ dir, entries, budgetKb }) => {
+    const size = await measure(".", dir, entries)
+    if (!size) throw new Error(`No build output for ${dir}, run build:prod first`)
+    const { name }: PackageJson = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"))
+    const base = values.base ? await measure(values.base, dir, entries) : undefined
+    return { name, size, base, budgetKb, over: size.gzip > budgetKb * 1000 }
+  })
+)
 
 const over = rows.filter(row => row.over)
 
@@ -54,11 +80,13 @@ console.log(
     "<!-- bundle-size -->",
     "### Bundle size",
     "",
-    "| Package | Size (gzip) | Change | Budget |",
-    "| --- | --- | --- | --- |",
+    "Minified with dependencies bundled and peer dependencies external.",
+    "",
+    "| Package | Minified | Gzip | Change (gzip) | Budget (gzip) |",
+    "| --- | --- | --- | --- | --- |",
     ...rows.map(
       row =>
-        `| ${row.name} | ${kb(row.size)} | ${change(row.size, row.base)} | ${row.budgetKb} kB ${row.over ? "❌" : "✅"} |`
+        `| ${row.name} | ${kb(row.size.min)} | ${kb(row.size.gzip)} | ${change(row.size.gzip, row.base?.gzip)} | ${row.budgetKb} kB ${row.over ? "❌" : "✅"} |`
     ),
     "",
     over.length > 0
