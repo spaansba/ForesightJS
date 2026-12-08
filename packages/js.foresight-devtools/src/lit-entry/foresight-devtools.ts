@@ -1,6 +1,6 @@
 import { LitElement, css, html } from "lit"
 import { customElement, state } from "lit/decorators.js"
-import { ForesightManager } from "js.foresight"
+import { ForesightManager, type ForesightElement } from "js.foresight"
 import { countCallbackHit, createCallbackHits } from "../helpers/callbackHits"
 import {
   SHOW_KEYS,
@@ -30,6 +30,7 @@ export class ForesightDevtools extends LitElement {
   private _abortController: AbortController | null = null
 
   public readonly callbackHits = createCallbackHits()
+  public readonly callbackCompletedAt = new WeakMap<ForesightElement, number>()
 
   public devtoolsSettings: Required<DevtoolsSettings> = {
     show: {
@@ -94,10 +95,18 @@ export class ForesightDevtools extends LitElement {
   connectedCallback() {
     super.connectedCallback()
     this._abortController = new AbortController()
+    const { signal } = this._abortController
     ForesightManager.instance.addEventListener(
       "callbackInvoked",
       e => countCallbackHit(this.callbackHits, e.hitType),
-      { signal: this._abortController.signal }
+      { signal }
+    )
+    ForesightManager.instance.addEventListener(
+      "callbackCompleted",
+      e => {
+        this.callbackCompletedAt.set(e.element, e.timestamp)
+      },
+      { signal }
     )
   }
 
