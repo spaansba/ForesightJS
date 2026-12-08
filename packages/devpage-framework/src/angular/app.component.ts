@@ -1,17 +1,37 @@
 import { ChangeDetectionStrategy, Component } from "@angular/core"
-import { RouterOutlet } from "@angular/router"
-import { NavigationComponent } from "./components/navigation.component"
+import { RouterLink, RouterOutlet } from "@angular/router"
+import { ForesightDirective } from "@foresightjs/angular"
+import { PAGES } from "../shared/pages"
+import { routeImports } from "./routes"
 
 @Component({
   selector: "app-root",
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, NavigationComponent],
+  imports: [RouterOutlet, RouterLink, ForesightDirective],
   template: `
-    <div class="min-h-screen bg-stone-50 text-gray-900">
-      <app-navigation />
+    <div class="shell">
+      <header class="topnav">
+        <div class="topnav-inner">
+          <span class="topnav-brand">ForesightJS Angular</span>
+          <nav class="topnav-links">
+            @for (page of pages; track page.id) {
+              <a
+                [routerLink]="page.path"
+                [fsForesight]="routeImports[page.id]"
+                [fsForesightName]="'nav-' + page.id"
+                class="topnav-link"
+              >
+                {{ page.label }}
+              </a>
+            }
+          </nav>
+        </div>
+      </header>
       <router-outlet />
     </div>
   `,
 })
-export class AppComponent {}
+export class AppComponent {
+  protected readonly pages = PAGES
+  protected readonly routeImports = routeImports
+}
