@@ -33,7 +33,7 @@ const config: Config = {
           lastVersion: "current",
           versions: {
             current: {
-              label: "4.x",
+              label: "5.x",
             },
           },
         },

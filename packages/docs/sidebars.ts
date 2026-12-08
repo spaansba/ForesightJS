@@ -7,7 +7,7 @@ import type { SidebarsConfig } from "@docusaurus/plugin-content-docs"
  * (src/components/FrameworkSelector) switches between them by navigating to
  * the equivalent page in the target tree. JavaScript (core) is the default
  * tree and keeps the historical URLs; it must stay named `tutorialSidebar`
- * because the navbar item and the versioned (3.x) sidebars reference that id.
+ * because the navbar item and the versioned (4.2) sidebars reference that id.
  */
 const sidebars: SidebarsConfig = {
   tutorialSidebar: [
@@ -27,6 +27,7 @@ const sidebars: SidebarsConfig = {
     },
     "getting-started/typescript",
     "other-frameworks",
+    "migrating-to-v5",
     "migrating-to-v4",
     "events",
     {
@@ -64,6 +65,7 @@ const sidebars: SidebarsConfig = {
       items: ["react/configuration/global-settings", "react/configuration/registration-options"],
     },
     "react/typescript",
+    "react/migrating-to-v5",
     "react/migrating-to-v4",
     "react/events",
     {
@@ -101,6 +103,7 @@ const sidebars: SidebarsConfig = {
       items: ["vue/configuration/global-settings", "vue/configuration/registration-options"],
     },
     "vue/typescript",
+    "vue/migrating-to-v5",
     "vue/migrating-to-v4",
     "vue/events",
     {
@@ -177,6 +180,7 @@ const sidebars: SidebarsConfig = {
       ],
     },
     "angular/typescript",
+    "angular/migrating-to-v5",
     "angular/migrating-to-v4",
     "angular/events",
     {
@@ -214,6 +218,7 @@ const sidebars: SidebarsConfig = {
       items: ["astro/configuration/global-settings", "astro/configuration/registration-options"],
     },
     "astro/typescript",
+    "astro/migrating-to-v5",
     "astro/events",
     {
       type: "category",

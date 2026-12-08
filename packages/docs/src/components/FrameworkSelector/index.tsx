@@ -1,116 +1,123 @@
 import React, { useEffect, useRef, useState } from "react"
 import { useHistory, useLocation } from "@docusaurus/router"
+import { useActiveVersion } from "@docusaurus/plugin-content-docs/client"
 import styles from "./styles.module.css"
 
 type FrameworkId = "js" | "react" | "vue" | "angular" | "astro" | "svelte"
 
 const ROOTS: Record<FrameworkId, string> = {
-  js: "/docs/getting-started/what-is-foresightjs",
-  react: "/docs/react/what-is-foresightjs",
-  vue: "/docs/vue/what-is-foresightjs",
-  angular: "/docs/angular/what-is-foresightjs",
-  astro: "/docs/astro/what-is-foresightjs",
-  svelte: "/docs/svelte/what-is-foresightjs",
+  js: "/getting-started/what-is-foresightjs",
+  react: "/react/what-is-foresightjs",
+  vue: "/vue/what-is-foresightjs",
+  angular: "/angular/what-is-foresightjs",
+  astro: "/astro/what-is-foresightjs",
+  svelte: "/svelte/what-is-foresightjs",
 }
 
-// Pages that exist in every framework tree. When switching frameworks from one
+// Paths relative to the docs version root. When switching frameworks from one
 // of these, the selector navigates to the equivalent page instead of the root.
-// A framework missing from a row (e.g. astro has no migration page) falls back
-// to its root.
+// A target missing from a row or from the active version falls back to its root.
 const EQUIVALENTS: Array<Partial<Record<FrameworkId, string>>> = [
   {
-    js: "/docs/getting-started/what-is-foresightjs",
-    react: "/docs/react/what-is-foresightjs",
-    vue: "/docs/vue/what-is-foresightjs",
-    angular: "/docs/angular/what-is-foresightjs",
-    astro: "/docs/astro/what-is-foresightjs",
-    svelte: "/docs/svelte/what-is-foresightjs",
+    js: "/getting-started/what-is-foresightjs",
+    react: "/react/what-is-foresightjs",
+    vue: "/vue/what-is-foresightjs",
+    angular: "/angular/what-is-foresightjs",
+    astro: "/astro/what-is-foresightjs",
+    svelte: "/svelte/what-is-foresightjs",
   },
   {
-    js: "/docs/getting-started/initialize-the-manager",
-    react: "/docs/react/initialize-the-manager",
-    vue: "/docs/vue/initialize-the-manager",
-    angular: "/docs/angular/initialize-the-manager",
-    astro: "/docs/astro/initialize-the-manager",
-    svelte: "/docs/svelte/initialize-the-manager",
+    js: "/getting-started/initialize-the-manager",
+    react: "/react/initialize-the-manager",
+    vue: "/vue/initialize-the-manager",
+    angular: "/angular/initialize-the-manager",
+    astro: "/astro/initialize-the-manager",
+    svelte: "/svelte/initialize-the-manager",
   },
   {
-    js: "/docs/getting-started/quick-start",
-    react: "/docs/react/quick-start",
-    vue: "/docs/vue/quick-start",
-    angular: "/docs/angular/quick-start",
-    astro: "/docs/astro/quick-start",
-    svelte: "/docs/svelte/quick-start",
+    js: "/getting-started/quick-start",
+    react: "/react/quick-start",
+    vue: "/vue/quick-start",
+    angular: "/angular/quick-start",
+    astro: "/astro/quick-start",
+    svelte: "/svelte/quick-start",
   },
   {
-    js: "/docs/getting-started/typescript",
-    react: "/docs/react/typescript",
-    vue: "/docs/vue/typescript",
-    angular: "/docs/angular/typescript",
-    astro: "/docs/astro/typescript",
-    svelte: "/docs/svelte/typescript",
+    js: "/getting-started/typescript",
+    react: "/react/typescript",
+    vue: "/vue/typescript",
+    angular: "/angular/typescript",
+    astro: "/astro/typescript",
+    svelte: "/svelte/typescript",
   },
   {
-    js: "/docs/configuration/global-settings",
-    react: "/docs/react/configuration/global-settings",
-    vue: "/docs/vue/configuration/global-settings",
-    angular: "/docs/angular/configuration/global-settings",
-    astro: "/docs/astro/configuration/global-settings",
-    svelte: "/docs/svelte/configuration/global-settings",
+    js: "/configuration/global-settings",
+    react: "/react/configuration/global-settings",
+    vue: "/vue/configuration/global-settings",
+    angular: "/angular/configuration/global-settings",
+    astro: "/astro/configuration/global-settings",
+    svelte: "/svelte/configuration/global-settings",
   },
   {
-    js: "/docs/configuration/registration-options",
-    react: "/docs/react/configuration/registration-options",
-    vue: "/docs/vue/configuration/registration-options",
-    angular: "/docs/angular/configuration/registration-options",
-    astro: "/docs/astro/configuration/registration-options",
-    svelte: "/docs/svelte/configuration/registration-options",
+    js: "/configuration/registration-options",
+    react: "/react/configuration/registration-options",
+    vue: "/vue/configuration/registration-options",
+    angular: "/angular/configuration/registration-options",
+    astro: "/astro/configuration/registration-options",
+    svelte: "/svelte/configuration/registration-options",
   },
   {
-    js: "/docs/events",
-    react: "/docs/react/events",
-    vue: "/docs/vue/events",
-    angular: "/docs/angular/events",
-    astro: "/docs/astro/events",
-    svelte: "/docs/svelte/events",
+    js: "/events",
+    react: "/react/events",
+    vue: "/vue/events",
+    angular: "/angular/events",
+    astro: "/astro/events",
+    svelte: "/svelte/events",
   },
   {
-    js: "/docs/debugging/devtools",
-    react: "/docs/react/devtools",
-    vue: "/docs/vue/devtools",
-    angular: "/docs/angular/devtools",
-    astro: "/docs/astro/devtools",
-    svelte: "/docs/svelte/devtools",
+    js: "/debugging/devtools",
+    react: "/react/devtools",
+    vue: "/vue/devtools",
+    angular: "/angular/devtools",
+    astro: "/astro/devtools",
+    svelte: "/svelte/devtools",
   },
   {
-    js: "/docs/debugging/static-properties",
-    react: "/docs/react/static-properties",
-    vue: "/docs/vue/static-properties",
-    angular: "/docs/angular/static-properties",
-    astro: "/docs/astro/static-properties",
-    svelte: "/docs/svelte/static-properties",
+    js: "/debugging/static-properties",
+    react: "/react/static-properties",
+    vue: "/vue/static-properties",
+    angular: "/angular/static-properties",
+    astro: "/astro/static-properties",
+    svelte: "/svelte/static-properties",
   },
   {
-    js: "/docs/migrating-to-v4",
-    react: "/docs/react/migrating-to-v4",
-    vue: "/docs/vue/migrating-to-v4",
-    angular: "/docs/angular/migrating-to-v4",
+    js: "/migrating-to-v5",
+    react: "/react/migrating-to-v5",
+    vue: "/vue/migrating-to-v5",
+    angular: "/angular/migrating-to-v5",
+    astro: "/astro/migrating-to-v5",
   },
   {
-    js: "/docs/Behind_the_Scenes",
-    react: "/docs/react/behind-the-scenes",
-    vue: "/docs/vue/behind-the-scenes",
-    angular: "/docs/angular/behind-the-scenes",
-    astro: "/docs/astro/behind-the-scenes",
-    svelte: "/docs/svelte/behind-the-scenes",
+    js: "/migrating-to-v4",
+    react: "/react/migrating-to-v4",
+    vue: "/vue/migrating-to-v4",
+    angular: "/angular/migrating-to-v4",
   },
   {
-    js: "/docs/ai-context",
-    react: "/docs/react/ai-context",
-    vue: "/docs/vue/ai-context",
-    angular: "/docs/angular/ai-context",
-    astro: "/docs/astro/ai-context",
-    svelte: "/docs/svelte/ai-context",
+    js: "/Behind_the_Scenes",
+    react: "/react/behind-the-scenes",
+    vue: "/vue/behind-the-scenes",
+    angular: "/angular/behind-the-scenes",
+    astro: "/astro/behind-the-scenes",
+    svelte: "/svelte/behind-the-scenes",
+  },
+  {
+    js: "/ai-context",
+    react: "/react/ai-context",
+    vue: "/vue/ai-context",
+    angular: "/angular/ai-context",
+    astro: "/astro/ai-context",
+    svelte: "/svelte/ai-context",
   },
 ]
 
@@ -204,23 +211,23 @@ const FRAMEWORKS: Array<{ id: FrameworkId; label: string; Icon: () => React.Reac
 ]
 
 const detectFramework = (pathname: string): FrameworkId => {
-  if (pathname.startsWith("/docs/react/")) {
+  if (pathname.startsWith("/react/")) {
     return "react"
   }
 
-  if (pathname.startsWith("/docs/vue/")) {
+  if (pathname.startsWith("/vue/")) {
     return "vue"
   }
 
-  if (pathname.startsWith("/docs/angular/")) {
+  if (pathname.startsWith("/angular/")) {
     return "angular"
   }
 
-  if (pathname.startsWith("/docs/astro/")) {
+  if (pathname.startsWith("/astro/")) {
     return "astro"
   }
 
-  if (pathname.startsWith("/docs/svelte/")) {
+  if (pathname.startsWith("/svelte/")) {
     return "svelte"
   }
 
@@ -258,12 +265,16 @@ export default function FrameworkSelector(): React.ReactNode {
     }
   }, [open])
 
-  // Only the current version has per-framework trees
-  if (/^\/docs\/\d/.test(pathname)) {
+  const version = useActiveVersion(undefined)
+
+  if (!version) {
     return null
   }
 
-  const current = FRAMEWORKS.find(f => f.id === detectFramework(pathname))!
+  const docPaths = new Set(version.docs.map(doc => doc.path))
+  const frameworks = FRAMEWORKS.filter(f => docPaths.has(version.path + ROOTS[f.id]))
+  const relativePath = pathname.slice(version.path.length).replace(/\/$/, "")
+  const current = FRAMEWORKS.find(f => f.id === detectFramework(relativePath))!
 
   const switchFramework = (next: FrameworkId) => {
     setOpen(false)
@@ -272,9 +283,9 @@ export default function FrameworkSelector(): React.ReactNode {
       return
     }
 
-    const path = pathname.replace(/\/$/, "")
-    const equivalent = EQUIVALENTS.find(row => row[current.id] === path)
-    history.push(equivalent?.[next] ?? ROOTS[next])
+    const equivalent = EQUIVALENTS.find(row => row[current.id] === relativePath)?.[next]
+    const target = equivalent && docPaths.has(version.path + equivalent) ? equivalent : ROOTS[next]
+    history.push(version.path + target)
   }
 
   return (
@@ -293,7 +304,7 @@ export default function FrameworkSelector(): React.ReactNode {
       </button>
       {open && (
         <ul className={styles.menu} role="listbox" aria-label="Framework">
-          {FRAMEWORKS.map(({ id, label, Icon }) => (
+          {frameworks.map(({ id, label, Icon }) => (
             <li key={id} role="option" aria-selected={id === current.id}>
               <button
                 type="button"
