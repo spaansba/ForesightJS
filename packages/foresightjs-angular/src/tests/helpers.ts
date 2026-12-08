@@ -1,11 +1,14 @@
 import { ElementRef, Injector, NgZone, PLATFORM_ID, runInInjectionContext } from "@angular/core"
 import { ForesightService } from "../services/ForesightService"
 
-const passthroughZone: Pick<NgZone, "run"> = { run: fn => fn() }
+const passthroughZone: Pick<NgZone, "run" | "runOutsideAngular"> = {
+  run: fn => fn(),
+  runOutsideAngular: fn => fn(),
+}
 
 type InjectionOptions = {
   element?: Element
-  zone?: Pick<NgZone, "run">
+  zone?: Pick<NgZone, "run" | "runOutsideAngular">
   platform?: "browser" | "server"
 }
 
