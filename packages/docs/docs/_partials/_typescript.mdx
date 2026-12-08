@@ -50,8 +50,9 @@ type ForesightElementState = {
   isActive: boolean
   isParked: boolean // detached from the DOM, kept registered but inactive until it reconnects
   isEnabled: boolean
-  isPredicted: boolean
-  isCallbackRunning: boolean
+  phase: "armed" | "running" | "fired" // lifecycle, the flags below are derived from it
+  isPredicted: boolean // phase !== "armed"
+  isCallbackRunning: boolean // phase === "running"
   hitCount: number
   durationMs: number | undefined // duration of the most recent callback run
   status: "error" | "success" | undefined // status of the most recent callback

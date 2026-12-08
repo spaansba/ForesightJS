@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import type { PositionEntry } from "../helpers/createPositionObserver"
 import type { ForesightManager as ForesightManagerClass } from "./ForesightManager"
 import type {
+  ElementPhase,
   ForesightCallback,
   ForesightElement,
   ForesightElementState,
@@ -124,10 +125,8 @@ const isListening = async (manager: ForesightManagerClass) => {
   return listener.mock.calls.length > 0
 }
 
-const expectState = (
-  state: ForesightElementState,
-  expected: Pick<ForesightElementState, "isPredicted" | "isCallbackRunning" | "isActive">
-) => expect(state).toMatchObject(expected)
+const expectPhase = (state: ForesightElementState, phase: ElementPhase, isActive: boolean) =>
+  expect(state).toMatchObject({ phase, isActive })
 
 describe("ForesightManager", () => {
   beforeEach(async () => {
@@ -386,7 +385,7 @@ describe("ForesightManager", () => {
       await settle()
 
       const hitType = { kind: "mouse", subType: "trajectory" }
-      expect(callback).toHaveBeenCalledWith(expect.objectContaining({ isPredicted: true }), {
+      expect(callback).toHaveBeenCalledWith(expect.objectContaining({ phase: "running" }), {
         hitType,
       })
       expect(invoked).toHaveBeenCalledWith(expect.objectContaining({ hitType }))
@@ -421,11 +420,11 @@ describe("ForesightManager", () => {
       expect(completed).toHaveBeenCalledWith(
         expect.objectContaining({ status: "error", errorMessage: "callback failed" })
       )
-      expectState(state(), { isPredicted: true, isCallbackRunning: false, isActive: false })
+      expectPhase(state(), "fired", false)
       expect(state()).toMatchObject({ status: "error", error: "callback failed" })
 
       await vi.advanceTimersByTimeAsync(1000)
-      expectState(state(), { isPredicted: false, isCallbackRunning: false, isActive: true })
+      expectPhase(state(), "armed", true)
     })
   })
 
@@ -434,20 +433,20 @@ describe("ForesightManager", () => {
       const { callback, resolve } = deferredCallback()
       const { element, state } = setup({ callback, reactivateAfter: 1000 })
 
-      expectState(state(), { isPredicted: false, isCallbackRunning: false, isActive: true })
+      expectPhase(state(), "armed", true)
 
       await hover(element)
-      expectState(state(), { isPredicted: true, isCallbackRunning: true, isActive: true })
+      expectPhase(state(), "running", true)
 
       await vi.advanceTimersByTimeAsync(5000)
-      expectState(state(), { isPredicted: true, isCallbackRunning: true, isActive: true })
+      expectPhase(state(), "running", true)
 
       resolve()
       await vi.advanceTimersByTimeAsync(0)
-      expectState(state(), { isPredicted: true, isCallbackRunning: false, isActive: false })
+      expectPhase(state(), "fired", false)
 
       await vi.advanceTimersByTimeAsync(1000)
-      expectState(state(), { isPredicted: false, isCallbackRunning: false, isActive: true })
+      expectPhase(state(), "armed", true)
     })
 
     it("runs multiple cycles via timed reactivation", async () => {
@@ -493,7 +492,7 @@ describe("ForesightManager", () => {
       await settle()
 
       manager.reactivate(element)
-      expectState(state(), { isPredicted: false, isCallbackRunning: false, isActive: true })
+      expectPhase(state(), "armed", true)
 
       await hover(element)
       expect(callback).toHaveBeenCalledTimes(2)
@@ -505,13 +504,32 @@ describe("ForesightManager", () => {
       expect(() => manager.reactivate(createElement())).not.toThrow()
     })
 
+    it("ignores reactivate while the callback runs", async () => {
+      const { callback, resolve } = deferredCallback()
+      const { manager, element, state } = setup({ callback })
+      await hover(element)
+
+      manager.reactivate(element)
+      expectPhase(state(), "running", true)
+
+      resolve()
+      await settle()
+      expectPhase(state(), "fired", false)
+    })
+
     it("resets all flags when unregistered mid-callback and leaves no attributes", async () => {
       const { callback, resolve } = deferredCallback()
       const { manager, element, state } = setup({ callback })
 
       await hover(element)
       manager.unregister(element)
-      expectState(state(), { isPredicted: false, isCallbackRunning: false, isActive: false })
+      expect(state()).toMatchObject({
+        phase: "armed",
+        isRegistered: false,
+        isActive: false,
+        isPredicted: false,
+        isCallbackRunning: false,
+      })
 
       resolve()
       await settle()
@@ -901,7 +919,7 @@ describe("ForesightManager", () => {
         name: "snap-test",
         isRegistered: true,
         isActive: true,
-        isPredicted: false,
+        phase: "armed",
       })
     })
 
@@ -946,7 +964,11 @@ describe("ForesightManager", () => {
       await hover(element)
       await settle()
 
-      expect(result.getSnapshot()).toMatchObject({ isActive: false, status: "success" })
+      expect(result.getSnapshot()).toMatchObject({
+        phase: "fired",
+        isActive: false,
+        status: "success",
+      })
     })
 
     it("shares state between results of re-registrations", () => {
@@ -1197,7 +1219,7 @@ describe("ForesightManager", () => {
       manager.updateElementOptions(element, { reactivateAfter: 1000 })
       await vi.advanceTimersByTimeAsync(1000)
 
-      expectState(state(), { isPredicted: false, isCallbackRunning: false, isActive: true })
+      expectPhase(state(), "armed", true)
     })
 
     it("keeps a pending reactivation when reactivateAfter is unchanged", async () => {
@@ -1208,7 +1230,7 @@ describe("ForesightManager", () => {
       manager.updateElementOptions(element, { name: "updated-name" })
       await vi.advanceTimersByTimeAsync(2000)
 
-      expectState(state(), { isPredicted: false, isCallbackRunning: false, isActive: true })
+      expectPhase(state(), "armed", true)
     })
 
     it("throws when the element is not registered", () => {
@@ -1284,6 +1306,32 @@ describe("ForesightManager", () => {
 
       expect(await isListening(manager)).toBe(true)
       expect(state().isActive).toBe(true)
+    })
+
+    it("does not re-arm a fired element when enabled is passed unchanged", async () => {
+      const { manager, element, state } = setup()
+      await hover(element)
+      await settle()
+
+      manager.replaceElementOptions(element, { callback: vi.fn() })
+
+      expectPhase(state(), "fired", false)
+    })
+
+    it("lets a callback disabled mid-run finish, and re-arms on enable", async () => {
+      const { callback, resolve } = deferredCallback()
+      const { manager, element, state } = setup({ callback, reactivateAfter: 1000 })
+      await hover(element)
+
+      manager.updateElementOptions(element, { enabled: false })
+      expectPhase(state(), "running", false)
+
+      resolve()
+      await vi.advanceTimersByTimeAsync(1000)
+      expectPhase(state(), "fired", false)
+
+      manager.updateElementOptions(element, { enabled: true })
+      expectPhase(state(), "armed", true)
     })
   })
 
@@ -1379,6 +1427,7 @@ describe("ForesightManager", () => {
 
       await hover(element)
       await detach(element)
+      expect(state()).toMatchObject({ phase: "running", isCallbackRunning: true, isActive: false })
       resolve()
       await vi.advanceTimersByTimeAsync(1000)
       expect(state()).toMatchObject({ isParked: true, isActive: false })
@@ -1408,7 +1457,7 @@ describe("ForesightManager", () => {
       await detach(element)
       await reattach(element)
 
-      expect(state()).toMatchObject({ isActive: false, isPredicted: true })
+      expectPhase(state(), "fired", false)
     })
 
     it("resumes the reactivation cooldown of a fired element on reconnect", async () => {
@@ -1424,7 +1473,7 @@ describe("ForesightManager", () => {
       expect(state()).toMatchObject({ isParked: false, isActive: false })
 
       await vi.advanceTimersByTimeAsync(1000)
-      expect(state()).toMatchObject({ isActive: true, isPredicted: false })
+      expectPhase(state(), "armed", true)
     })
 
     it("does not reactivate or fire an element detached during its cooldown", async () => {

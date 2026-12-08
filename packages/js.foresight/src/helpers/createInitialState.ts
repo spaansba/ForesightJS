@@ -8,11 +8,11 @@ import type {
   HitSlop,
 } from "../types/types"
 import { normalizeHitSlop } from "./rectAndHitSlop"
-import { canBeActive } from "./canBeActive"
+import { deriveState, type ElementInputs } from "./elementState"
 
 const EMPTY_META = Object.freeze({}) as ForesightMeta
 
-const createBaseElementState = (isLimitedConnection: boolean): ForesightElementState => {
+const createBaseInputs = (isLimitedConnection: boolean): ElementInputs => {
   return {
     id: "",
     name: "",
@@ -22,11 +22,9 @@ const createBaseElementState = (isLimitedConnection: boolean): ForesightElementS
     isLimitedConnection,
     isIntersectingWithViewport: false,
     isRegistered: false,
-    isActive: false,
     isParked: false,
     isEnabled: false,
-    isPredicted: false,
-    isCallbackRunning: false,
+    phase: "armed",
     hitCount: 0,
     durationMs: undefined,
     status: undefined,
@@ -73,17 +71,16 @@ export const createElementInternal = (
     enabled: isEnabled,
   } = resolveElementOptions(options, defaultHitSlop)
 
-  const state: ForesightElementState = {
-    ...createBaseElementState(isLimitedConnection),
+  const state = deriveState({
+    ...createBaseInputs(isLimitedConnection),
     id,
     name,
     meta,
     hitSlop,
     isRegistered: true,
-    isActive: canBeActive({ isEnabled, isLimitedConnection, isParked: false }),
     isEnabled,
     reactivateAfter,
-  }
+  })
 
   return {
     state,
@@ -115,5 +112,5 @@ export const createElementInternal = (
  *    during that brief window. Pass `isLimitedConnection: false` for this case.
  */
 export const createUnregisteredSnapshot = (isLimitedConnection: boolean): ForesightElementState => {
-  return createBaseElementState(isLimitedConnection)
+  return deriveState(createBaseInputs(isLimitedConnection))
 }

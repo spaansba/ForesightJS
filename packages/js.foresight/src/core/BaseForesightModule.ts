@@ -1,3 +1,4 @@
+import type { ElementPatch } from "../helpers/elementState"
 import type {
   CallbackHitType,
   ElementBounds,
@@ -20,7 +21,7 @@ export type HasListenersFunction = <K extends ForesightEvent>(eventType: K) => b
 
 type UpdateElementStateFunction = (
   entry: ForesightElementInternal,
-  patch: Partial<ForesightElementState>
+  patch: ElementPatch
 ) => ForesightElementState
 
 type UpdateElementBoundsFunction = (

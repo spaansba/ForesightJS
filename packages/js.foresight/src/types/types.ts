@@ -78,9 +78,9 @@ export type ForesightElementState = {
    * and resumes when it reconnects. On a limited connection it is also registered but
    * inactive - check `isLimitedConnection` / `isActive`. */
   isRegistered: boolean
-  /** Whether the element is currently eligible to fire its callback. False when the
-   * element is disabled (`isEnabled: false`), on a limited connection, or temporarily
-   * detached from the DOM (see `isParked`). */
+  /** Whether the element is observed for predictions: `phase` is `armed` or `running`
+   * and the element is not disabled (`isEnabled: false`), on a limited connection, or
+   * temporarily detached from the DOM (see `isParked`). */
   isActive: boolean
   /** Whether the element is detached from the DOM and parked: kept registered but
    * inactive until it reconnects, at which point it resumes automatically. */
@@ -89,9 +89,12 @@ export type ForesightElementState = {
    * stays registered but inactive. Note: an enabled element is still inactive on a
    * limited connection (see `isLimitedConnection`). */
   isEnabled: boolean
-  /** True once the element's callback has been triggered by a prediction hit. Stays true until the element is reactivated or unregistered. */
+  /** Where the element is in its prediction lifecycle. The only stored lifecycle
+   * value: `isActive`, `isPredicted` and `isCallbackRunning` are derived from it. */
+  phase: ElementPhase
+  /** True once the element's callback has been triggered by a prediction hit (`phase !== "armed"`). Stays true until the element is reactivated or unregistered. */
   isPredicted: boolean
-  /** True while the callback is executing (between invocation and completion). The callback is awaited, so this stays true for async callbacks until they resolve or reject. */
+  /** True while the callback is executing (`phase === "running"`). The callback is awaited, so this stays true for async callbacks until they resolve or reject. */
   isCallbackRunning: boolean
   /** Number of times the callback has fired for this element. */
   hitCount: number
@@ -104,6 +107,14 @@ export type ForesightElementState = {
   /** Time in ms after which the callback can be fired again (Infinity = never). */
   reactivateAfter: number
 }
+
+/**
+ * Prediction lifecycle of a registered element.
+ * - `armed`: waiting for a prediction hit
+ * - `running`: callback is executing
+ * - `fired`: callback completed. Re-arms after `reactivateAfter`, or on `reactivate()`
+ */
+export type ElementPhase = "armed" | "running" | "fired"
 
 export type ForesightRegisterResult = ForesightElementState & {
   /** Function to unregister the element
