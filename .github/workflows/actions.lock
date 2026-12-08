@@ -8,33 +8,28 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'voidzero-dev/setup-vp@v1.22.0'
     '.github/workflows/labeler.yml':
-        - 'actions/labeler@v6.2.0'
+        - 'actions/labeler@v7.0.0'
     '.github/workflows/pullfrog.yml':
-        - 'actions/checkout@v6.1.0'
+        - 'actions/checkout@v7.0.1'
         - 'pullfrog/pullfrog@v0.1.171'
     '.github/workflows/release.yml':
         - 'actions/checkout@v7.0.1'
-        - 'changesets/action@v1.9.0'
+        - 'changesets/action@v2.1.2'
         - 'voidzero-dev/setup-vp@v1.22.0'
 dependencies:
-    'actions/checkout@v6.1.0':
-        ref: 'v6.1.0'
-        commit: 'sha1-d23441a48e516b6c34aea4fa41551a30e30af803'
-        owner_id: 44036562
-        repo_id: 197814629
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'actions/labeler@v6.2.0':
-        ref: 'v6.2.0'
-        commit: 'sha1-b8dd2d9be0f68b860e7dae5dae7d772984eacd6d'
+    'actions/labeler@v7.0.0':
+        ref: 'v7.0.0'
+        commit: 'sha1-bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13'
         owner_id: 44036562
         repo_id: 177139928
-    'changesets/action@v1.9.0':
-        ref: 'v1.9.0'
-        commit: 'sha1-a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d'
+    'changesets/action@v2.1.2':
+        ref: 'v2.1.2'
+        commit: 'sha1-ae32849d5ba541f9ae29e40e22a623bc13562f51'
         owner_id: 51163350
         repo_id: 202093906
     'pullfrog/pullfrog@v0.1.171':
