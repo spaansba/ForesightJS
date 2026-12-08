@@ -72,17 +72,39 @@ type ElementBounds = {
 
 ### ForesightRegisterResult
 
-What `ForesightManager.instance.register()` returns: the element's state at registration time plus control functions.
+What `ForesightManager.instance.register()` returns: control functions and snapshot accessors for the registered element.
 
 ```TS
-type ForesightRegisterResult = ForesightElementState & {
+type ForesightRegisterResult = {
   unregister: () => void
+  setOptions: (options: ForesightRegisterOptionsWithoutElement) => void
   subscribe: (listener: () => void) => () => void // logical state changes; returns an unsubscribe function
   getSnapshot: () => ForesightElementState // current state snapshot, stable reference across scrolls
   subscribeToBounds: (listener: () => void) => () => void // geometry changes (every scroll/resize tick)
   getBounds: () => ElementBounds // current geometry snapshot
 }
 ```
+
+### ForesightHandle
+
+What `createForesightHandle(options, manager?)` returns: a detachable, SSR-safe registration handle that can be created before a DOM element mounts and survive element swaps. Framework adapters build on this primitive.
+
+```TS
+type ForesightHandle = {
+  attach: (element: ForesightElement | null | undefined) => void
+  detach: (element?: ForesightElement) => void
+  setOptions: (
+    options:
+      | ForesightRegisterOptionsWithoutElement
+      | ((prev: ForesightRegisterOptionsWithoutElement) => ForesightRegisterOptionsWithoutElement)
+  ) => void
+  reactivate: () => void
+  subscribe: (listener: () => void) => () => void
+  getSnapshot: () => ForesightElementState // returns UNREGISTERED_SNAPSHOT while detached
+}
+```
+
+You can also use the `foresightOptions(options)` identity helper to define reusable, strongly typed registration option objects across frameworks.
 
 ### CallbackHitType
 

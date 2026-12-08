@@ -13,7 +13,7 @@ beforeEach(() => {
   unregisterSpy.mockClear()
   mockState.listeners = []
   mockState.lastCallbackWrapper = null
-  mockState.currentSnapshot = createUnregisteredSnapshot()
+  mockState.currentSnapshot = null
 })
 
 describe("ForesightDirective", () => {
@@ -103,7 +103,11 @@ describe("ForesightDirective", () => {
 
     expect(directive.state().status).toBe("idle")
 
-    mockState.currentSnapshot = { ...createUnregisteredSnapshot(), status: "succeeded" }
+    mockState.currentSnapshot = {
+      ...createUnregisteredSnapshot(),
+      isRegistered: true,
+      status: "succeeded",
+    }
     mockState.listeners.forEach(listener => listener())
 
     expect(directive.state().status).toBe("succeeded")

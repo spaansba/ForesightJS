@@ -29,16 +29,10 @@ export const createForesightHandle = (
   let currentElement: ForesightElement | null = null
   let registration: ForesightRegisterResult | null = null
   let unsubscribeRegistration: (() => void) | null = null
-  // Tracks whether the active registration has ever reported `isRegistered: true`,
-  // so we can distinguish a real external unregister (true -> false) from test mocks.
-  let wasRegistered = false
   const subscribers = new Set<() => void>()
 
   const getManager = (): ForesightManager => manager ?? ForesightManager.instance
   const forwardCallback: ForesightCallback = (...args) => currentOptions.callback(...args)
-
-  const isExternallyUnregistered = (): boolean =>
-    wasRegistered && !(registration?.getSnapshot().isRegistered ?? false)
 
   const notify = (): void => {
     for (const listener of subscribers) {
@@ -52,19 +46,14 @@ export const createForesightHandle = (
 
   const clearAttachment = (): void => {
     currentElement = null
-    wasRegistered = false
     unsubscribeRegistration?.()
     unsubscribeRegistration = null
     registration = null
   }
 
   const onRegistrationChange = (): void => {
-    if (registration) {
-      if (registration.getSnapshot().isRegistered) {
-        wasRegistered = true
-      } else if (wasRegistered) {
-        clearAttachment()
-      }
+    if (registration && !registration.getSnapshot().isRegistered) {
+      clearAttachment()
     }
     notify()
   }
@@ -83,19 +72,19 @@ export const createForesightHandle = (
       return
     }
 
-    const alreadyUnregistered = isExternallyUnregistered()
+    const wasRegistered = registration?.getSnapshot().isRegistered ?? false
     const prev = registration
     clearAttachment()
     prev?.unregister()
 
-    if (shouldNotify && !alreadyUnregistered) {
+    if (shouldNotify && wasRegistered) {
       notify()
     }
   }
 
   const attach = (element: ForesightElement | null | undefined): void => {
     const next = element ?? null
-    if (next === currentElement && (!next || !isExternallyUnregistered())) {
+    if (next === currentElement && (!next || registration?.getSnapshot().isRegistered)) {
       return
     }
 
@@ -113,7 +102,6 @@ export const createForesightHandle = (
       element: next,
       callback: forwardCallback,
     })
-    wasRegistered = registration.getSnapshot().isRegistered
     syncRegistrationSubscription()
     notify()
   }
@@ -149,10 +137,8 @@ export const createForesightHandle = (
   }
 
   const getSnapshot = (): ForesightElementState => {
-    if (!registration || isExternallyUnregistered()) {
-      return UNREGISTERED_SNAPSHOT
-    }
-    return registration.getSnapshot()
+    const snapshot = registration?.getSnapshot()
+    return snapshot?.isRegistered ? snapshot : UNREGISTERED_SNAPSHOT
   }
 
   return {

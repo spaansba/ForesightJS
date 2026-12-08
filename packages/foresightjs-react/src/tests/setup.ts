@@ -48,9 +48,9 @@ beforeEach(() => {
 
 vi.mock("js.foresight", async importOriginal => {
   const actual = await importOriginal<typeof import("js.foresight")>()
-  // Stable fallback snapshot: useSyncExternalStore requires getSnapshot to
-  // return a cached value between store updates.
-  const initialSnapshot = actual.createUnregisteredSnapshot()
+  // Stable default registered snapshot: useSyncExternalStore requires getSnapshot
+  // to return a cached value between store updates.
+  const registeredSnapshot = { ...actual.createUnregisteredSnapshot(), isRegistered: true }
 
   const mockInstance = {
     register: (opts: ForesightRegisterOptions) => {
@@ -78,7 +78,7 @@ vi.mock("js.foresight", async importOriginal => {
             mockState.listeners = mockState.listeners.filter(l => l !== fn)
           }
         },
-        getSnapshot: () => mockState.currentSnapshot ?? initialSnapshot,
+        getSnapshot: () => mockState.currentSnapshot ?? registeredSnapshot,
         subscribeToBounds: (fn: () => void) => {
           mockState.boundsListeners.push(fn)
 

@@ -29,7 +29,7 @@ beforeEach(() => {
   unregisterSpy.mockClear()
   mockState.listeners = []
   mockState.lastCallbackWrapper = null
-  mockState.currentSnapshot = createUnregisteredSnapshot()
+  mockState.currentSnapshot = null
 })
 
 describe("ForesightService", () => {
@@ -40,7 +40,7 @@ describe("ForesightService", () => {
 
     expect(registerSpy).toHaveBeenCalledTimes(1)
     expect(registerSpy.mock.calls[0][0].element).toBe(element)
-    expect(registration.state().isRegistered).toBe(false)
+    expect(registration.state().isRegistered).toBe(true)
 
     registration.unregister()
 
@@ -51,7 +51,11 @@ describe("ForesightService", () => {
     const service = createService()
     const registration = service.register(document.createElement("button"), { callback: vi.fn() })
 
-    mockState.currentSnapshot = { ...createUnregisteredSnapshot(), status: "succeeded" }
+    mockState.currentSnapshot = {
+      ...createUnregisteredSnapshot(),
+      isRegistered: true,
+      status: "succeeded",
+    }
     mockState.listeners.forEach(listener => listener())
 
     expect(registration.state().status).toBe("succeeded")
@@ -120,7 +124,11 @@ describe("ForesightService", () => {
     const registration = service.register(document.createElement("button"), { callback: vi.fn() })
 
     run.mockClear()
-    mockState.currentSnapshot = { ...createUnregisteredSnapshot(), status: "succeeded" }
+    mockState.currentSnapshot = {
+      ...createUnregisteredSnapshot(),
+      isRegistered: true,
+      status: "succeeded",
+    }
     mockState.listeners.forEach(listener => listener())
 
     expect(run).toHaveBeenCalledTimes(1)

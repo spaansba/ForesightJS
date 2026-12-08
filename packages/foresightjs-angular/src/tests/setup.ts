@@ -36,6 +36,7 @@ export const addEventListenerSpy =
 
 vi.mock("js.foresight", async importOriginal => {
   const actual = await importOriginal<typeof import("js.foresight")>()
+  const registeredSnapshot = { ...actual.createUnregisteredSnapshot(), isRegistered: true }
 
   const mockInstance = {
     register: (opts: ForesightRegisterOptions) => {
@@ -65,7 +66,7 @@ vi.mock("js.foresight", async importOriginal => {
             mockState.listeners = mockState.listeners.filter(l => l !== fn)
           }
         },
-        getSnapshot: () => mockState.currentSnapshot ?? actual.createUnregisteredSnapshot(),
+        getSnapshot: () => mockState.currentSnapshot ?? registeredSnapshot,
       }
     },
     addEventListener: addEventListenerSpy,
