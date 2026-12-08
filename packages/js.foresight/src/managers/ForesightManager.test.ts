@@ -1369,11 +1369,27 @@ describe("ForesightManager", () => {
       await settle()
 
       await detach(element)
-      await reattach(element)
-      expect(state().isActive).toBe(false)
+      expect(state()).toMatchObject({ isParked: true, isActive: false })
 
-      await vi.advanceTimersByTimeAsync(5000)
+      await reattach(element)
+      await vi.advanceTimersByTimeAsync(4000)
+      expect(state()).toMatchObject({ isParked: false, isActive: false })
+
+      await vi.advanceTimersByTimeAsync(1000)
       expect(state()).toMatchObject({ isActive: true, isPredicted: false })
+    })
+
+    it("does not reactivate or fire an element detached during its cooldown", async () => {
+      const { element, callback, state } = setup({ reactivateAfter: 1000 })
+      await hover(element)
+      await settle()
+
+      await detach(element)
+      await vi.advanceTimersByTimeAsync(1000)
+      await hover(element)
+
+      expect(callback).toHaveBeenCalledTimes(1)
+      expect(state()).toMatchObject({ isParked: true, isActive: false })
     })
   })
 })
