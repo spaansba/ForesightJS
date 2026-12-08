@@ -64,7 +64,7 @@
     "@angular/platform-server": "^22.2.6",
     "js.foresight": "workspace:*",
     "ng-packagr": "^22.2.6",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.2",
     "vite-plus": "catalog:"
   }
 }
