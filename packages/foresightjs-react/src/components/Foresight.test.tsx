@@ -217,5 +217,20 @@ describe("Foresight", () => {
       expect(callbackRef).toHaveBeenCalledWith(button)
       expect(registerSpy.mock.calls[0][0].element).toBe(button)
     })
+
+    it("runs a consumer callback ref cleanup instead of calling it with null", () => {
+      const cleanup = vi.fn()
+      const callbackRef = vi.fn(() => cleanup)
+      const { unmount } = render(
+        <Foresight as="button" ref={callbackRef} callback={vi.fn()}>
+          Checkout
+        </Foresight>
+      )
+
+      unmount()
+      expect(cleanup).toHaveBeenCalledTimes(1)
+      expect(callbackRef).not.toHaveBeenCalledWith(null)
+      expect(unregisterSpy).toHaveBeenCalledTimes(1)
+    })
   })
 })
