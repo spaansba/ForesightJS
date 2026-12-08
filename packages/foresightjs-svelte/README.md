@@ -1,8 +1,8 @@
 # @foresightjs/svelte
 
-[![npm version](https://img.shields.io/npm/v/@foresightjs/svelte?style=flat&logo=npm&logoColor=white&colorA=000000&colorB=000000)](https://www.npmjs.com/package/@foresightjs/svelte)
-[![npm downloads](https://img.shields.io/npm/dt/@foresightjs/svelte?style=flat&logo=npm&logoColor=white&colorA=000000&colorB=000000)](https://www.npmjs.com/package/@foresightjs/svelte)
-[![core downloads](https://img.shields.io/npm/dt/js.foresight?label=core%20downloads&style=flat&logo=npm&logoColor=white&colorA=000000&colorB=000000)](https://www.npmjs.com/package/js.foresight)
+[![npm version](https://img.shields.io/npm/v/@foresightjs/svelte?style=flat&colorA=000000&colorB=000000)](https://www.npmjs.com/package/@foresightjs/svelte)
+[![npm downloads](https://img.shields.io/npm/dt/@foresightjs/svelte?style=flat&colorA=000000&colorB=000000)](https://www.npmjs.com/package/@foresightjs/svelte)
+[![core downloads](https://img.shields.io/npm/dt/js.foresight?label=core%20downloads&style=flat&colorA=000000&colorB=000000)](https://www.npmjs.com/package/js.foresight)
 
 Official Svelte 5 bindings for [ForesightJS](https://foresightjs.com/), a lightweight library that predicts user intent (mouse trajectory, keyboard navigation, scroll, touch) to trigger callbacks like prefetching _before_ the user interacts.
 

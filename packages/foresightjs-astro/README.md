@@ -1,7 +1,7 @@
 # @foresightjs/astro
 
-[![npm downloads](https://img.shields.io/npm/dt/@foresightjs/astro?style=flat&logo=npm&logoColor=white&colorA=000000&colorB=000000)](https://www.npmjs.com/package/@foresightjs/astro)
-[![core downloads](https://img.shields.io/npm/dt/js.foresight?label=core%20downloads&style=flat&logo=npm&logoColor=white&colorA=000000&colorB=000000)](https://www.npmjs.com/package/js.foresight)
+[![npm downloads](https://img.shields.io/npm/dt/@foresightjs/astro?style=flat&colorA=000000&colorB=000000)](https://www.npmjs.com/package/@foresightjs/astro)
+[![core downloads](https://img.shields.io/npm/dt/js.foresight?label=core%20downloads&style=flat&colorA=000000&colorB=000000)](https://www.npmjs.com/package/js.foresight)
 
 Astro integration for [ForesightJS](https://foresightjs.com/). Prefetches pages when user intent is _predicted_ (mouse trajectory, tab navigation, scroll direction) instead of reacting to hover or viewport entry. Earlier than `hover`, far less wasteful than `viewport` or `load`.
 
