@@ -1,14 +1,14 @@
 import { defineComponent, h, nextTick, type PropType } from "vue"
 import { mount } from "@vue/test-utils"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
-import { mockState, registerSpy, replaceElementOptionsSpy, unregisterSpy } from "../tests/setup"
+import { mockState, registerSpy, setOptionsSpy, unregisterSpy } from "../tests/setup"
 import { emitSnapshot } from "../tests/helpers"
 import type { ForesightSlotProps } from "../types"
 import Foresight from "./Foresight.vue"
 
 beforeEach(() => {
   registerSpy.mockClear()
-  replaceElementOptionsSpy.mockClear()
+  setOptionsSpy.mockClear()
   unregisterSpy.mockClear()
   mockState.listeners = []
   mockState.lastCallbackWrapper = null
@@ -29,11 +29,11 @@ const List = defineComponent({
           Foresight,
           { key: item.id, foresightName: item.label, callback: vi.fn() },
           {
-            default: ({ elementRef, isPredicted }: ForesightSlotProps) =>
+            default: ({ elementRef, status }: ForesightSlotProps) =>
               h(
                 "button",
                 { ref: elementRef, "data-testid": `el-${item.id}` },
-                isPredicted ? "hot" : "cold"
+                status === "succeeded" ? "hot" : "cold"
               ),
           }
         )
@@ -97,7 +97,7 @@ describe("Foresight", () => {
     await nextTick()
     expect(wrapper.get('[data-testid="el-1"]').text()).toBe("cold")
 
-    await emitSnapshot({ isPredicted: true })
+    await emitSnapshot({ status: "succeeded" })
 
     expect(wrapper.get('[data-testid="el-1"]').text()).toBe("hot")
   })
@@ -116,7 +116,7 @@ describe("Foresight", () => {
 
     expect(registerSpy).not.toHaveBeenCalled()
     expect(unregisterSpy).not.toHaveBeenCalled()
-    expect(replaceElementOptionsSpy.mock.calls.at(-1)?.[1].name).toBe("renamed")
+    expect(setOptionsSpy.mock.calls.at(-1)?.[1].name).toBe("renamed")
   })
 
   describe("as form", () => {
@@ -165,14 +165,15 @@ describe("Foresight", () => {
         props: { as: "button", callback: vi.fn() },
         attrs: { "data-testid": "btn" },
         slots: {
-          default: ({ isPredicted }: ForesightSlotProps) => h("span", isPredicted ? "hot" : "cold"),
+          default: ({ status }: ForesightSlotProps) =>
+            h("span", status === "succeeded" ? "hot" : "cold"),
         },
         attachTo: document.body,
       })
       await nextTick()
       expect(wrapper.get('[data-testid="btn"]').text()).toBe("cold")
 
-      await emitSnapshot({ isPredicted: true })
+      await emitSnapshot({ status: "succeeded" })
 
       expect(wrapper.get('[data-testid="btn"]').text()).toBe("hot")
     })

@@ -8,7 +8,7 @@ import {
 } from "js.foresight"
 
 const NOOP_SUBSCRIBE = () => () => {}
-const INITIAL_SNAPSHOT = createUnregisteredSnapshot(false)
+const INITIAL_SNAPSHOT = createUnregisteredSnapshot()
 const GET_INITIAL_SNAPSHOT = () => INITIAL_SNAPSHOT
 
 // Pass null to opt out of state-driven re-renders without breaking hook order.

@@ -38,7 +38,7 @@ import { clampCount } from "../../shared/demo"
             #f="foresight"
             class="flex items-center justify-center size-10 text-xs font-medium border"
             [class]="
-              f.state().isPredicted
+              f.state().status !== 'idle'
                 ? 'bg-emerald-500 text-white border-emerald-600'
                 : 'bg-white text-gray-700 border-gray-300'
             "

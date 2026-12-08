@@ -8,28 +8,24 @@ import type {
   HitSlop,
 } from "../types/types"
 import { normalizeHitSlop } from "./rectAndHitSlop"
-import { canBeActive } from "./canBeActive"
+import { deriveState, type ElementInputs } from "./elementState"
 
 const EMPTY_META = Object.freeze({}) as ForesightMeta
 
-const createBaseElementState = (isLimitedConnection: boolean): ForesightElementState => {
+const createBaseInputs = (): ElementInputs => {
   return {
     id: "",
     name: "",
     meta: EMPTY_META,
     // Fresh object per call - Vue wraps the snapshot reactively.
     hitSlop: { top: 0, left: 0, right: 0, bottom: 0 },
-    isLimitedConnection,
     isIntersectingWithViewport: false,
     isRegistered: false,
-    isActive: false,
     isParked: false,
     isEnabled: false,
-    isPredicted: false,
-    isCallbackRunning: false,
+    status: "idle",
     hitCount: 0,
     durationMs: undefined,
-    status: undefined,
     error: null,
     reactivateAfter: DEFAULT_REACTIVATE_AFTER,
   }
@@ -37,7 +33,7 @@ const createBaseElementState = (isLimitedConnection: boolean): ForesightElementS
 
 /**
  * Fills every omitted registration option with its default. Shared by
- * registration and {@link ForesightManager.replaceElementOptions} so both agree
+ * registration and `setOptions` so both agree
  * on what an omitted option means.
  */
 export const resolveElementOptions = (
@@ -73,17 +69,20 @@ export const createElementInternal = (
     enabled: isEnabled,
   } = resolveElementOptions(options, defaultHitSlop)
 
-  const state: ForesightElementState = {
-    ...createBaseElementState(isLimitedConnection),
-    id,
-    name,
-    meta,
-    hitSlop,
-    isRegistered: true,
-    isActive: canBeActive({ isEnabled, isLimitedConnection, isParked: false }),
-    isEnabled,
-    reactivateAfter,
-  }
+  const state = deriveState(
+    {
+      ...createBaseInputs(),
+      id,
+      name,
+      meta,
+      hitSlop,
+      isRegistered: true,
+      isParked: !element.isConnected,
+      isEnabled,
+      reactivateAfter,
+    },
+    isLimitedConnection
+  )
 
   return {
     state,
@@ -98,22 +97,14 @@ export const createElementInternal = (
     reactivateTimeoutId: undefined,
     subscribers: undefined,
     boundsSubscribers: undefined,
+    handle: undefined,
   }
 }
 
 /**
- * Snapshot of the flat state shape for an element that is not (yet) tracked by the
- * manager. Reuses the same fields as a registered element so consumers don't need
- * to special-case `null`.
- *
- * Used in two situations:
- * 1. The manager refuses to register the element (touch device, limited connection,
- *    etc.) - pass `isLimitedConnection` to reflect that.
- * 2. Framework wrappers (React, Vue, Angular) need an initial snapshot before `register()`
- *    has run. `register()` requires a real DOM element, which only exists after
- *    the consumer's first render commits, so the wrapper returns this snapshot
- *    during that brief window. Pass `isLimitedConnection: false` for this case.
+ * State snapshot for an element that is not registered. Framework integrations
+ * use it before `register()` has run and after the element is unregistered, so
+ * consumers never have to special-case `null`.
  */
-export const createUnregisteredSnapshot = (isLimitedConnection: boolean): ForesightElementState => {
-  return createBaseElementState(isLimitedConnection)
-}
+export const createUnregisteredSnapshot = (): ForesightElementState =>
+  deriveState(createBaseInputs(), false)

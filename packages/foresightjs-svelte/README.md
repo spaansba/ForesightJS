@@ -59,7 +59,7 @@ Need the element's state? Use `useForesight`:
 </script>
 
 <a href="/about" {@attach about.attach}>
-  {about.state.isPredicted ? "Predicted" : "About"}
+  {about.state.status !== "idle" ? "Predicted" : "About"}
 </a>
 ```
 

@@ -2,19 +2,13 @@ import { defineComponent, h, nextTick, reactive, ref } from "vue"
 import { mount } from "@vue/test-utils"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createUnregisteredSnapshot, type ForesightCallback } from "js.foresight"
-import {
-  mockState,
-  registerSpy,
-  replaceElementOptionsSpy,
-  unregisterSpy,
-  HOVER_CONTEXT,
-} from "../tests/setup"
+import { mockState, registerSpy, setOptionsSpy, unregisterSpy, HOVER_CONTEXT } from "../tests/setup"
 import type { ForesightOptions } from "../types"
 import { useForesight } from "./useForesight"
 
 beforeEach(() => {
   registerSpy.mockClear()
-  replaceElementOptionsSpy.mockClear()
+  setOptionsSpy.mockClear()
   unregisterSpy.mockClear()
   mockState.listeners = []
   mockState.lastCallbackWrapper = null
@@ -138,7 +132,7 @@ describe("useForesight", () => {
     mount(Component, { attachTo: document.body })
     await nextTick()
 
-    const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
+    const fired = { ...createUnregisteredSnapshot(), status: "succeeded" as const }
     mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(cb).toHaveBeenCalledWith(fired, HOVER_CONTEXT)
@@ -170,7 +164,7 @@ describe("useForesight", () => {
         return h("button", {
           ref: this.elementRef,
           "data-testid": "el",
-          "data-predicted": this.isPredicted,
+          "data-status": this.status,
         })
       },
     })
@@ -178,13 +172,13 @@ describe("useForesight", () => {
     const wrapper = mount(Component, { attachTo: document.body })
     await nextTick()
 
-    expect(wrapper.get("[data-testid=el]").attributes("data-predicted")).toBe("false")
+    expect(wrapper.get("[data-testid=el]").attributes("data-status")).toBe("idle")
 
-    mockState.currentSnapshot = { ...createUnregisteredSnapshot(false), isPredicted: true }
+    mockState.currentSnapshot = { ...createUnregisteredSnapshot(), status: "succeeded" }
     mockState.listeners.forEach(l => l())
     await nextTick()
 
-    expect(wrapper.get("[data-testid=el]").attributes("data-predicted")).toBe("true")
+    expect(wrapper.get("[data-testid=el]").attributes("data-status")).toBe("succeeded")
   })
 
   it("forwards the latest callback (no stale closure)", async () => {
@@ -213,7 +207,7 @@ describe("useForesight", () => {
     await nextTick()
     await nextTick()
 
-    const fired = { ...createUnregisteredSnapshot(false), isPredicted: true }
+    const fired = { ...createUnregisteredSnapshot(), status: "succeeded" as const }
     mockState.lastCallbackWrapper?.(fired, HOVER_CONTEXT)
 
     expect(cb1).not.toHaveBeenCalled()
@@ -244,9 +238,8 @@ describe("useForesight", () => {
     await nextTick()
     await nextTick()
 
-    expect(replaceElementOptionsSpy).toHaveBeenCalled()
-    const lastCall =
-      replaceElementOptionsSpy.mock.calls[replaceElementOptionsSpy.mock.calls.length - 1]
+    expect(setOptionsSpy).toHaveBeenCalled()
+    const lastCall = setOptionsSpy.mock.calls[setOptionsSpy.mock.calls.length - 1]
     expect(lastCall?.[1].name).toBe("second")
     expect(unregisterSpy).not.toHaveBeenCalled()
   })
@@ -276,9 +269,8 @@ describe("useForesight", () => {
     await nextTick()
     await nextTick()
 
-    expect(replaceElementOptionsSpy).toHaveBeenCalled()
-    const lastCall =
-      replaceElementOptionsSpy.mock.calls[replaceElementOptionsSpy.mock.calls.length - 1]
+    expect(setOptionsSpy).toHaveBeenCalled()
+    const lastCall = setOptionsSpy.mock.calls[setOptionsSpy.mock.calls.length - 1]
     expect(lastCall?.[1].hitSlop).toBe(50)
     expect(unregisterSpy).not.toHaveBeenCalled()
   })
@@ -405,7 +397,7 @@ describe("useForesight", () => {
       await nextTick()
 
       expect(unregisterSpy).not.toHaveBeenCalled()
-      const lastCall = replaceElementOptionsSpy.mock.calls.at(-1)
+      const lastCall = setOptionsSpy.mock.calls.at(-1)
       expect(lastCall?.[1].enabled).toBe(false)
     })
 
@@ -428,14 +420,14 @@ describe("useForesight", () => {
       mount(Component, { attachTo: document.body })
       await nextTick()
       expect(registerSpy).toHaveBeenCalledTimes(1)
-      replaceElementOptionsSpy.mockClear()
+      setOptionsSpy.mockClear()
 
       options.value.enabled = false
       await nextTick()
       await nextTick()
 
       expect(unregisterSpy).not.toHaveBeenCalled()
-      const lastCall = replaceElementOptionsSpy.mock.calls.at(-1)
+      const lastCall = setOptionsSpy.mock.calls.at(-1)
       expect(lastCall?.[1].enabled).toBe(false)
     })
 
@@ -458,14 +450,14 @@ describe("useForesight", () => {
       mount(Component, { attachTo: document.body })
       await nextTick()
       expect(registerSpy).toHaveBeenCalledTimes(1)
-      replaceElementOptionsSpy.mockClear()
+      setOptionsSpy.mockClear()
 
       options.enabled = false
       await nextTick()
       await nextTick()
 
       expect(unregisterSpy).not.toHaveBeenCalled()
-      const lastCall = replaceElementOptionsSpy.mock.calls.at(-1)
+      const lastCall = setOptionsSpy.mock.calls.at(-1)
       expect(lastCall?.[1].enabled).toBe(false)
     })
 
@@ -495,7 +487,7 @@ describe("useForesight", () => {
       await nextTick()
 
       expect(registerSpy).toHaveBeenCalledTimes(1)
-      const lastCall = replaceElementOptionsSpy.mock.calls.at(-1)
+      const lastCall = setOptionsSpy.mock.calls.at(-1)
       expect(lastCall?.[1].enabled).toBe(true)
     })
   })

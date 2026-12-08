@@ -57,8 +57,8 @@ interface CallbackCompletedPayload extends PayloadBase {
   elapsed: string
   name: string
   hitType: CallbackHitType
-  status: "success" | "error" | undefined
-  errorMessage: string | undefined | null
+  status: "succeeded" | "failed"
+  errorMessage: string | null
   state: ForesightElementState
   wasLastActiveElement: boolean
   meta: ForesightMeta
@@ -205,8 +205,8 @@ export const safeSerializeEventData = <K extends keyof ForesightEventMap>(
           elapsed: elapsed,
           localizedTimestamp: new Date(event.timestamp).toLocaleTimeString(),
           logId: logId,
-          status: event.state.status,
-          errorMessage: event.state.error,
+          status: event.status,
+          errorMessage: event.errorMessage,
           summary: `${event.state.name} - ${elapsed}`,
         }
       }

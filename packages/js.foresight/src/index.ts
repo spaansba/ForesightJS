@@ -7,6 +7,7 @@ export type {
   ForesightElement,
   ForesightElementState,
   ElementBounds,
+  ElementStatus,
   ForesightRegisterResult,
   UpdateForsightManagerSettings,
   ForesightManagerSettings,

@@ -79,7 +79,7 @@ Touch devices have no continuous cursor, so prediction works differently. The `t
 
 1. **Registration**: `ForesightManager.instance.register({ element, callback })` adds the element to the internal Map
 2. **Callback Execution**: When user intent is detected, element's callback function triggers
-3. **Deactivation**: `isPredicted` set to `true` and the element becomes inactive after callback execution
+3. **Deactivation**: `status` goes `"running"` while the callback executes, then `"succeeded"` or `"failed"`
 4. **Reactivation Wait**: Element remains inactive for `reactivateAfter` duration (defaults to infinity)
 5. **Reactivation**: Element becomes active again after duration elapses
 

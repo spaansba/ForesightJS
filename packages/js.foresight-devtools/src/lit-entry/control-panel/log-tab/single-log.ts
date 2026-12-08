@@ -53,7 +53,7 @@ export class SingleLog extends LitElement {
 
   protected willUpdate(changed: PropertyValues<this>) {
     if (changed.has("log")) {
-      this.error = this.log.type === "callbackCompleted" && this.log.status === "error"
+      this.error = this.log.type === "callbackCompleted" && this.log.status === "failed"
     }
   }
 

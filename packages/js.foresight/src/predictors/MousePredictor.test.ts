@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vite-plus/test"
 import { MousePredictor } from "./MousePredictor"
-import { isScannable } from "../helpers/isScannable"
+import { isScannable } from "../helpers/elementState"
 import type { ForesightModuleDependencies } from "../core/BaseForesightModule"
 import type {
   ForesightElement,
@@ -14,8 +14,8 @@ const createInternalEntry = (id: string, expandedRect: Rect): ForesightElementIn
   ({
     state: {
       id,
+      status: "idle",
       isActive: true,
-      isPredicted: false,
       isIntersectingWithViewport: true,
     },
     bounds: { expandedRect },

@@ -61,7 +61,7 @@ function PrefetchButton() {
 }
 ```
 
-See [registration options](./configuration/registration-options.md) for the full list. The hook also returns the element's reactive prediction state (`isPredicted`, `isActive`, …); read about it in [useForesight](./useForesight.md#reactive-state).
+See [registration options](./configuration/registration-options.md) for the full list. The hook also returns the element's reactive prediction state (`status`, `isActive`, …); read about it in [useForesight](./useForesight.md#reactive-state).
 
 ## Development Tools
 

@@ -2,6 +2,7 @@ import type {
   DeviceStrategyChangedEvent,
   ForesightElement,
   ForesightElementState,
+  ManagerSettingsChangedEvent,
 } from "js.foresight"
 import { LitElement, html, css } from "lit"
 import { customElement, property, state } from "lit/decorators.js"
@@ -118,20 +119,29 @@ export class SingleElement extends LitElement {
   @property() onToggle: ((elementId: string) => void) | undefined
 
   @state() private currentDeviceStrategy: string = "mouse"
+  @state() private isLimitedConnection: boolean = false
   private _abortController: AbortController | null = null
   connectedCallback() {
     super.connectedCallback()
     this._abortController = new AbortController()
     const { signal } = this._abortController
 
-    // Initialize current device strategy
-    this.currentDeviceStrategy = ForesightManager.instance.getManagerData.currentDeviceStrategy
+    const managerData = ForesightManager.instance.getManagerData
+    this.currentDeviceStrategy = managerData.currentDeviceStrategy
+    this.isLimitedConnection = managerData.isLimitedConnection
 
-    // Listen for device strategy changes
     ForesightManager.instance.addEventListener(
       "deviceStrategyChanged",
       (e: DeviceStrategyChangedEvent) => {
         this.currentDeviceStrategy = e.newStrategy
+      },
+      { signal }
+    )
+
+    ForesightManager.instance.addEventListener(
+      "managerSettingsChanged",
+      (e: ManagerSettingsChangedEvent) => {
+        this.isLimitedConnection = e.managerData.isLimitedConnection
       },
       { signal }
     )
@@ -144,7 +154,7 @@ export class SingleElement extends LitElement {
   }
 
   private getInactiveReasons(): { label: string; description: string }[] {
-    const { isEnabled, isParked, isLimitedConnection, isActive, isPredicted } = this.state
+    const { isEnabled, isParked, status } = this.state
     const reasons: { label: string; description: string }[] = []
 
     if (!isEnabled) {
@@ -161,16 +171,16 @@ export class SingleElement extends LitElement {
       })
     }
 
-    if (isLimitedConnection) {
+    if (this.isLimitedConnection) {
       reasons.push({
-        label: "slow-net",
+        label: "limited",
         description: "Save-Data is on or the connection is below minimumConnectionType",
       })
     }
 
-    if (isEnabled && !isParked && !isLimitedConnection && !isActive && isPredicted) {
+    if (status === "succeeded" || status === "failed") {
       reasons.push({
-        label: "fired",
+        label: status,
         description: "Callback already ran. Comes back after reactivateAfter (never by default)",
       })
     }
@@ -179,7 +189,7 @@ export class SingleElement extends LitElement {
   }
 
   private getStatus(): "running" | "live" | "offscreen" | "inactive" {
-    if (this.state.isCallbackRunning) {
+    if (this.state.status === "running") {
       return "running"
     }
 
@@ -208,7 +218,7 @@ export class SingleElement extends LitElement {
       return ""
     }
 
-    return JSON.stringify({ ...this.state, status: this.getStatusText() }, null, 2)
+    return JSON.stringify({ ...this.state, summary: this.getStatusText() }, null, 2)
   }
 
   private handleUnregister = (e: MouseEvent) => {

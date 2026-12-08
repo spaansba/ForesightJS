@@ -44,18 +44,15 @@ type ForesightElementState = {
   name: string // name visible in the devtools
   meta: ForesightMeta
   hitSlop: Exclude<HitSlop, number> // normalized hit slop applied to this element
-  isLimitedConnection: boolean
   isIntersectingWithViewport: boolean
   isRegistered: boolean
   isActive: boolean
   isParked: boolean // detached from the DOM, kept registered but inactive until it reconnects
   isEnabled: boolean
-  isPredicted: boolean
-  isCallbackRunning: boolean
+  status: "idle" | "running" | "succeeded" | "failed" // prediction lifecycle
   hitCount: number
   durationMs: number | undefined // duration of the most recent callback run
-  status: "error" | "success" | undefined // status of the most recent callback
-  error: string | null
+  error: string | null // error of the most recent callback run
   reactivateAfter: number
 }
 ```
@@ -117,6 +114,7 @@ type ForesightManagerData = {
   registeredElements: ReadonlyMap<ForesightElement, ForesightElementState> // See above for ForesightElementState
   globalSettings: Readonly<ForesightManagerSettings> // See configuration for global settings
   currentDeviceStrategy: CurrentDeviceStrategy
+  isLimitedConnection: boolean
 }
 ```
 

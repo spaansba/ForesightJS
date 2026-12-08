@@ -92,7 +92,7 @@ The directive exports itself as `foresight`:
 
 ```html
 <button [fsForesight]="prefetch" #foresight="foresight">
-  {{ foresight.state().isCallbackRunning ? "Prefetching" : "Checkout" }}
+  {{ foresight.state().status === "running" ? "Prefetching" : "Checkout" }}
 </button>
 ```
 

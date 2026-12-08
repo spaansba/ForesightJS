@@ -101,7 +101,7 @@ const astroResults = registerForesight(element, {
     expectTypeOf(state.meta.href).toEqualTypeOf<string>()
   },
 })
-expectTypeOf(astroResults[0].meta).toEqualTypeOf<AppMeta>()
+expectTypeOf(astroResults[0].getSnapshot().meta).toEqualTypeOf<AppMeta>()
 
 type ElementPayloads = Extract<SerializedEventData, { meta: unknown }>
 expectTypeOf<ElementPayloads["meta"]>().toEqualTypeOf<AppMeta>()
