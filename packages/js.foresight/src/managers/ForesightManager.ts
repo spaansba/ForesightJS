@@ -3,8 +3,8 @@ import { areRectsEqual, getExpandedRect, normalizeHitSlop } from "../helpers/rec
 import { isDeepEqual } from "../helpers/isDeepEqual"
 import { hasConnectionLimitations, userUsesTouchDevice } from "../helpers/shouldRegister"
 import {
+  UNREGISTERED_SNAPSHOT,
   createElementInternal,
-  createUnregisteredSnapshot,
   resolveElementOptions,
 } from "../helpers/createInitialState"
 import { applyDataAttributes, removeDataAttributes } from "../helpers/dataAttributes"
@@ -41,8 +41,6 @@ import type { Predictor, PredictorContext } from "../predictors/types"
 import { startDesktopPredictor } from "../predictors/DesktopPredictor"
 import { startViewportPredictor } from "../predictors/ViewportPredictor"
 import { startTouchStartPredictor } from "../predictors/TouchStartPredictor"
-
-const UNREGISTERED_STATE = createUnregisteredSnapshot()
 
 const startPredictor = (
   strategy: CurrentDeviceStrategy,
@@ -257,7 +255,7 @@ export class ForesightManager {
     }
 
     this.unmeasuredElements.add(entry)
-    this.applyStateEffects(entry, UNREGISTERED_STATE, entry.state)
+    this.applyStateEffects(entry, UNREGISTERED_SNAPSHOT, entry.state)
 
     this.eventEmitter.emit({
       type: "elementRegistered",

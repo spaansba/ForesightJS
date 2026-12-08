@@ -39,7 +39,11 @@ export const useForesight = (options: MaybeRefOrGetter<ForesightOptions>): Fores
   })
 
   const elementRef = (el: MaybeElement) => {
-    handle.attach(resolveElement(el))
+    const resolved = resolveElement(el)
+    if (resolved) {
+      handle.setOptions(toValue(options))
+    }
+    handle.attach(resolved)
   }
 
   // Patch options (incl. enabled) on change. Deep so in-place mutations of a

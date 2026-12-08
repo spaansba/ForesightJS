@@ -2,15 +2,15 @@ import { Injectable, NgZone, PLATFORM_ID, inject, signal } from "@angular/core"
 import { isPlatformBrowser } from "@angular/common"
 import {
   ForesightManager,
+  UNREGISTERED_SNAPSHOT,
   createForesightHandle,
-  createUnregisteredSnapshot,
   type ForesightElementState,
   type ForesightEvent,
   type ForesightEventMap,
 } from "js.foresight"
 import type { ForesightOptions, ForesightRegistration } from "../types"
 
-export const UNREGISTERED_STATE: Readonly<ForesightElementState> = createUnregisteredSnapshot()
+export const UNREGISTERED_STATE: Readonly<ForesightElementState> = UNREGISTERED_SNAPSHOT
 
 @Injectable({ providedIn: "root" })
 export class ForesightService {

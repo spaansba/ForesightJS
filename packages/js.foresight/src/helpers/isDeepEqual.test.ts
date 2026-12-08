@@ -31,9 +31,14 @@ describe("isDeepEqual", () => {
     class Point {
       constructor(public x: number) {}
     }
+    class OtherPoint {
+      constructor(public x: number) {}
+    }
 
     expect(isDeepEqual(new Date(1000), new Date(1000))).toBe(true)
     expect(isDeepEqual(new Date(1000), new Date(2000))).toBe(false)
+    expect(isDeepEqual(new Date(NaN), new Date(NaN))).toBe(true)
+    expect(isDeepEqual(new Date(NaN), new Date(0))).toBe(false)
     expect(isDeepEqual(/abc/gi, /abc/gi)).toBe(true)
     expect(isDeepEqual(/abc/g, /abc/i)).toBe(false)
     expect(isDeepEqual(new Map([[1, { a: 2 }]]), new Map([[1, { a: 2 }]]))).toBe(true)
@@ -42,6 +47,23 @@ describe("isDeepEqual", () => {
     expect(isDeepEqual(new Set([1, 2]), new Set([1, 3]))).toBe(false)
     expect(isDeepEqual(new Point(1), new Point(1))).toBe(true)
     expect(isDeepEqual(new Point(1), new Point(2))).toBe(false)
+    expect(isDeepEqual(new Point(1), new OtherPoint(1))).toBe(false)
+    expect(isDeepEqual(new Point(1), { x: 1 })).toBe(false)
+  })
+
+  it("rejects mismatched built-in types against plain objects and each other", () => {
+    expect(isDeepEqual(new Date(1000), {})).toBe(false)
+    expect(isDeepEqual(/abc/, {})).toBe(false)
+    expect(isDeepEqual(new Map([[1, 2]]), {})).toBe(false)
+    expect(isDeepEqual(new Set([1, 2]), {})).toBe(false)
+    expect(isDeepEqual(new Date(1000), /abc/)).toBe(false)
+    expect(isDeepEqual(new Map(), new Set())).toBe(false)
+  })
+
+  it("handles shared non-circular references (DAGs) accurately", () => {
+    const shared = { n: 1 }
+    expect(isDeepEqual([shared, shared], [{ n: 1 }, { n: 1 }])).toBe(true)
+    expect(isDeepEqual({ a: shared, b: shared }, { a: { n: 1 }, b: { n: 2 } })).toBe(false)
   })
 
   it("handles circular references without infinite recursion", () => {

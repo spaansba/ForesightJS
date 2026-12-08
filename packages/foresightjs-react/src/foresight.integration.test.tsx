@@ -85,6 +85,58 @@ describe("against the real ForesightManager", () => {
     unmount()
   })
 
+  it("does not loop on inline circular meta, class instances, or hitSlop objects while reading state", () => {
+    class Point {
+      constructor(public x: number) {}
+    }
+    const circular = () => {
+      const obj: { v: number; self?: unknown } = { v: 1 }
+      obj.self = obj
+      return obj
+    }
+
+    const InlineComplex = () => {
+      const { elementRef, isRegistered, hitSlop } = useForesight<HTMLButtonElement>({
+        callback: () => {},
+        hitSlop: { top: 1, left: 2, right: 3, bottom: 4 },
+        meta: { point: new Point(1), loop: circular() },
+      })
+
+      return <button ref={elementRef}>{`${isRegistered}:${hitSlop.top}`}</button>
+    }
+
+    const { container, rerender, unmount } = render(<InlineComplex />)
+    const element = container.querySelector("button")!
+    const snapshot = registeredElements.get(element)
+    expect(container.textContent).toBe("true:1")
+
+    rerender(<InlineComplex />)
+    expect(registeredElements.get(element)).toBe(snapshot)
+    unmount()
+  })
+
+  it("does not re-render when only elementRef is read even as manager state changes", () => {
+    let renders = 0
+    const RefOnly = () => {
+      renders++
+      const { elementRef } = useForesight<HTMLButtonElement>({
+        callback: () => {},
+        name: "ref-only",
+      })
+
+      return <button ref={elementRef} />
+    }
+
+    const { container, unmount } = render(<RefOnly />)
+    const element = container.querySelector("button")!
+    expect(renders).toBe(1)
+
+    ForesightManager.instance.updateElementOptions(element, { name: "renamed", enabled: false })
+    expect(renders).toBe(1)
+
+    unmount()
+  })
+
   it("Foresight `as` registers the rendered element and exposes its state", () => {
     const { container, unmount } = render(
       <Foresight as="button" callback={() => {}} foresightName="cta">

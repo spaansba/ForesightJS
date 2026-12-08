@@ -1,5 +1,4 @@
-import { createUnregisteredSnapshot } from "../helpers/createInitialState"
-import { isDeepEqual } from "../helpers/isDeepEqual"
+import { UNREGISTERED_SNAPSHOT } from "../helpers/createInitialState"
 import { ForesightManager } from "../managers/ForesightManager"
 import type {
   ForesightCallback,
@@ -10,17 +9,12 @@ import type {
   ForesightRegisterResult,
 } from "../types/types"
 
-const UNREGISTERED_SNAPSHOT = createUnregisteredSnapshot()
-
-const haveRegistrationOptionsChanged = (
-  prev: ForesightRegisterOptionsWithoutElement,
-  next: ForesightRegisterOptionsWithoutElement
-): boolean =>
-  !Object.is(prev.name, next.name) ||
-  !Object.is(prev.reactivateAfter, next.reactivateAfter) ||
-  !Object.is(prev.enabled, next.enabled) ||
-  !isDeepEqual(prev.hitSlop, next.hitSlop) ||
-  !isDeepEqual(prev.meta, next.meta)
+/**
+ * Identity helper for defining reusable, strongly typed foresight option
+ * objects (matching TanStack's `queryOptions` pattern).
+ */
+export const foresightOptions = <T extends ForesightRegisterOptionsWithoutElement>(options: T): T =>
+  options
 
 /**
  * Creates a detachable ForesightJS handle that can exist before a DOM element
@@ -28,25 +22,56 @@ const haveRegistrationOptionsChanged = (
  * `ForesightManager.instance` or the DOM until `attach(element)` is called).
  */
 export const createForesightHandle = (
-  initialOptions: ForesightRegisterOptionsWithoutElement
+  initialOptions: ForesightRegisterOptionsWithoutElement,
+  manager?: ForesightManager
 ): ForesightHandle => {
   let currentOptions = { ...initialOptions }
   let currentElement: ForesightElement | null = null
   let registration: ForesightRegisterResult | null = null
   let unsubscribeRegistration: (() => void) | null = null
+  // Tracks whether the active registration has ever reported `isRegistered: true`,
+  // so we can distinguish a real external unregister (true -> false) from test mocks.
+  let wasRegistered = false
   const subscribers = new Set<() => void>()
 
+  const getManager = (): ForesightManager => manager ?? ForesightManager.instance
   const forwardCallback: ForesightCallback = (...args) => currentOptions.callback(...args)
+
+  const isExternallyUnregistered = (): boolean =>
+    wasRegistered && !(registration?.getSnapshot().isRegistered ?? false)
 
   const notify = (): void => {
     for (const listener of subscribers) {
-      listener()
+      try {
+        listener()
+      } catch (error) {
+        console.error(`Error in handle subscriber for ${currentOptions.name ?? "unnamed"}:`, error)
+      }
     }
+  }
+
+  const clearAttachment = (): void => {
+    currentElement = null
+    wasRegistered = false
+    unsubscribeRegistration?.()
+    unsubscribeRegistration = null
+    registration = null
+  }
+
+  const onRegistrationChange = (): void => {
+    if (registration) {
+      if (registration.getSnapshot().isRegistered) {
+        wasRegistered = true
+      } else if (wasRegistered) {
+        clearAttachment()
+      }
+    }
+    notify()
   }
 
   const syncRegistrationSubscription = (): void => {
     if (registration && subscribers.size > 0) {
-      unsubscribeRegistration ??= registration.subscribe(notify)
+      unsubscribeRegistration ??= registration.subscribe(onRegistrationChange)
     } else if (unsubscribeRegistration) {
       unsubscribeRegistration()
       unsubscribeRegistration = null
@@ -58,22 +83,19 @@ export const createForesightHandle = (
       return
     }
 
-    currentElement = null
-    unsubscribeRegistration?.()
-    unsubscribeRegistration = null
-
+    const alreadyUnregistered = isExternallyUnregistered()
     const prev = registration
-    registration = null
+    clearAttachment()
     prev?.unregister()
 
-    if (shouldNotify) {
+    if (shouldNotify && !alreadyUnregistered) {
       notify()
     }
   }
 
   const attach = (element: ForesightElement | null | undefined): void => {
     const next = element ?? null
-    if (next === currentElement) {
+    if (next === currentElement && (!next || !isExternallyUnregistered())) {
       return
     }
 
@@ -86,11 +108,12 @@ export const createForesightHandle = (
     }
 
     currentElement = next
-    registration = ForesightManager.instance.register({
+    registration = getManager().register({
       ...currentOptions,
       element: next,
       callback: forwardCallback,
     })
+    wasRegistered = registration.getSnapshot().isRegistered
     syncRegistrationSubscription()
     notify()
   }
@@ -103,12 +126,15 @@ export const createForesightHandle = (
     detachInternal(true)
   }
 
-  const setOptions = (nextOptions: ForesightRegisterOptionsWithoutElement): void => {
-    const changed = haveRegistrationOptionsChanged(currentOptions, nextOptions)
-    currentOptions = { ...nextOptions }
+  const setOptions: ForesightHandle["setOptions"] = nextOptions => {
+    const resolved = typeof nextOptions === "function" ? nextOptions(currentOptions) : nextOptions
+    currentOptions = { ...resolved }
+    registration?.setOptions({ ...resolved, callback: forwardCallback })
+  }
 
-    if (changed && registration) {
-      registration.setOptions({ ...nextOptions, callback: forwardCallback })
+  const reactivate = (): void => {
+    if (currentElement) {
+      getManager().reactivate(currentElement)
     }
   }
 
@@ -122,13 +148,18 @@ export const createForesightHandle = (
     }
   }
 
-  const getSnapshot = (): ForesightElementState =>
-    registration?.getSnapshot() ?? UNREGISTERED_SNAPSHOT
+  const getSnapshot = (): ForesightElementState => {
+    if (!registration || isExternallyUnregistered()) {
+      return UNREGISTERED_SNAPSHOT
+    }
+    return registration.getSnapshot()
+  }
 
   return {
     attach,
     detach,
     setOptions,
+    reactivate,
     subscribe,
     getSnapshot,
   }

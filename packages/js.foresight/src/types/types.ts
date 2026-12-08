@@ -153,12 +153,22 @@ export type ForesightHandle = {
    */
   detach: (element?: ForesightElement) => void
   /**
-   * Replaces all options. When attached, patches the active registration
+   * Replaces all options, or derives the next options from the current ones via
+   * a functional updater. When attached, patches the active registration
    * (content-deduping `meta` and `hitSlop`, and swapping `callback` without
    * emitting a state update). When detached, stores the options for the next
    * `attach()`.
    */
-  setOptions: (options: ForesightRegisterOptionsWithoutElement) => void
+  setOptions: (
+    options:
+      | ForesightRegisterOptionsWithoutElement
+      | ((prev: ForesightRegisterOptionsWithoutElement) => ForesightRegisterOptionsWithoutElement)
+  ) => void
+  /**
+   * Re-arms a settled (`succeeded` / `failed`) element so prediction can fire
+   * again without waiting for `reactivateAfter`. No-op while detached.
+   */
+  reactivate: () => void
   /**
    * Subscribes to logical state changes across the handle's lifetime, including
    * `attach()` / `detach()` transitions and element swaps.

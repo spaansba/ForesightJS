@@ -1,20 +1,106 @@
 "use client"
 
-import { useSyncExternalStore } from "react"
+import { useEffect, useState, useSyncExternalStore } from "react"
 import {
-  createUnregisteredSnapshot,
+  UNREGISTERED_SNAPSHOT,
   type ForesightElementState,
   type ForesightHandle,
 } from "js.foresight"
 
-const NOOP_SUBSCRIBE = () => () => {}
-const INITIAL_SNAPSHOT = createUnregisteredSnapshot()
-const GET_INITIAL_SNAPSHOT = () => INITIAL_SNAPSHOT
+type StateKey = keyof ForesightElementState
 
-// Pass null to opt out of state-driven re-renders without breaking hook order.
-export const useForesightState = (handle: ForesightHandle | null): ForesightElementState =>
-  useSyncExternalStore<ForesightElementState>(
-    handle?.subscribe ?? NOOP_SUBSCRIBE,
-    handle?.getSnapshot ?? GET_INITIAL_SNAPSHOT,
-    GET_INITIAL_SNAPSHOT
-  )
+const STATE_KEYS = Object.keys(UNREGISTERED_SNAPSHOT) as readonly StateKey[]
+
+type TrackedStore = {
+  track: (key: StateKey) => void
+  subscribe: (listener: () => void) => () => void
+  syncSubscription: () => void
+  getSnapshot: () => ForesightElementState
+  getServerSnapshot: () => ForesightElementState
+}
+
+const createTrackedStore = (handle: ForesightHandle): TrackedStore => {
+  const tracked = new Set<StateKey>()
+  let committed: ForesightElementState = handle.getSnapshot()
+  let onStoreChange: (() => void) | null = null
+  let unsubscribeHandle: (() => void) | null = null
+
+  const ensureSubscribed = () => {
+    if (onStoreChange && tracked.size > 0 && !unsubscribeHandle) {
+      unsubscribeHandle = handle.subscribe(onStoreChange)
+    }
+  }
+
+  const getSnapshot = (): ForesightElementState => {
+    const latest = handle.getSnapshot()
+    if (tracked.size > 0 && latest !== committed) {
+      for (const key of tracked) {
+        if (!Object.is(committed[key], latest[key])) {
+          committed = latest
+          break
+        }
+      }
+    }
+    return committed
+  }
+
+  return {
+    track(key) {
+      tracked.add(key)
+    },
+    subscribe(listener) {
+      onStoreChange = listener
+      ensureSubscribed()
+      return () => {
+        onStoreChange = null
+        unsubscribeHandle?.()
+        unsubscribeHandle = null
+      }
+    },
+    syncSubscription() {
+      ensureSubscribed()
+      if (unsubscribeHandle && onStoreChange) {
+        const prev = committed
+        if (getSnapshot() !== prev) {
+          onStoreChange()
+        }
+      }
+    },
+    getSnapshot,
+    getServerSnapshot: handle.getSnapshot,
+  }
+}
+
+/**
+ * Subscribes to per-element state with tracked properties (matching TanStack
+ * Query): never subscribes to the handle unless a state field is actually read,
+ * and only triggers a re-render when a read field changes.
+ */
+export const useForesightState = <T extends object = Record<string, never>>(
+  handle: ForesightHandle,
+  extra?: T
+): T & ForesightElementState => {
+  const [store] = useState(() => createTrackedStore(handle))
+
+  useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot)
+
+  useEffect(() => {
+    store.syncSubscription()
+  })
+
+  const live = handle.getSnapshot()
+  const result = { ...extra } as T & ForesightElementState
+
+  for (const key of STATE_KEYS) {
+    Object.defineProperty(result, key, {
+      enumerable: true,
+      configurable: true,
+      get() {
+        store.track(key)
+        return live[key]
+      },
+    })
+  }
+
+  return result
+}

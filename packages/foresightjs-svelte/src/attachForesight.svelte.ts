@@ -9,10 +9,18 @@ export const attachForesight = (
 ): void => {
   const getOptions = typeof options === "function" ? options : () => options
 
-  untrack(() => handle.attach(element))
+  untrack(() => {
+    handle.setOptions(getOptions())
+    handle.attach(element)
+  })
 
+  let initialized = false
   $effect.pre(() => {
     const next = getOptions()
+    if (!initialized) {
+      initialized = true
+      return
+    }
 
     untrack(() => handle.setOptions(next))
   })

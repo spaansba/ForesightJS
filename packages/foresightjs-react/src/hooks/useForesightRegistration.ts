@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useInsertionEffect, useRef, useState } from "react"
 import { createForesightHandle, type ForesightHandle } from "js.foresight"
 import type { ForesightOptions } from "../types"
 
@@ -12,6 +12,11 @@ export const useForesightRegistration = <T extends HTMLElement = HTMLElement>(
   handle: ForesightHandle
 } => {
   const [handle] = useState(() => createForesightHandle(options))
+  const latestOptionsRef = useRef(options)
+
+  useInsertionEffect(() => {
+    latestOptionsRef.current = options
+  })
 
   useEffect(() => {
     handle.setOptions(options)
@@ -19,5 +24,17 @@ export const useForesightRegistration = <T extends HTMLElement = HTMLElement>(
 
   useEffect(() => () => handle.detach(), [handle])
 
-  return { elementRef: handle.attach, handle }
+  // Sync latest options right before attaching so a conditionally-mounted
+  // element never registers with stale options from an earlier render.
+  const elementRef = useCallback(
+    (node: T | null) => {
+      if (node) {
+        handle.setOptions(latestOptionsRef.current)
+      }
+      handle.attach(node)
+    },
+    [handle]
+  )
+
+  return { elementRef, handle }
 }

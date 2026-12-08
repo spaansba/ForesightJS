@@ -12,21 +12,30 @@ export const useForesight = (options: ForesightOptionsInput): ForesightResult =>
     untrack(() => (typeof options === "function" ? options() : options))
   )
   let state = $state.raw<ForesightElementState>(handle.getSnapshot())
+  let activeAttachments = 0
+  let unsubscribe: (() => void) | null = null
 
   return {
     get state() {
       return state
     },
     attach: element => {
-      const unsubscribe = handle.subscribe(() => {
-        state = handle.getSnapshot()
-      })
+      if (activeAttachments === 0) {
+        unsubscribe = handle.subscribe(() => {
+          state = handle.getSnapshot()
+        })
+      }
+      activeAttachments++
 
       attachForesight(handle, element, options)
 
       return () => {
         handle.detach(element)
-        unsubscribe()
+        activeAttachments--
+        if (activeAttachments === 0) {
+          unsubscribe?.()
+          unsubscribe = null
+        }
       }
     },
   }
