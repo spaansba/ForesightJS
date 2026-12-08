@@ -7,6 +7,7 @@ import { resolveOptions } from "../utils/resolveOptions"
   selector: "foresight",
   standalone: true,
   template: "<ng-content />",
+  styles: ":host { display: inline-block; }",
 })
 export class ForesightComponent extends ForesightBase implements OnChanges {
   @Input({ required: true }) callback!: ForesightCallback

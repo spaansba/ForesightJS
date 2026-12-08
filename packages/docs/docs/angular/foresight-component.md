@@ -59,6 +59,8 @@ The component accepts these inputs:
 
 `foresightName` maps to the Foresight `name` option so native `name` attributes can still be used inside projected content.
 
+The host element is `display: inline-block` so its bounding box matches the projected content. When wrapping full-width block content such as a card, set `display: block` on it (for example `<foresight style="display: block">`).
+
 ## When to use the directive instead
 
 Most Angular apps should use [`[fsForesight]`](./directive.md). It registers the exact DOM element you put it on and does not add a wrapper element. Use `ForesightComponent` when the wrapper itself is the target you want to track.
