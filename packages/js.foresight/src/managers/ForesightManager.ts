@@ -906,12 +906,13 @@ export class ForesightManager {
 
   /**
    * Tear down global listeners only when nothing needs them: no active elements
-   * to predict on, and no parked elements waiting to reconnect (which need the
-   * MutationObserver to detect their return).
+   * to predict on, no parked elements waiting to reconnect (which need the
+   * MutationObserver to detect their return), and no elements in a reactivation
+   * cooldown (which need the MutationObserver to park them if they detach).
    */
   private removeGlobalListenersIfIdle(): void {
-    for (const { state } of this.elementEntries.values()) {
-      if (state.isActive || state.isParked) {
+    for (const { state, reactivateTimeoutId } of this.elementEntries.values()) {
+      if (state.isActive || state.isParked || reactivateTimeoutId !== undefined) {
         return
       }
     }
