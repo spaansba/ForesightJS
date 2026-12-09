@@ -1,14 +1,3 @@
-.featuresSection {
-  padding: 40px 0;
-  color: var(--site-text);
-}
-
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 32px;
-}
-
 .grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -16,65 +5,49 @@
   align-items: start;
 }
 
-.columnHeader {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-bottom: 16px;
-  margin-bottom: 24px;
-  border-bottom: 1px solid var(--site-border);
-}
-
-.deviceIcon {
-  color: var(--site-accent-bright);
-  flex-shrink: 0;
-}
-
-.deviceTitle {
-  font-size: 1.15rem;
-  font-weight: 600;
-  color: #ffffff;
-  margin: 0;
-  line-height: 1.2;
-}
-
-.techniqueList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.list {
   display: flex;
   flex-direction: column;
   gap: 24px;
-}
-
-.techniqueName {
-  font-size: 1rem;
-  font-weight: 600;
-  color: #ffffff;
-  margin: 0 0 6px 0;
-  line-height: 1.3;
-}
-
-.techniqueDescription {
-  color: var(--site-text-dim);
-  font-size: 0.95rem;
   margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--site-text);
+}
+
+.description {
+  margin: 0;
+  padding-left: 19px;
+  font-size: 0.9375rem;
   line-height: 1.55;
+  color: var(--site-muted);
 }
 
 @media screen and (max-width: 996px) {
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 40px;
   }
 }
 
-@media screen and (max-width: 768px) {
-  .featuresSection {
-    padding: 28px 0;
-  }
+.link {
+  color: inherit;
+  text-decoration: underline dashed transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s ease;
+}
 
-  .container {
-    padding: 0 20px;
-  }
+.link:hover {
+  color: inherit;
+  text-decoration-color: var(--site-muted);
 }

@@ -1,14 +1,17 @@
 :root {
-  --site-bg: #0a0a0a;
-  --site-surface: #141414;
-  --site-code-bg: #0d0d0d;
-  --site-border: #262626;
-  --site-border-strong: #3f3f3f;
-  --site-text: #ededed;
-  --site-text-dim: #a1a1a1;
-  --site-accent: #22c55e;
-  --site-accent-bright: #4ade80;
-  --site-radius: 6px;
+  --site-bg: #121211;
+  --site-raised: #1a1a18;
+  --site-hover: #232320;
+  --site-line: #2e2d2a;
+  --site-text: #e8e5de;
+  --site-muted: #858179;
+  --site-dim: #55534e;
+  --site-mouse: #3b82f6;
+  --site-scroll: #eab308;
+  --site-tab: #f97316;
+  --site-ok: #4ade80;
+  --site-radius: 2px;
+  --site-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 }
 
 [data-theme="dark"] .navbar {
@@ -43,7 +46,7 @@
 
 [data-theme="dark"] .footer {
   background: var(--site-bg);
-  border-top: 1px solid var(--site-border);
+  border-top: 1px solid var(--site-line);
 }
 
 /* Override all component backgrounds */
@@ -65,43 +68,169 @@
   color: inherit !important;
 }
 
-/* Homepage buttons */
-.site-btn {
+/* Homepage */
+.site-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.site-section {
+  padding: 40px 0;
+  color: var(--site-text);
+}
+
+.site-section-head {
+  max-width: 640px;
+  margin-bottom: 24px;
+}
+
+.site-heading {
+  margin: 0 0 12px;
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--site-text);
+}
+
+.site-lede {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--site-muted);
+}
+
+.site-lede a,
+.site-link {
+  color: var(--site-text);
+  text-decoration: underline;
+  text-decoration-color: var(--site-dim);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s ease;
+}
+
+.site-lede a:hover,
+.site-link:hover {
+  color: var(--site-text);
+  text-decoration-color: var(--site-text);
+}
+
+.site-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-family: var(--site-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--site-muted);
+}
+
+.site-group-head::after {
+  content: "";
+  flex: 1;
+  border-top: 1px dashed var(--site-line);
+}
+
+.site-marker {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--marker, var(--site-muted));
+  background: var(--marker-fill, transparent);
+}
+
+.site-marker[data-state="running"] {
+  --marker: var(--site-ok);
+}
+
+.site-marker[data-state="succeeded"] {
+  --marker: var(--site-ok);
+  --marker-fill: var(--site-ok);
+}
+
+.site-kbd {
   display: inline-block;
-  padding: 12px 24px;
+  padding: 0 6px;
+  border: 1px solid var(--site-line);
+  border-bottom-width: 2px;
+  border-radius: var(--site-radius);
+  background: var(--site-raised);
+  font-family: var(--site-mono);
+  font-size: 11px;
+  line-height: 18px;
+  color: var(--site-text);
+  box-shadow: none;
+}
+
+.site-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
   border-radius: var(--site-radius);
   border: 1px solid transparent;
-  font-weight: 600;
-  font-size: 0.95rem;
+  font-family: var(--site-mono);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
   transition:
-    background 0.15s ease,
-    border-color 0.15s ease;
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .site-btn:hover {
   text-decoration: none;
 }
 
+.site-btn:focus-visible {
+  outline: 1px dashed var(--site-text);
+  outline-offset: 2px;
+}
+
 .site-btn--primary {
-  background: var(--site-accent);
+  background: var(--site-text);
   color: var(--site-bg);
 }
 
 .site-btn--primary:hover {
-  background: var(--site-accent-bright);
+  background: #ffffff;
   color: var(--site-bg);
 }
 
 .site-btn--secondary {
   background: transparent;
   color: var(--site-text);
-  border-color: var(--site-border-strong);
+  border-color: var(--site-line);
 }
 
 .site-btn--secondary:hover {
-  background: var(--site-surface);
-  border-color: #525252;
+  background: var(--site-hover);
   color: var(--site-text);
+}
+
+.site-btn--small {
+  height: 28px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+@media screen and (max-width: 768px) {
+  .site-container {
+    padding: 0 20px;
+  }
+
+  .site-section {
+    padding: 32px 0;
+  }
+
+  .site-heading {
+    font-size: 1.5rem;
+  }
 }

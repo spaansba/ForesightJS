@@ -3,7 +3,6 @@ import type { ReactNode } from "react"
 import DemoWrapper from "../components/ForesightOverview/Overview/DemoWrapper"
 import { Hero } from "../components/Hero/Hero"
 import { Features } from "../components/Features/Features"
-import { QuickStart } from "../components/QuickStart/QuickStart"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { PostHogProvider } from "posthog-js/react"
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext"
@@ -32,7 +31,6 @@ export default function Home(): ReactNode {
           <main>
             <Features />
             <DemoWrapper />
-            <QuickStart />
           </main>
         </QueryClientProvider>
       </Layout>
