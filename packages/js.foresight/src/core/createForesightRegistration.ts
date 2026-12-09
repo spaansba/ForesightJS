@@ -50,7 +50,10 @@ export const createForesightRegistration = (
       try {
         listener()
       } catch (error) {
-        console.error(`Error in handle subscriber for ${currentOptions.name ?? "unnamed"}:`, error)
+        console.error(
+          `Error in registration subscriber for ${currentOptions.name ?? "unnamed"}:`,
+          error
+        )
       }
     }
   }
@@ -103,24 +106,36 @@ export const createForesightRegistration = (
       return
     }
 
-    binding = {
+    const nextBinding: Binding = {
       element: next,
-      registration: ForesightManager.instance.bindElement({
-        ...currentOptions,
-        element: next,
-        callback: forwardCallback,
-      }),
+      registration: ForesightManager.instance.bindElement(
+        {
+          ...currentOptions,
+          element: next,
+          callback: forwardCallback,
+        },
+        () => {
+          if (binding !== nextBinding) {
+            return
+          }
+
+          binding = null
+          nextBinding.unsubscribe?.()
+          notify()
+        }
+      ),
       unsubscribe: null,
     }
+    binding = nextBinding
 
     syncSubscription()
     notify()
   }
 
-  const unregister = (element?: ForesightElement): void => {
+  const unregister = (): void => {
     const active = getBinding()
 
-    if (!active || (element !== undefined && element !== active.element)) {
+    if (!active) {
       return
     }
 
@@ -128,10 +143,14 @@ export const createForesightRegistration = (
   }
 
   const setOptions: BindableForesightRegistration["setOptions"] = nextOptions => {
-    const resolved = typeof nextOptions === "function" ? nextOptions(currentOptions) : nextOptions
+    const active = getBinding()
+    const prev = active
+      ? { ...currentOptions, enabled: active.registration.getSnapshot().isEnabled }
+      : currentOptions
+    const resolved = typeof nextOptions === "function" ? nextOptions(prev) : nextOptions
 
     currentOptions = { ...resolved }
-    getBinding()?.registration.setOptions({ ...resolved, callback: forwardCallback })
+    active?.registration.setOptions({ ...resolved, callback: forwardCallback })
   }
 
   const reactivate = (): void => {

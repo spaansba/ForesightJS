@@ -131,7 +131,7 @@ ForesightManager.initialize({
 - **Default:** `{top: 0, left: 0, right: 0, bottom: 0}`
 - **Clamped between:** `0-2000` pixels (per side)
 - **Description:** Default fully invisible "slop" around elements for all registered elements. Basically increases the hover hitbox.
-- **Note:** This can be overridden per element by setting its `hitSlop`. Changing `defaultHitSlop` at runtime does not replace existing elements' hit slop. Use `setOptions` on the handle to change it, or omit `hitSlop` to restore the current default.
+- **Note:** This can be overridden per element by setting its `hitSlop`. Changing `defaultHitSlop` at runtime does not replace existing elements' hit slop. Use `setOptions` on the registration to change it, or omit `hitSlop` to restore the current default.
 
 ```javascript
 // Uniform hit slop

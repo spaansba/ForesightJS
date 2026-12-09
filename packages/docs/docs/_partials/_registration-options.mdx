@@ -194,7 +194,7 @@ const registrations = ForesightManager.instance.register({
 
 ### Returned Functions
 
-- **`unregister(element?)`** — Stops tracking the element. Call this when removing the element permanently.
+- **`unregister()`** — Stops tracking the element. Call this when removing the element permanently.
 - **`setOptions(options)`** — Replaces all options, or patches them with `prev => ({ ...prev, ... })`.
 - **`reactivate()`** — Re-arms a completed element so it can trigger again without waiting for `reactivateAfter`.
 - **`subscribe(listener)`** — Calls `listener` whenever the element's state changes (never on scroll/resize geometry ticks). Returns an unsubscribe function.

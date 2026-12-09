@@ -256,11 +256,11 @@ export class ForesightManager {
   }
 
   /** @internal Called by {@link createForesightRegistration} to bind an element. */
-  public bindElement(options: ForesightRegisterOptions): ElementBinding {
+  public bindElement(options: ForesightRegisterOptions, onDisplace?: () => void): ElementBinding {
     const previousEntry = this.elementEntries.get(options.element)
 
     if (previousEntry) {
-      const binding = this.createBinding(previousEntry)
+      const binding = this.createBinding(previousEntry, onDisplace)
       this.setElementOptions(previousEntry, options)
 
       return binding
@@ -294,7 +294,7 @@ export class ForesightManager {
       state: entry.state,
     })
 
-    return this.createBinding(entry)
+    return this.createBinding(entry, onDisplace)
   }
 
   /**
@@ -327,7 +327,8 @@ export class ForesightManager {
     return this.elementEntries.get(entry.element) === entry && entry.owner === owner
   }
 
-  private createBinding(entry: ForesightElementInternal): ElementBinding {
+  private createBinding(entry: ForesightElementInternal, onDisplace?: () => void): ElementBinding {
+    const prevOnDisplace = entry.onDisplace
     const binding: ElementBinding = {
       unregister: () => {
         if (this.isOwner(entry, binding)) {
@@ -339,11 +340,16 @@ export class ForesightManager {
           this.setElementOptions(entry, options)
         }
       },
-      subscribe: this.makeSubscribe(entry, "subscribers"),
+      subscribe: listener =>
+        this.isOwner(entry, binding)
+          ? this.makeSubscribe(entry, "subscribers")(listener)
+          : () => {},
       getSnapshot: () => (this.isOwner(entry, binding) ? entry.state : UNREGISTERED_SNAPSHOT),
     }
 
     entry.owner = binding
+    entry.onDisplace = onDisplace
+    prevOnDisplace?.()
 
     return binding
   }
@@ -566,6 +572,7 @@ export class ForesightManager {
       status: "idle",
     })
 
+    entry.onDisplace = undefined
     entry.subscribers?.clear()
     entry.boundsSubscribers?.clear()
 

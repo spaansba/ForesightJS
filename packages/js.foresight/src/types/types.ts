@@ -111,9 +111,8 @@ export type ForesightRegistration = {
   /**
    * Unregisters the current element from ForesightManager and resets the
    * snapshot to unregistered. No-op when already unregistered.
-   * When `element` is provided, only unregisters if currently registered on that element.
    */
-  unregister: (element?: ForesightElement) => void
+  unregister: () => void
   /**
    * Replaces all options, or derives the next options from the current ones via
    * a functional updater. When registered, patches the active registration
@@ -176,6 +175,8 @@ export type ForesightElementInternal = {
   boundsSubscribers: Set<() => void> | undefined
   /** Active binding token that currently owns this entry. */
   owner: object | undefined
+  /** Cleanup hook invoked when another registration displaces {@link owner}. */
+  onDisplace: (() => void) | undefined
 }
 
 export type callbackStatus = Extract<ElementStatus, "succeeded" | "failed">

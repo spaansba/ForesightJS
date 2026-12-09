@@ -13,6 +13,7 @@ export const useForesight = (options: ForesightOptionsInput): ForesightResult =>
     untrack(() => (typeof options === "function" ? options() : options))
   )
   const subscribe = createSubscriber(update => handle.subscribe(update))
+  let currentElement: Element | null = null
 
   return {
     get state() {
@@ -22,9 +23,15 @@ export const useForesight = (options: ForesightOptionsInput): ForesightResult =>
     },
 
     attach: element => {
+      currentElement = element
       attachForesight(handle, element, options)
 
-      return () => handle.unregister(element)
+      return () => {
+        if (currentElement === element) {
+          currentElement = null
+          handle.unregister()
+        }
+      }
     },
   }
 }

@@ -221,6 +221,11 @@ describe("createForesightRegistration", () => {
     ForesightManager.instance.setElementEnabled(el, false)
     expect(fs.getSnapshot().isEnabled).toBe(false)
 
+    // Functional updater sees the externally-toggled enabled state
+    fs.setOptions(prev => ({ ...prev, name: "updated" }))
+    expect(fs.getSnapshot().isEnabled).toBe(false)
+    expect(fs.getSnapshot().name).toBe("updated")
+
     fs.setOptions({ callback: cb, name: "cta", enabled: true })
     expect(fs.getSnapshot().isEnabled).toBe(true)
   })
@@ -291,21 +296,16 @@ describe("createForesightRegistration", () => {
     errorSpy.mockRestore()
   })
 
-  it("ignores unregister(element) when a different element is currently registered", () => {
-    const fs = createForesightRegistration({ callback: vi.fn(), name: "cta" })
-    const el1 = makeButton("first")
-    const el2 = makeButton("second")
+  it("works when unregister is passed directly as a DOM event listener", () => {
+    const el = makeButton()
+    const reg = ForesightManager.instance.register({ element: el, callback: vi.fn(), name: "cta" })
+    const controller = new AbortController()
+    controller.signal.addEventListener("abort", reg.unregister)
 
-    fs.register(el1)
-    fs.register(el2)
+    controller.abort()
 
-    fs.unregister(el1)
-    expect(fs.getSnapshot().isRegistered).toBe(true)
-    expect(ForesightManager.instance.registeredElements.has(el2)).toBe(true)
-
-    fs.unregister(el2)
-    expect(fs.getSnapshot().isRegistered).toBe(false)
-    expect(ForesightManager.instance.registeredElements.has(el2)).toBe(false)
+    expect(reg.getSnapshot().isRegistered).toBe(false)
+    expect(ForesightManager.instance.registeredElements.has(el)).toBe(false)
   })
 
   it("stops notifying after unsubscribe", () => {
@@ -342,6 +342,27 @@ describe("createForesightRegistration", () => {
     // Re-registering comp restores its own stored options untouched
     comp.register(el1)
     expect(ForesightManager.instance.registeredElements.get(el1)?.name).toBe("comp")
+  })
+
+  it("notifies and unsubscribes a displaced registration even when state fields are unchanged", () => {
+    const el = makeButton()
+    const r1 = createForesightRegistration({ callback: vi.fn(), name: "same" })
+    const r2 = createForesightRegistration({ callback: vi.fn(), name: "same" })
+
+    const r1States: boolean[] = []
+    r1.subscribe(() => r1States.push(r1.getSnapshot().isRegistered))
+
+    r1.register(el)
+    expect(r1States).toEqual([true])
+
+    // Only callback differs, so state fields on the entry do not change
+    r2.register(el)
+    expect(r1States).toEqual([true, false])
+    expect(r1.getSnapshot()).toBe(UNREGISTERED_SNAPSHOT)
+
+    // Subsequent updates on r2 must not leak notifications to r1
+    r2.setOptions(prev => ({ ...prev, name: "changed" }))
+    expect(r1States).toEqual([true, false])
   })
 
   it("ignores unregister and setOptions from a registration superseded on the same element", () => {

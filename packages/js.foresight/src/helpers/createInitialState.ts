@@ -98,6 +98,7 @@ export const createElementInternal = (
     subscribers: undefined,
     boundsSubscribers: undefined,
     owner: undefined,
+    onDisplace: undefined,
   }
 }
 
