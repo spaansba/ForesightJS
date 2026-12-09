@@ -40,7 +40,7 @@ The attachment registers the element when it mounts and unregisters it when it i
 
 ## Provide registration options
 
-To configure the element, add more [registration options](./configuration/registration-options.md):
+To configure the element, add more [registration options](../configuration/registration-options.md):
 
 ```svelte
 <button
@@ -79,7 +79,7 @@ When you want to read the element's prediction state, use [`useForesight`](./use
 
 ## Development Tools
 
-ForesightJS has dedicated [Development Tools](./devtools.md) that help you understand and tune how prediction is working in your application:
+ForesightJS has dedicated [Development Tools](../debugging/devtools.md) that help you understand and tune how prediction is working in your application:
 
 ```bash
 pnpm add js.foresight-devtools

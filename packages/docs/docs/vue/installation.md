@@ -37,8 +37,8 @@ import { useForesight, vForesight, ForesightManager } from "@foresightjs/vue"
 
 You don't have to configure anything. The manager auto-initializes with sensible defaults the first time you register an element.
 
-If you want to tweak global behaviour, call `ForesightManager.initialize()` once in your `main.ts`. See [Initialize the Manager](./initialize-the-manager.md) and [Global Settings](./configuration/global-settings.md).
+If you want to tweak global behaviour, call `ForesightManager.initialize()` once in your `main.ts`. See [Initialize the Manager](../getting-started/initialize-the-manager.md) and [Global Settings](../configuration/global-settings.md).
 
 ## Devtools
 
-The visual [Development Tools](./devtools.md) live in their own package (`js.foresight-devtools`) and work the same regardless of framework.
+The visual [Development Tools](../debugging/devtools.md) live in their own package (`js.foresight-devtools`) and work the same regardless of framework.

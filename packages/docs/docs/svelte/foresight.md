@@ -31,11 +31,11 @@ last_updated:
 </button>
 ```
 
-The callback receives the element's [`ForesightElementState`](./configuration/registration-options.md#state-fields).
+The callback receives the element's [`ForesightElementState`](../configuration/registration-options.md#state-fields).
 
 ### With options
 
-For more control, pass any [registration options](./configuration/registration-options.md):
+For more control, pass any [registration options](../configuration/registration-options.md):
 
 ```svelte
 <button

@@ -63,7 +63,7 @@ If you want more control, pass a full options object instead of just a callback:
 </button>
 ```
 
-See [registration options](./configuration/registration-options.md) for the full list.
+See [registration options](../configuration/registration-options.md) for the full list.
 
 ## Reading prediction state
 
@@ -82,7 +82,7 @@ Export the directive as `foresight` to read its Angular signal state in the temp
 
 ## Development Tools
 
-ForesightJS has dedicated [Development Tools](./devtools.md) that help you understand and tune how prediction is working in your application:
+ForesightJS has dedicated [Development Tools](../debugging/devtools.md) that help you understand and tune how prediction is working in your application:
 
 ```bash
 pnpm add js.foresight-devtools

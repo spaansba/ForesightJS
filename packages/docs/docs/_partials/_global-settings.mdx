@@ -195,8 +195,8 @@ ForesightManager.initialize({
 - **Type:** `boolean`
 - **Default:** `true`
 - **Description:** When `true`, the manager mirrors every registered element's prediction state onto `data-*` attributes via direct DOM mutation, so plain CSS can style predictions without any framework re-render. The attributes are kept in sync on every state change and removed when an element unregisters. Toggling this at runtime applies or removes the attributes on all currently-registered elements.
-  - `data-status` — the element's `status`: `"idle"`, `"running"`, `"succeeded"` or `"failed"`
-  - `data-active` — present while `isActive` is `true` (eligible to fire)
+  - `data-status`: the element's `status` (`"idle"`, `"running"`, `"succeeded"` or `"failed"`)
+  - `data-active`: present while `isActive` is `true` (eligible to fire)
 
 ```javascript
 ForesightManager.initialize({

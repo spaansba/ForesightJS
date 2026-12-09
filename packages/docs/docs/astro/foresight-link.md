@@ -27,12 +27,12 @@ import { ForesightLink } from "@foresightjs/astro/components"
 
 ## Props
 
-Besides all regular `<a>` attributes it accepts the options from [`ForesightLinkOptions`](./typescript.md):
+Besides all regular `<a>` attributes it accepts the options from [`ForesightLinkOptions`](../getting-started/typescript.md):
 
 | Prop              | Type             | Description                                                |
 | ----------------- | ---------------- | ---------------------------------------------------------- |
 | `hitSlop`         | `number \| Rect` | Invisible margin around the link that expands its hit area |
-| `name`            | `string`         | Debug name shown in the [devtools](./devtools.md)          |
+| `name`            | `string`         | Debug name shown in the [devtools](../debugging/devtools.md)          |
 | `reactivateAfter` | `number`         | Time in ms after which the link can trigger again          |
 | `enabled`         | `boolean`        | Set to `false` to keep the link registered but inactive    |
 

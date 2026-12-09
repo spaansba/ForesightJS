@@ -30,12 +30,6 @@ const config: Config = {
         docs: {
           sidebarPath: "./sidebars.ts",
           editUrl: "https://github.com/spaansba/ForesightJS/tree/main/packages/docs",
-          lastVersion: "current",
-          versions: {
-            current: {
-              label: "5.x",
-            },
-          },
         },
         // blog: {
         //   showReadingTime: true,
@@ -105,10 +99,6 @@ const config: Config = {
         {
           to: "https://foresightjs.com/#playground",
           label: "Playground",
-          position: "left",
-        },
-        {
-          type: "docsVersionDropdown",
           position: "left",
         },
         {

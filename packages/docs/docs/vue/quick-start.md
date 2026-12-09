@@ -60,7 +60,7 @@ To configure the element, pass an options object instead of a bare callback:
 </template>
 ```
 
-See [registration options](./configuration/registration-options.md) for the full list.
+See [registration options](../configuration/registration-options.md) for the full list.
 
 ## Reading prediction state
 
@@ -83,7 +83,7 @@ When you want to read the element's prediction state, you have two options: the 
 
 ## Development Tools
 
-ForesightJS has dedicated [Development Tools](./devtools.md) that help you understand and tune how prediction is working in your application:
+ForesightJS has dedicated [Development Tools](../debugging/devtools.md) that help you understand and tune how prediction is working in your application:
 
 ```bash
 pnpm add js.foresight-devtools

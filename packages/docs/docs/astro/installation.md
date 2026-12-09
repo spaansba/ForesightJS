@@ -42,8 +42,8 @@ export default defineConfig({
 
 You don't have to configure anything. The manager auto-initializes with sensible defaults when the first page loads.
 
-If you want to tweak global behavior, pass a `manager` object to the integration. See [Initialize the Manager](./initialize-the-manager.md) and [Global Settings](./configuration/global-settings.md).
+If you want to tweak global behavior, pass a `manager` object to the integration. See [Initialize the Manager](../getting-started/initialize-the-manager.md) and [Global Settings](../configuration/global-settings.md).
 
 ## Devtools
 
-The visual [Development Tools](./devtools.md) live in their own package (`js.foresight-devtools`). Install it and set `devtools: true` on the integration to load them automatically during `astro dev`.
+The visual [Development Tools](../debugging/devtools.md) live in their own package (`js.foresight-devtools`). Install it and set `devtools: true` on the integration to load them automatically during `astro dev`.

@@ -50,7 +50,7 @@ export class ManualPrefetchComponent implements AfterViewInit, OnDestroy {
 
 `register()` returns a `ForesightRegistration`:
 
-- `state`: an Angular signal with the latest [`ForesightElementState`](./configuration/registration-options.md#state-fields)
+- `state`: an Angular signal with the latest [`ForesightElementState`](../configuration/registration-options.md#state-fields)
 - `update(options)`: updates the existing registration, resetting omitted fields to their defaults
 - `unregister()`: removes the element from the manager
 - `getSnapshot()`: reads the current state snapshot

@@ -63,7 +63,7 @@ Strategy for links covered by `prefetchAll`. Native values (`tap`, `hover`, `vie
 
 - **Type:** `Partial<UpdateForsightManagerSettings>`
 
-[Global settings](./configuration/global-settings.md) forwarded to `ForesightManager.initialize`. See [Initialize the Manager](./initialize-the-manager.md).
+[Global settings](../configuration/global-settings.md) forwarded to `ForesightManager.initialize`. See [Initialize the Manager](../getting-started/initialize-the-manager.md).
 
 ### `linkDefaults`
 
@@ -100,7 +100,7 @@ Rules are applied in declaration order, later rules win, and [`data-foresight-*`
 
 - **Type:** `boolean`
 
-Loads the [Development Tools](./devtools.md) during `astro dev`. The `js.foresight-devtools` package is an optional peer dependency, install it separately.
+Loads the [Development Tools](../debugging/devtools.md) during `astro dev`. The `js.foresight-devtools` package is an optional peer dependency, install it separately.
 
 ## Which links get registered
 

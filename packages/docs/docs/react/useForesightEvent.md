@@ -16,7 +16,7 @@ last_updated:
 
 # useForesightEvent
 
-This is meant for high-level, app-wide use cases (analytics, debugging, a global prediction counter), not per-element logic. `useForesightEvent` subscribes a component to the [`ForesightManager` events](./events.md). Pass the event name and a listener, and the hook handles adding and removing the listener for you.
+This is meant for high-level, app-wide use cases (analytics, debugging, a global prediction counter), not per-element logic. `useForesightEvent` subscribes a component to the [`ForesightManager` events](../events.md). Pass the event name and a listener, and the hook handles adding and removing the listener for you.
 
 ```tsx
 import { useState } from "react"
@@ -35,4 +35,4 @@ function PrefetchCounter() {
 
 The listener is always called with the latest closure, so you can reference state and props inside it without re-subscribing. You don't need to remove the listener yourself, the hook does it for you when the component unmounts (or when the event name changes).
 
-See [Events](./events.md) for the full list of event names and their payloads.
+See [Events](../events.md) for the full list of event names and their payloads.

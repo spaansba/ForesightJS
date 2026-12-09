@@ -15,7 +15,7 @@ last_updated:
 
 # injectForesightEvent
 
-This is meant for high-level, app-wide use cases like analytics, debugging, or a global prediction counter. `injectForesightEvent` subscribes to [`ForesightManager` events](./events.md) for the lifetime of the current Angular injection context.
+This is meant for high-level, app-wide use cases like analytics, debugging, or a global prediction counter. `injectForesightEvent` subscribes to [`ForesightManager` events](../events.md) for the lifetime of the current Angular injection context.
 
 ```ts
 import { Component, signal } from "@angular/core"

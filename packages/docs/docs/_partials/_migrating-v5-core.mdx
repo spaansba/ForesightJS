@@ -76,4 +76,4 @@ What else changed in the state:
 
 - **Callbacks receive a second argument with `hitType`**, the prediction that fired them: `callback: (state, { hitType }) => ...`. See [`callback`](../configuration/registration-options.md#callback).
 - **Better mouse prediction.** Fast movements no longer overshoot past their target, with roughly a quarter fewer wrong elements fired.
-- **Smaller core.** 12.9 kB gzipped instead of 15.6 kB, and the tab predictor only loads on the first `Tab` key press.
+- **Smaller and faster core.** 12.0 kB gzipped instead of 15.6 kB (23% smaller), with one fewer dependency and the tab predictor lazy-loaded on the first `Tab` key press.

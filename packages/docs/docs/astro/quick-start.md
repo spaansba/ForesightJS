@@ -68,7 +68,7 @@ For custom callbacks instead of page prefetching, use [`registerForesight`](./re
 
 ## Development Tools
 
-ForesightJS has dedicated [Development Tools](./devtools.md) that help you understand and tune how prediction is working in your application. Install the package and enable the integration's `devtools` option to load them during `astro dev`:
+ForesightJS has dedicated [Development Tools](../debugging/devtools.md) that help you understand and tune how prediction is working in your application. Install the package and enable the integration's `devtools` option to load them during `astro dev`:
 
 ```bash
 pnpm add -D js.foresight-devtools
