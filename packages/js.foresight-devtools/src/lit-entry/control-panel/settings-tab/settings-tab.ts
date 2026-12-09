@@ -299,7 +299,7 @@ export class SettingsTab extends LitElement {
       minimumConnectionType: settings.minimumConnectionType,
     }
 
-    return `ForesightManager.instance.setSettings(${JSON.stringify(settingsObject, null, 2)})`
+    return `ForesightManager.initialize(${JSON.stringify(settingsObject, null, 2)})`
   }
 
   render() {
@@ -326,7 +326,7 @@ export class SettingsTab extends LitElement {
         <div slot="actions">
           <copy-button
             label="copy config"
-            title="Copy as ForesightManager.instance.setSettings({...})"
+            title="Copy as ForesightManager.initialize({...})"
             .onCopy=${() => this.handleCopySettings()}
           ></copy-button>
         </div>

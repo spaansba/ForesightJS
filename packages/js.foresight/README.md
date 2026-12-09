@@ -58,7 +58,7 @@ For custom global settings, run this in your client entry before registering ele
 import { ForesightManager } from "js.foresight"
 
 if (typeof window !== "undefined") {
-  ForesightManager.instance.setSettings({ defaultHitSlop: 20 })
+  ForesightManager.initialize({ defaultHitSlop: 20 })
 }
 ```
 

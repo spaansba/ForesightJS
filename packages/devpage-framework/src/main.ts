@@ -10,8 +10,8 @@ import { demoState, resetDemo } from "./shared/demo"
 scan({ enabled: false, showToolbar: false })
 
 // The whole point of this page: ONE ForesightManager singleton, shared by both
-// frameworks. Configure it (and the devtools) once, before anything mounts.
-ForesightManager.instance.setSettings({
+// frameworks. Initialise it (and the devtools) once, before anything mounts.
+ForesightManager.initialize({
   enableMousePrediction: true,
   trajectoryPredictionTime: 100,
   defaultHitSlop: { top: 10, left: 10, right: 10, bottom: 10 },

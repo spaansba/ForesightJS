@@ -69,12 +69,12 @@ Pass a getter (`foresight(() => options)`, `useForesight(() => options)`) when o
 
 Importing the package and calling `useForesight` is SSR-safe. Attachments and effects only run in the browser.
 
-The manager initializes automatically with defaults. For custom global settings, call `ForesightManager.instance.setSettings()` once in a browser entry point before mounting, or in SvelteKit's `src/hooks.client.ts`:
+The manager initializes automatically with defaults. For custom global settings, call `ForesightManager.initialize()` once in a browser entry point before mounting, or in SvelteKit's `src/hooks.client.ts`:
 
 ```ts
 import { ForesightManager } from "@foresightjs/svelte"
 
-ForesightManager.instance.setSettings({ defaultHitSlop: 20 })
+ForesightManager.initialize({ defaultHitSlop: 20 })
 ```
 
 ## Contributing

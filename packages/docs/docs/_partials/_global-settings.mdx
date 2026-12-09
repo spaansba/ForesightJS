@@ -1,13 +1,13 @@
 :::tip
-If you want the default settings you don't need to configure the ForesightManager.
+If you want the default global options you don't need to initialize the ForesightManager explicitly.
 :::
 
 ## Basic Configuration
 
 ```javascript
-// Configure the manager once at the top of your app if you want custom settings
+// Initialize the manager once at the top of your app if you want custom global settings
 // ALL SETTINGS ARE OPTIONAL
-ForesightManager.instance.setSettings({
+ForesightManager.initialize({
   enableMousePrediction: true,
   trajectoryPredictionTime: 80,
   defaultHitSlop: 10,
@@ -39,7 +39,7 @@ All numeric settings are clamped to their specified Min/Max values to prevent in
 - **Note:** When this is turned off `ForesightJS` will still trigger `callbacks` while hovering over the element's extended range (`rect` + `hitSlop`)
 
 ```javascript
-ForesightManager.instance.setSettings({
+ForesightManager.initialize({
   enableMousePrediction: false, // Disable trajectory prediction
 })
 ```
@@ -54,7 +54,7 @@ ForesightManager.instance.setSettings({
 - **Description:** How far ahead (in milliseconds) to predict the mouse trajectory. Larger values trigger callbacks sooner but may reduce accuracy.
 
 ```javascript
-ForesightManager.instance.setSettings({
+ForesightManager.initialize({
   trajectoryPredictionTime: 100, // Predict 100ms into the future
 })
 ```
@@ -70,7 +70,7 @@ ForesightManager.instance.setSettings({
 - **Description:** Toggles whether keyboard prediction is active for tab navigation.
 
 ```javascript
-ForesightManager.instance.setSettings({
+ForesightManager.initialize({
   enableTabPrediction: false, // Disable keyboard prediction
 })
 ```
@@ -85,7 +85,7 @@ ForesightManager.instance.setSettings({
 - **Description:** Number of tab stops away from an element to trigger its callback. Only works when `enableTabPrediction` is `true`.
 
 ```javascript
-ForesightManager.instance.setSettings({
+ForesightManager.initialize({
   tabOffset: 1, // Trigger callback when 1 tab stop away
 })
 ```
@@ -101,7 +101,7 @@ ForesightManager.instance.setSettings({
 - **Description:** Toggles whether scroll prediction is active.
 
 ```javascript
-ForesightManager.instance.setSettings({
+ForesightManager.initialize({
   enableScrollPrediction: false, // Disable scroll prediction
 })
 ```
@@ -116,7 +116,7 @@ ForesightManager.instance.setSettings({
 - **Description:** Sets the pixel distance to check from the mouse position in the scroll direction for triggering callbacks.
 
 ```javascript
-ForesightManager.instance.setSettings({
+ForesightManager.initialize({
   scrollMargin: 200, // Check 200px ahead in scroll direction
 })
 ```
@@ -135,12 +135,12 @@ ForesightManager.instance.setSettings({
 
 ```javascript
 // Uniform hit slop
-ForesightManager.instance.setSettings({
+ForesightManager.initialize({
   defaultHitSlop: 20, // 20px on all sides
 })
 
 // Custom hit slop for each side
-ForesightManager.instance.setSettings({
+ForesightManager.initialize({
   defaultHitSlop: {
     top: 10,
     left: 20,
@@ -162,7 +162,7 @@ ForesightManager.instance.setSettings({
 - **Description:** Strategy to use for touch devices. Pen input uses the desktop handler with mouse, keyboard, and scroll prediction.
 
 ```javascript
-ForesightManager.instance.setSettings({
+ForesightManager.initialize({
   touchDeviceStrategy: "viewport",
 })
 ```
@@ -181,7 +181,7 @@ ForesightManager.instance.setSettings({
 - **Runtime behavior:** Connection limitations are checked when an element is first registered. Later connection changes or updates to `minimumConnectionType` do not recalculate existing registrations. Unregister and register again to recheck.
 
 ```javascript
-ForesightManager.instance.setSettings({
+ForesightManager.initialize({
   minimumConnectionType: "3g",
 })
 ```
@@ -199,7 +199,7 @@ ForesightManager.instance.setSettings({
   - `data-active` — present while `isActive` is `true` (eligible to fire)
 
 ```javascript
-ForesightManager.instance.setSettings({
+ForesightManager.initialize({
   setDataAttributes: false, // Opt out of data-* mirroring
 })
 ```
@@ -212,7 +212,7 @@ ForesightManager.instance.setSettings({
 
 ## Runtime Configuration Changes
 
-`setSettings()` works at any time, not just at startup. Only the settings you pass change, the rest keep their current value.
+You can update settings at runtime using `ForesightManager.instance.setSettings()`. Only the settings you pass change, the rest keep their current value.
 
 ```javascript
 ForesightManager.instance.setSettings({

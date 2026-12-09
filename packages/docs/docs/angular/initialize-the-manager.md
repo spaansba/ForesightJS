@@ -22,12 +22,12 @@ This step is **not needed** if you don't want to configure ForesightJS. The mana
 If you don't want to configure anything, skip to [Quick Start](./quick-start.md).
 :::
 
-If you want to customize ForesightJS's global behavior, call `ForesightManager.instance.setSettings()` once at your application's entry point before Angular renders components that register elements:
+If you want to customize ForesightJS's global behavior, call `ForesightManager.initialize()` once at your application's entry point before Angular renders components that register elements:
 
 ```ts
 import { ForesightManager } from "@foresightjs/angular"
 
-ForesightManager.instance.setSettings({
+ForesightManager.initialize({
   defaultHitSlop: 20,
   touchDeviceStrategy: "viewport",
 })

@@ -74,8 +74,8 @@ const startPredictor = (
  * - Automatically unregistering elements removed from the DOM using {@link MutationObserver}.
  * - Detecting broader layout shifts via {@link MutationObserver} to update element positions.
  *
- * Access it via the static getter {@link ForesightManager.instance} and configure it
- * with {@link ForesightManager.setSettings}.
+ * Configure it with {@link ForesightManager.initialize} and access it via the static
+ * getter {@link ForesightManager.instance}.
  */
 export class ForesightManager {
   private static manager: ForesightManager
@@ -130,9 +130,6 @@ export class ForesightManager {
     return ForesightManager.manager
   }
 
-  /**
-   * @deprecated Use `ForesightManager.instance.setSettings(settings)` instead.
-   */
   public static initialize(settings?: Partial<UpdateForsightManagerSettings>): ForesightManager {
     const manager = ForesightManager.instance
     if (settings) {

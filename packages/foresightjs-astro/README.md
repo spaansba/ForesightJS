@@ -56,7 +56,7 @@ foresight({
   prefetchAll: true,
   defaultStrategy: "foresight",
 
-  // forwarded to ForesightManager.instance.setSettings
+  // forwarded to ForesightManager.initialize
   manager: {
     trajectoryPredictionTime: 120,
     defaultHitSlop: 0,

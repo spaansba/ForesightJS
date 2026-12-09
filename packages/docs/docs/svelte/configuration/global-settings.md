@@ -18,6 +18,6 @@ import GlobalSettings from "../../\_partials/\_global-settings.mdx"
 
 # Global Settings
 
-Global settings apply to all registered elements and are configured once via `ForesightManager.instance.setSettings()` in a browser entry point, or `src/hooks.client.ts` in SvelteKit. Import `ForesightManager` from `@foresightjs/svelte`.
+Global settings apply to all registered elements and are configured once via `ForesightManager.initialize()` in a browser entry point, or `src/hooks.client.ts` in SvelteKit. Import `ForesightManager` from `@foresightjs/svelte`.
 
 <GlobalSettings />

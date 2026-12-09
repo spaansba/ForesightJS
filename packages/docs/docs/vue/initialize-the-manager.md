@@ -23,7 +23,7 @@ This step is **not needed** if you don't want to configure ForesightJS. The mana
 If you don't want to configure anything, skip to [Quick Start](./quick-start.md).
 :::
 
-If you want to customize ForesightJS's global behavior, call `ForesightManager.instance.setSettings()` once in your `main.ts`, before mounting the app:
+If you want to customize ForesightJS's global behavior, call `ForesightManager.initialize()` once in your `main.ts`, before mounting the app:
 
 ```ts
 import { ForesightManager } from "@foresightjs/vue"

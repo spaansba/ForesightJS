@@ -23,17 +23,17 @@ This step is **not needed** if you don't want to configure ForesightJS. The mana
 If you don't want to configure anything, skip to [Quick Start](./quick-start.md).
 :::
 
-If you want to customize ForesightJS's global behavior, call `ForesightManager.instance.setSettings()` once in the browser before your components mount. In a plain Svelte app that is `main.ts`. In SvelteKit use `src/hooks.client.ts`, which only runs in the browser:
+If you want to customize ForesightJS's global behavior, call `ForesightManager.initialize()` once in the browser before your components mount. In a plain Svelte app that is `main.ts`. In SvelteKit use `src/hooks.client.ts`, which only runs in the browser:
 
 ```ts title="src/hooks.client.ts"
 import { ForesightManager } from "@foresightjs/svelte"
 
-ForesightManager.instance.setSettings({
+ForesightManager.initialize({
   touchDeviceStrategy: "onTouchStart",
 })
 ```
 
-Keep `ForesightManager.instance` out of code that also runs on the server.
+Keep `ForesightManager.initialize` and `ForesightManager.instance` out of code that also runs on the server.
 
 ## Optional Settings
 

@@ -61,7 +61,7 @@ The manager initializes automatically with defaults. For custom global settings,
 import { ForesightManager } from "@foresightjs/vue"
 
 if (typeof window !== "undefined") {
-  ForesightManager.instance.setSettings({ defaultHitSlop: 20 })
+  ForesightManager.initialize({ defaultHitSlop: 20 })
 }
 ```
 

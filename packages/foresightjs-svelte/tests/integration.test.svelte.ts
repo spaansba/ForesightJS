@@ -15,8 +15,7 @@ let manager: ForesightManager
 const apps: ReturnType<typeof mount>[] = []
 
 beforeEach(async () => {
-  manager = ForesightManager.instance
-  manager.setSettings({
+  manager = ForesightManager.initialize({
     enableTabPrediction: false,
     enableScrollPrediction: false,
   })

@@ -1,5 +1,5 @@
 ```javascript
-ForesightManager.instance.setSettings({
+ForesightManager.initialize({
   // Mouse prediction settings
   enableMousePrediction: true, // Enable/disable mouse trajectory prediction
   trajectoryPredictionTime: 120, // How far ahead to predict (10-200ms)
@@ -25,6 +25,4 @@ ForesightManager.instance.setSettings({
 
 ## Good to know
 
-The `ForesightManager` is a singleton. `ForesightManager.instance` creates it with default settings on first access and returns the same instance afterwards. `setSettings()` only changes the settings you pass, so you can call it again at any time.
-
-`ForesightManager.initialize(settings)` still works but is deprecated. It does the same as `ForesightManager.instance.setSettings(settings)`.
+The `ForesightManager` is a singleton. `ForesightManager.initialize()` creates it on the first call and returns the same instance afterwards. Settings passed to later calls are applied too, the same as `ForesightManager.instance.setSettings()`.

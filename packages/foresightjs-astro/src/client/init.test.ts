@@ -6,7 +6,7 @@ const registeredElements = new Map<Element, unknown>()
 
 vi.mock("js.foresight", () => ({
   ForesightManager: {
-    instance: {
+    initialize: () => ({
       registeredElements,
       register: (options: ForesightRegisterOptions) => {
         registerSpy(options)
@@ -15,8 +15,7 @@ vi.mock("js.foresight", () => ({
         return { unregister: () => registeredElements.delete(options.element) }
       },
       unregister: (element: Element) => registeredElements.delete(element),
-      setSettings: () => {},
-    },
+    }),
   },
 }))
 

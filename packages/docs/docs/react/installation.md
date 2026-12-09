@@ -36,7 +36,7 @@ import { useForesight, ForesightManager } from "@foresightjs/react"
 
 You don't have to configure anything. The manager auto-initializes with sensible defaults the first time you register an element.
 
-If you do want to tweak global behaviour, call `ForesightManager.instance.setSettings()` once at your app entry point. See [Initialize the Manager](./initialize-the-manager.md) and [Global Settings](./configuration/global-settings.md).
+If you do want to tweak global behaviour, call `ForesightManager.initialize()` once at your app entry point. See [Initialize the Manager](./initialize-the-manager.md) and [Global Settings](./configuration/global-settings.md).
 
 ## Devtools
 
