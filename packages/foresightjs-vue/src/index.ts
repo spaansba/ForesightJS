@@ -3,7 +3,7 @@ export {
   type ForesightElementState,
   type ForesightCallback,
   type ForesightCallbackContext,
-  type UpdateForsightManagerSettings,
+  type ForesightManagerSettingsInput,
   type ForesightManagerSettings,
   type ForesightEvent,
   type ForesightEventMap,

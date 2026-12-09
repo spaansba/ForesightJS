@@ -1,7 +1,11 @@
 import { DerivedMapView } from "../helpers/DerivedMapView"
 import { areRectsEqual, getExpandedRect } from "../helpers/rectAndHitSlop"
 import { isDeepEqual } from "../helpers/isDeepEqual"
-import { hasConnectionLimitations, userUsesTouchDevice } from "../helpers/shouldRegister"
+import {
+  hasConnectionLimitations,
+  onConnectionChange,
+  userUsesTouchDevice,
+} from "../helpers/shouldRegister"
 import {
   UNREGISTERED_SNAPSHOT,
   createElementInternal,
@@ -36,7 +40,7 @@ import type {
   ForesightRegisterNodeListOptions,
   ForesightRegisterOptions,
   ForesightOptions,
-  UpdateForsightManagerSettings,
+  ForesightManagerSettingsInput,
 } from "../types/types"
 import type { Predictor, PredictorContext } from "../predictors/types"
 import { startDesktopPredictor } from "../predictors/DesktopPredictor"
@@ -120,10 +124,13 @@ export class ForesightManager {
 
   private eventEmitter = new ForesightEventEmitter()
   private _settings: ForesightManagerSettings
+  /** Cached {@link getSnapshot} result, cleared whenever a field in it changes. */
+  private snapshot: Readonly<ForesightManagerData> | null = null
 
   private constructor() {
     this._settings = createSettings()
     this.isLimitedConnection = hasConnectionLimitations(this._settings.minimumConnectionType)
+    onConnectionChange(() => this.refreshConnection())
 
     this.predictorContext = {
       elements: this.elementEntries,
@@ -145,7 +152,7 @@ export class ForesightManager {
     return ForesightManager.manager
   }
 
-  public static initialize(settings?: Partial<UpdateForsightManagerSettings>): ForesightManager {
+  public static initialize(settings?: Partial<ForesightManagerSettingsInput>): ForesightManager {
     const manager = ForesightManager.instance
     if (settings) {
       manager.setSettings(settings)
@@ -211,13 +218,16 @@ export class ForesightManager {
     return this.elementEntries.get(element)?.bounds
   }
 
+  /** Returns the same object until settings, device strategy or connection state change. */
   public getSnapshot(): Readonly<ForesightManagerData> {
-    return {
+    this.snapshot ??= {
       registeredElements: this.registeredElements,
       settings: this._settings,
       currentDeviceStrategy: this.currentDeviceStrategy,
       isLimitedConnection: this.isLimitedConnection,
     }
+
+    return this.snapshot
   }
 
   public register(options: ForesightRegisterNodeListOptions): ForesightRegistration[]
@@ -261,8 +271,6 @@ export class ForesightManager {
 
       return binding
     }
-
-    this.refreshConnection()
 
     const entry = createElementInternal(
       options,
@@ -684,6 +692,7 @@ export class ForesightManager {
       })
 
       this.currentDeviceStrategy = nextStrategy
+      this.snapshot = null
       if ((prevStrategy === "touch") !== (nextStrategy === "touch")) {
         this.restartPredictor()
       }
@@ -751,6 +760,7 @@ export class ForesightManager {
     }
 
     this.isLimitedConnection = isLimitedConnection
+    this.snapshot = null
     for (const entry of this.elementEntries.values()) {
       this.updateElementState(entry, {})
     }
@@ -776,11 +786,16 @@ export class ForesightManager {
     }
   }
 
-  public setSettings(props: Partial<UpdateForsightManagerSettings>): void {
-    const changedSettings = applySettingsChanges(this._settings, props)
+  public setSettings(props: Partial<ForesightManagerSettingsInput>): void {
+    const settings = { ...this._settings }
+    const changedSettings = applySettingsChanges(settings, props)
     if (changedSettings.length === 0) {
       return
     }
+
+    this._settings = settings
+    this.predictorContext.settings = settings
+    this.snapshot = null
 
     for (const change of changedSettings) {
       switch (change.setting) {

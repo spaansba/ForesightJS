@@ -12,6 +12,10 @@ import type {
 const device = vi.hoisted(() => ({
   hasConnectionLimitations: vi.fn(() => false),
   userUsesTouchDevice: vi.fn(() => false),
+  connectionListeners: new Set<() => void>(),
+  onConnectionChange(listener: () => void) {
+    device.connectionListeners.add(listener)
+  },
 }))
 vi.mock("../helpers/shouldRegister", () => device)
 
@@ -142,6 +146,7 @@ describe("ForesightManager", () => {
       manager.unregister(element)
     }
     document.body.innerHTML = ""
+    device.connectionListeners.clear()
     vi.useRealTimers()
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
@@ -183,7 +188,7 @@ describe("ForesightManager", () => {
       )
     })
 
-    it("names the element after its id unless a name is given", () => {
+    it("derives a name unless one is given", () => {
       const manager = ForesightManager.instance
       const unnamed = createElement("my-button")
       const named = createElement("other")
@@ -191,7 +196,7 @@ describe("ForesightManager", () => {
       manager.register({ element: unnamed, callback: vi.fn() })
       manager.register({ element: named, callback: vi.fn(), name: "Custom Name" })
 
-      expect(manager.registeredElements.get(unnamed)?.name).toBe("my-button")
+      expect(manager.registeredElements.get(unnamed)?.name).toBe("#my-button")
       expect(manager.registeredElements.get(named)?.name).toBe("Custom Name")
     })
 
@@ -309,14 +314,14 @@ describe("ForesightManager", () => {
     it("mirrors state onto data-* attributes by default", async () => {
       const { element } = setup()
 
-      expect(element.hasAttribute("data-active")).toBe(true)
-      expect(element.getAttribute("data-status")).toBe("idle")
+      expect(element.hasAttribute("data-foresight-active")).toBe(true)
+      expect(element.getAttribute("data-foresight-status")).toBe("idle")
 
       await hover(element)
       await settle()
 
-      expect(element.getAttribute("data-status")).toBe("succeeded")
-      expect(element.hasAttribute("data-active")).toBe(false)
+      expect(element.getAttribute("data-foresight-status")).toBe("succeeded")
+      expect(element.hasAttribute("data-foresight-active")).toBe(false)
     })
 
     it("removes all data-* attributes on unregister", async () => {
@@ -335,10 +340,10 @@ describe("ForesightManager", () => {
       await settle()
 
       manager.setSettings({ setDataAttributes: false })
-      expect(element.hasAttribute("data-status")).toBe(false)
+      expect(element.hasAttribute("data-foresight-status")).toBe(false)
 
       manager.setSettings({ setDataAttributes: true })
-      expect(element.getAttribute("data-status")).toBe("succeeded")
+      expect(element.getAttribute("data-foresight-status")).toBe("succeeded")
     })
   })
 
@@ -681,6 +686,28 @@ describe("ForesightManager", () => {
         right: 50,
         bottom: 50,
       })
+    })
+
+    it("leaves earlier snapshots untouched when settings change", () => {
+      const manager = ForesightManager.instance
+      const before = manager.getSnapshot()
+
+      manager.setSettings({ tabOffset: 5 })
+
+      expect(before.settings.tabOffset).not.toBe(5)
+      expect(manager.getSnapshot().settings.tabOffset).toBe(5)
+    })
+
+    it("returns the same snapshot until something in it changes", () => {
+      const manager = ForesightManager.instance
+      const snapshot = manager.getSnapshot()
+
+      expect(manager.getSnapshot()).toBe(snapshot)
+
+      manager.setSettings({ tabOffset: 5 })
+
+      expect(manager.getSnapshot()).not.toBe(snapshot)
+      expect(manager.getSnapshot().settings.tabOffset).toBe(5)
     })
   })
 
@@ -1270,7 +1297,7 @@ describe("ForesightManager", () => {
       result.setOptions({ callback: vi.fn() })
 
       expect(state()).toMatchObject({
-        name: "test-element",
+        name: "#test-element",
         meta: {},
         hitSlop: manager.getSnapshot().settings.defaultHitSlop,
         reactivateAfter: Infinity,
@@ -1279,13 +1306,24 @@ describe("ForesightManager", () => {
       })
     })
 
+    it("derives an omitted name once instead of on every setOptions", () => {
+      const { result, state } = setup()
+      const textContent = vi.spyOn(Node.prototype, "textContent", "get")
+
+      result.setOptions({ callback: vi.fn() })
+      result.setOptions({ callback: vi.fn() })
+
+      expect(textContent).not.toHaveBeenCalled()
+      expect(state().name).toBe("#test-element")
+    })
+
     it("replaces options when the element is registered again, returning the same handle", () => {
       const { manager, element, result, state } = setup({ name: "custom", reactivateAfter: 1000 })
 
       const again = manager.register({ element, callback: vi.fn() })
 
       expect(again).toBe(result)
-      expect(state()).toMatchObject({ name: "test-element", reactivateAfter: Infinity })
+      expect(state()).toMatchObject({ name: "#test-element", reactivateAfter: Infinity })
     })
 
     it("does nothing through a stale handle", () => {
@@ -1424,6 +1462,15 @@ describe("ForesightManager", () => {
       expect(manager.getSnapshot().isLimitedConnection).toBe(true)
       expect(state()).toMatchObject({ status: "idle", isActive: false })
       expect(await isListening(manager)).toBe(false)
+    })
+    it("re-evaluates registered elements when the connection changes", () => {
+      const { manager, state } = setup()
+
+      device.hasConnectionLimitations.mockReturnValue(false)
+      device.connectionListeners.forEach(listener => listener())
+
+      expect(manager.getSnapshot().isLimitedConnection).toBe(false)
+      expect(state().isActive).toBe(true)
     })
   })
 

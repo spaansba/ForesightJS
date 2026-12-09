@@ -281,8 +281,8 @@ type BaseForesightManagerSettings = {
    * onto `data-*` attributes via direct DOM mutation, so plain CSS can style
    * predictions without any framework re-render. Toggling this applies or
    * removes the attributes on all currently-registered elements.
-   *  - `data-status` — the element's `status`: `"idle"`, `"running"`, `"succeeded"` or `"failed"`
-   *  - `data-active` — present while `isActive` is `true`
+   *  - `data-foresight-status` — the element's `status`: `"idle"`, `"running"`, `"succeeded"` or `"failed"`
+   *  - `data-foresight-active` — present while `isActive` is `true`
    *
    * @link https://foresightjs.com/docs/getting_started/config#available-global-settings
    * @default true
@@ -304,7 +304,7 @@ export type ForesightManagerSettings = BaseForesightManagerSettings & {
  * Update options for the ForesightManager
  * @link https://foresightjs.com/docs/getting_started/config#available-global-settings
  */
-export type UpdateForsightManagerSettings = BaseForesightManagerSettings & {
+export type ForesightManagerSettingsInput = BaseForesightManagerSettings & {
   defaultHitSlop: HitSlop
 }
 
@@ -355,13 +355,13 @@ export type ForesightOptions = {
 export type HitSlop = Rect | number
 
 /**
- * Get all keys in UpdateForsightManagerSettings that are numeric
+ * Get all keys in ForesightManagerSettingsInput that are numeric
  */
 export type NumericSettingKeys = {
-  [K in keyof UpdateForsightManagerSettings]: UpdateForsightManagerSettings[K] extends number
+  [K in keyof ForesightManagerSettingsInput]: ForesightManagerSettingsInput[K] extends number
     ? K
     : never
-}[keyof UpdateForsightManagerSettings]
+}[keyof ForesightManagerSettingsInput]
 
 // This map connects the string name of an event to its data type
 export interface ForesightEventMap {

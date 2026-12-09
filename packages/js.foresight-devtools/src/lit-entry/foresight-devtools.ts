@@ -1,11 +1,16 @@
 import { LitElement, css, html } from "lit"
 import { customElement, state } from "lit/decorators.js"
-import { ForesightManager, type ForesightElement } from "js.foresight"
+import {
+  ForesightManager,
+  type ForesightElement,
+  type ForesightManagerSettings,
+} from "js.foresight"
 import { countCallbackHit, createCallbackHits } from "../helpers/callbackHits"
 import {
   SHOW_KEYS,
   type DeepPartial,
   type DevtoolsSettings,
+  type ForesightDevtoolsData,
   type LogEvents,
   type ShowKey,
   type ShowSettings,
@@ -31,8 +36,12 @@ export class ForesightDevtools extends LitElement {
 
   public readonly callbackHits = createCallbackHits()
   public readonly callbackCompletedAt = new WeakMap<ForesightElement, number>()
+  public initialSettings: Readonly<{
+    manager: ForesightManagerSettings
+    show: ShowSettings
+  }> | null = null
 
-  public devtoolsSettings: Required<DevtoolsSettings> = {
+  private settings: DevtoolsSettings = {
     show: {
       controlPanel: true,
       nameTags: true,
@@ -68,28 +77,33 @@ export class ForesightDevtools extends LitElement {
     document.body.appendChild(ForesightDevtools._instance)
   }
 
-  public static initialize(props?: DeepPartial<DevtoolsSettings>): ForesightDevtools {
+  public static initialize(props?: DeepPartial<DevtoolsSettings>): ForesightDevtools | null {
     if (!ForesightDevtools._instance) {
       ForesightDevtools.createAndAppendInstance()
     }
 
-    if (!ForesightDevtools._instance) {
-      return ForesightDevtools._instance!
+    const devtools = ForesightDevtools._instance
+    if (!devtools) {
+      return null
     }
 
-    const devtools = ForesightDevtools._instance
     devtools.isInitialized = true
-    devtools.alterDevtoolsSettings(props)
+    devtools.setSettings(props)
 
     return devtools
   }
 
   public static get instance(): ForesightDevtools {
-    if (!ForesightDevtools._instance) {
-      return ForesightDevtools.initialize()
+    const devtools = ForesightDevtools._instance ?? ForesightDevtools.initialize()
+    if (!devtools) {
+      throw new Error("ForesightDevtools is only available in the browser")
     }
 
-    return ForesightDevtools._instance!
+    return devtools
+  }
+
+  public getSnapshot(): ForesightDevtoolsData {
+    return { settings: this.settings }
   }
 
   connectedCallback() {
@@ -125,8 +139,8 @@ export class ForesightDevtools extends LitElement {
     key: K,
     newValue: LogEvents[K] | undefined
   ): void {
-    if (this.shouldUpdateSetting(newValue, this.devtoolsSettings.logging[key])) {
-      this.devtoolsSettings.logging[key] = newValue!
+    if (this.shouldUpdateSetting(newValue, this.settings.logging[key])) {
+      this.settings.logging[key] = newValue!
     }
   }
 
@@ -134,8 +148,8 @@ export class ForesightDevtools extends LitElement {
     key: K,
     newValue: ShowSettings[K] | undefined
   ): boolean {
-    if (this.shouldUpdateSetting(newValue, this.devtoolsSettings.show[key])) {
-      this.devtoolsSettings.show[key] = newValue!
+    if (this.shouldUpdateSetting(newValue, this.settings.show[key])) {
+      this.settings.show[key] = newValue!
 
       return true
     }
@@ -149,10 +163,10 @@ export class ForesightDevtools extends LitElement {
    */
   public setAllShow(value: boolean) {
     const show = Object.fromEntries(SHOW_KEYS.map(k => [k, value])) as ShowSettings
-    this.alterDevtoolsSettings({ show })
+    this.setSettings({ show })
   }
 
-  public alterDevtoolsSettings(props?: DeepPartial<DevtoolsSettings>) {
+  public setSettings(props?: DeepPartial<DevtoolsSettings>) {
     if (props === undefined) {
       return
     }
@@ -172,25 +186,20 @@ export class ForesightDevtools extends LitElement {
     if (
       this.shouldUpdateSetting(
         props.isControlPanelDefaultMinimized,
-        this.devtoolsSettings.isControlPanelDefaultMinimized
+        this.settings.isControlPanelDefaultMinimized
       )
     ) {
-      this.devtoolsSettings.isControlPanelDefaultMinimized = props.isControlPanelDefaultMinimized!
+      this.settings.isControlPanelDefaultMinimized = props.isControlPanelDefaultMinimized!
     }
 
-    if (this.shouldUpdateSetting(props.sortElementList, this.devtoolsSettings.sortElementList)) {
-      this.devtoolsSettings.sortElementList = props.sortElementList!
+    if (this.shouldUpdateSetting(props.sortElementList, this.settings.sortElementList)) {
+      this.settings.sortElementList = props.sortElementList!
     }
 
     // Handle logging settings
     if (props.logging) {
-      if (
-        this.shouldUpdateSetting(
-          props.logging.logLocation,
-          this.devtoolsSettings.logging.logLocation
-        )
-      ) {
-        this.devtoolsSettings.logging.logLocation = props.logging.logLocation
+      if (this.shouldUpdateSetting(props.logging.logLocation, this.settings.logging.logLocation)) {
+        this.settings.logging.logLocation = props.logging.logLocation
       }
 
       this.updateLoggingSetting("callbackCompleted", props.logging.callbackCompleted)
@@ -214,7 +223,7 @@ export class ForesightDevtools extends LitElement {
       return html``
     }
 
-    const { show } = this.devtoolsSettings
+    const { show } = this.settings
 
     return html`
       ${show.controlPanel ? html`<control-panel></control-panel>` : ""}

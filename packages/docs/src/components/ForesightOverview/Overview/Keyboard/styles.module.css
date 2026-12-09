@@ -26,15 +26,15 @@
   outline-offset: 2px;
 }
 
-.smallButton[data-status="idle"]:hover {
+.smallButton[data-foresight-status="idle"]:hover {
   border-color: var(--site-border-strong);
 }
 
-.smallButton[data-status="running"] {
+.smallButton[data-foresight-status="running"] {
   border-color: var(--site-border-strong);
 }
 
-.smallButton[data-status="succeeded"] {
+.smallButton[data-foresight-status="succeeded"] {
   border-color: rgba(34, 197, 94, 0.4);
   color: var(--site-accent-bright);
 }

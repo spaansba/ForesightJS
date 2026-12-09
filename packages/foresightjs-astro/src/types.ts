@@ -1,5 +1,5 @@
 import type { AstroConfig } from "astro"
-import type { ForesightOptions, UpdateForsightManagerSettings } from "js.foresight"
+import type { ForesightOptions, ForesightManagerSettingsInput } from "js.foresight"
 
 export const FORESIGHT_STRATEGY = "foresight"
 
@@ -35,7 +35,7 @@ export type ForesightClientOptions = {
    */
   defaultStrategy?: AstroPrefetchStrategy | typeof FORESIGHT_STRATEGY
   /** Settings forwarded to `ForesightManager.initialize`. */
-  manager?: Partial<UpdateForsightManagerSettings>
+  manager?: Partial<ForesightManagerSettingsInput>
   /** Base options for every link registered by this integration. */
   linkDefaults?: ForesightLinkOptions
   /** Selector-based option overrides, applied on top of `linkDefaults`. */
