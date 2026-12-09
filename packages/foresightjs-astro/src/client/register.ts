@@ -9,9 +9,7 @@ import type { ForesightOptions, ForesightRegisterResult } from "js.foresight"
 export const registerForesight = (
   target: string | Element,
   options: ForesightOptions
-): ForesightRegisterResult[] => {
-  const elements =
-    typeof target === "string" ? Array.from(document.querySelectorAll(target)) : [target]
-
-  return elements.map(element => ForesightManager.instance.register({ element, ...options }))
-}
+): ForesightRegisterResult[] =>
+  typeof target === "string"
+    ? ForesightManager.instance.register({ element: document.querySelectorAll(target), ...options })
+    : [ForesightManager.instance.register({ element: target, ...options })]
