@@ -67,13 +67,8 @@ What else changed in the state:
 
 ### Smaller type and event changes
 
+- **`ForesightRegisterOptionsWithoutElement` is renamed to `ForesightOptions`** in `js.foresight` and re-exported across all `@foresightjs/*` framework packages.
+- **`getBounds()` and `subscribeToBounds()` are removed from `ForesightRegisterResult`.** Use `ForesightManager.instance.getElementBounds()` and `subscribeToElementBounds()` instead.
 - **`registerCount` is removed from `ForesightElementState`.**
 - **The `CallbackHits` and `ForesightModules` types are no longer exported.**
 - **`mouseTrajectoryUpdate` no longer carries `trajectoryPositions.positions`.** `currentPoint` and `predictedPoint` are unchanged.
-- **Out of range settings are clamped silently.** The value is still clamped, the console warning is gone.
-
-### Also new in v5
-
-- **Callbacks receive a second argument with `hitType`**, the prediction that fired them: `callback: (state, { hitType }) => ...`. See [`callback`](../configuration/registration-options.md#callback).
-- **Better mouse prediction.** Fast movements no longer overshoot past their target, with roughly a quarter fewer wrong elements fired.
-- **Smaller and faster core.** 12.0 kB gzipped instead of 15.6 kB (23% smaller), with one fewer dependency and the tab predictor lazy-loaded on the first `Tab` key press.

@@ -17,7 +17,7 @@ import MigratingV5Core from "./_partials/_migrating-v5-core.mdx"
 
 # Migrating to v5
 
-The goal of v5 is a **faster, smaller, and more predictable core** across every framework. Element state is no longer an implicit web of overlapping booleans: it is now one explicit state machine (`idle` → `running` → `succeeded` / `failed`). v5 also drops a runtime dependency for a faster built-in implementation, cutting the full bundle by **23%** (15.6 kB → 12.0 kB gzipped), alongside ~25% fewer false-positive mouse predictions, a redesigned DevTools panel, and the first official release of [`@foresightjs/svelte`](./svelte/installation.md).
+The goal of v5 is a **faster, smaller, and more predictable core** across every framework. Element state is no longer an implicit web of overlapping booleans: it is now one explicit state machine (`idle` → `running` → `succeeded` / `failed`). v5 also drops a runtime dependency for a faster built-in implementation, cutting the full bundle by **33%** (15.6 kB → 10.4 kB gzipped), alongside ~25% fewer false-positive mouse predictions, a redesigned DevTools panel, and the first official release of [`@foresightjs/svelte`](./svelte/installation.md).
 
 Starting with v5, **all ForesightJS packages are lockstep-versioned**: `js.foresight@5`, `js.foresight-devtools@5`, and every `@foresightjs/*@5` framework package share the same major version. Upgrade your packages to `v5` together:
 
