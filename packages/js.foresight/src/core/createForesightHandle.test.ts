@@ -297,8 +297,6 @@ describe("createForesightHandle", () => {
       setOptions: vi.fn(),
       subscribe: vi.fn(() => vi.fn()),
       getSnapshot: () => ({ ...UNREGISTERED_SNAPSHOT, isRegistered: true, name: "injected" }),
-      subscribeToBounds: vi.fn(() => vi.fn()),
-      getBounds: vi.fn(),
     })
     const reactivate = vi.fn()
     const customManager = { register, reactivate } as unknown as ForesightManager

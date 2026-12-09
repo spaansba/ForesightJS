@@ -1037,14 +1037,14 @@ describe("ForesightManager", () => {
     })
   })
 
-  describe("Bounds channel (getBounds / subscribeToBounds)", () => {
+  describe("Bounds channel (getElementBounds / subscribeToElementBounds)", () => {
     it("notifies only bounds subscribers on a rect-only update", async () => {
-      const { element, result } = setup()
+      const { manager, element, result } = setup()
       await settle()
       const stateListener = vi.fn()
       const boundsListener = vi.fn()
       result.subscribe(stateListener)
-      result.subscribeToBounds(boundsListener)
+      manager.subscribeToElementBounds(element, boundsListener)
       const snapshotBefore = result.getSnapshot()
 
       reportPosition(element, rectAt(300, 300))
@@ -1052,37 +1052,37 @@ describe("ForesightManager", () => {
       expect(boundsListener).toHaveBeenCalledTimes(1)
       expect(stateListener).not.toHaveBeenCalled()
       expect(result.getSnapshot()).toBe(snapshotBefore)
-      expect(result.getBounds().originalRect.top).toBe(300)
+      expect(manager.getElementBounds(element)?.originalRect.top).toBe(300)
     })
 
     it("notifies only state subscribers on a logical change", async () => {
-      const { element, result } = setup()
+      const { manager, element, result } = setup()
       await settle()
       const stateListener = vi.fn()
       const boundsListener = vi.fn()
       result.subscribe(stateListener)
-      result.subscribeToBounds(boundsListener)
-      const boundsBefore = result.getBounds()
+      manager.subscribeToElementBounds(element, boundsListener)
+      const boundsBefore = manager.getElementBounds(element)
 
       await hover(element)
       await settle()
 
       expect(stateListener).toHaveBeenCalled()
       expect(boundsListener).not.toHaveBeenCalled()
-      expect(result.getBounds()).toBe(boundsBefore)
+      expect(manager.getElementBounds(element)).toBe(boundsBefore)
     })
 
     it("does not notify when the rect is unchanged", async () => {
-      const { element, result } = setup()
+      const { manager, element } = setup()
       await settle()
       const boundsListener = vi.fn()
-      result.subscribeToBounds(boundsListener)
-      const boundsBefore = result.getBounds()
+      manager.subscribeToElementBounds(element, boundsListener)
+      const boundsBefore = manager.getElementBounds(element)
 
       reportPosition(element, rectAt())
 
       expect(boundsListener).not.toHaveBeenCalled()
-      expect(result.getBounds()).toBe(boundsBefore)
+      expect(manager.getElementBounds(element)).toBe(boundsBefore)
     })
 
     it("defers measuring until after the registering task", async () => {
@@ -1098,17 +1098,17 @@ describe("ForesightManager", () => {
 
       expect(reads.every(read => read.mock.calls.length === 1)).toBe(true)
       expect(results[0].getSnapshot().isIntersectingWithViewport).toBe(true)
-      expect(results[0].getBounds().originalRect.top).toBe(100)
+      expect(manager.getElementBounds(elements[0])?.originalRect.top).toBe(100)
     })
 
     it("updates bounds before state on a hitSlop change", () => {
       const { manager, element, result } = setup({ hitSlop: 10 })
       const order: string[] = []
       let expandedTop: number | undefined
-      result.subscribeToBounds(() => order.push("bounds"))
+      manager.subscribeToElementBounds(element, () => order.push("bounds"))
       result.subscribe(() => {
         order.push("state")
-        expandedTop = result.getBounds().expandedRect.top
+        expandedTop = manager.getElementBounds(element)?.expandedRect.top
       })
 
       manager.updateElementOptions(element, { hitSlop: 50 })
@@ -1131,19 +1131,6 @@ describe("ForesightManager", () => {
       expect(boundsListener).toHaveBeenCalledTimes(1)
       expect(manager.subscribeToElementBounds(element, vi.fn())).toBeUndefined()
       expect(manager.getElementBounds(element)).toBeUndefined()
-    })
-
-    it("binds results of re-registrations to the same bounds", async () => {
-      const { manager, element, result: first } = setup()
-      const second = manager.register({ element, callback: vi.fn() })
-      await settle()
-      const boundsListener = vi.fn()
-      first.subscribeToBounds(boundsListener)
-
-      reportPosition(element, rectAt(300, 300))
-
-      expect(boundsListener).toHaveBeenCalledTimes(1)
-      expect(second.getBounds()).toBe(first.getBounds())
     })
   })
 
@@ -1215,16 +1202,16 @@ describe("ForesightManager", () => {
       const listener = vi.fn()
       const boundsListener = vi.fn()
       result.subscribe(listener)
-      result.subscribeToBounds(boundsListener)
+      manager.subscribeToElementBounds(element, boundsListener)
       const hitSlopBefore = state().hitSlop
-      const boundsBefore = result.getBounds()
+      const boundsBefore = manager.getElementBounds(element)
 
       manager.updateElementOptions(element, {
         hitSlop: { top: 10, left: 10, right: 10, bottom: 10 },
       })
 
       expect(state().hitSlop).toBe(hitSlopBefore)
-      expect(result.getBounds()).toBe(boundsBefore)
+      expect(manager.getElementBounds(element)).toBe(boundsBefore)
       expect(listener).not.toHaveBeenCalled()
       expect(boundsListener).not.toHaveBeenCalled()
     })

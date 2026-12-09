@@ -61,7 +61,7 @@ See the [registration return value](../configuration/registration-options.md#reg
 
 ### ElementBounds
 
-The element's geometry: its measured rect and the [hitSlop](../configuration/global-settings.md)-expanded rect used for interaction detection. Visible elements' position and size changes are published on a separate channel (`getBounds`/`subscribeToBounds`) and kept out of `ForesightElementState`, so geometry-only updates do not notify state subscribers.
+The element's geometry: its measured rect and the [hitSlop](../configuration/global-settings.md)-expanded rect used for interaction detection. Visible elements' position and size changes are published on a separate channel (`ForesightManager.instance.getElementBounds`/`subscribeToElementBounds`) and kept out of `ForesightElementState`, so geometry-only updates do not notify state subscribers.
 
 ```TS
 type ElementBounds = {
@@ -80,8 +80,6 @@ type ForesightRegisterResult = {
   setOptions: (options: ForesightOptions) => void
   subscribe: (listener: () => void) => () => void // logical state changes; returns an unsubscribe function
   getSnapshot: () => ForesightElementState // current state snapshot, stable reference across scrolls
-  subscribeToBounds: (listener: () => void) => () => void // geometry changes (every scroll/resize tick)
-  getBounds: () => ElementBounds // current geometry snapshot
 }
 ```
 

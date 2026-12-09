@@ -13,13 +13,10 @@ export const HOVER_CONTEXT: ForesightCallbackContext = {
 
 export const mockState = {
   listeners: [] as Array<() => void>,
-  boundsListeners: [] as Array<() => void>,
   currentSnapshot: null as ForesightElementState | null,
   lastCallbackWrapper: null as ForesightCallback | null,
   registeredElements: new Set<Element>(),
 }
-
-const EMPTY_RECT = { top: 0, left: 0, right: 0, bottom: 0 }
 
 export const registerSpy = vi.fn<(opts: ForesightRegisterOptions) => void>()
 export const setOptionsSpy = vi.fn<(element: unknown, opts: ForesightOptions) => void>()
@@ -38,7 +35,6 @@ export const removeEventListenerSpy =
 beforeEach(() => {
   vi.clearAllMocks()
   mockState.listeners = []
-  mockState.boundsListeners = []
   mockState.currentSnapshot = null
   mockState.lastCallbackWrapper = null
   // clear() rather than reassign: the mocked instance holds this Set by reference
@@ -78,17 +74,6 @@ vi.mock("js.foresight", async importOriginal => {
           }
         },
         getSnapshot: () => mockState.currentSnapshot ?? registeredSnapshot,
-        subscribeToBounds: (fn: () => void) => {
-          mockState.boundsListeners.push(fn)
-
-          return () => {
-            mockState.boundsListeners = mockState.boundsListeners.filter(l => l !== fn)
-          }
-        },
-        getBounds: () => ({
-          originalRect: EMPTY_RECT as DOMRectReadOnly,
-          expandedRect: EMPTY_RECT,
-        }),
       }
     },
     addEventListener: addEventListenerSpy,

@@ -311,8 +311,6 @@ export class ForesightManager {
       },
       subscribe: this.makeSubscribe(entry, "subscribers"),
       getSnapshot: () => entry.state,
-      subscribeToBounds: this.makeSubscribe(entry, "boundsSubscribers"),
-      getBounds: () => entry.bounds,
     })
   }
 
