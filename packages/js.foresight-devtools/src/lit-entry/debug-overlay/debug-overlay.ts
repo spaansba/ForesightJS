@@ -26,7 +26,7 @@ export class DebugOverlay extends LitElement {
   private _abortController: AbortController | null = null
   @state()
   private _strategy: "mouse" | "touch" | "pen" =
-    ForesightManager.instance.getManagerData.currentDeviceStrategy
+    ForesightManager.instance.getSnapshot().currentDeviceStrategy
 
   @property({ type: Boolean }) showElementOverlays = true
   @property({ type: Boolean }) showMouseTrajectory = true
@@ -38,11 +38,9 @@ export class DebugOverlay extends LitElement {
     this._abortController = new AbortController()
     const { signal } = this._abortController
 
-    ForesightManager.instance.addEventListener(
-      "deviceStrategyChanged",
-      this.handleDeviceStrategyChange,
-      { signal }
-    )
+    ForesightManager.instance.on("deviceStrategyChanged", this.handleDeviceStrategyChange, {
+      signal,
+    })
   }
 
   private handleDeviceStrategyChange = (event: DeviceStrategyChangedEvent) =>

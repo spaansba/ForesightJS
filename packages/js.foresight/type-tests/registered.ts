@@ -51,7 +51,7 @@ const result = ForesightManager.instance.register({
 
 expectTypeOf(result.getSnapshot().meta).toEqualTypeOf<AppMeta>()
 
-ForesightManager.instance.addEventListener("callbackInvoked", event => {
+ForesightManager.instance.on("callbackInvoked", event => {
   expectTypeOf(event.state.meta.href).toEqualTypeOf<string>()
 })
 

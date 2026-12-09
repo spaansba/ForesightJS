@@ -1,5 +1,6 @@
 import { untrack } from "svelte"
-import { createForesightHandle, type ForesightElementState } from "js.foresight"
+import { createSubscriber } from "svelte/reactivity"
+import { createForesightRegistration } from "js.foresight"
 import { attachForesight } from "./attachForesight.svelte.js"
 import type { ForesightOptionsInput, ForesightResult } from "./types.js"
 
@@ -8,36 +9,27 @@ import type { ForesightOptionsInput, ForesightResult } from "./types.js"
  * initialization, then `{@attach result.attach}` and read `result.state`.
  */
 export const useForesight = (options: ForesightOptionsInput): ForesightResult => {
-  const handle = createForesightHandle(
+  const handle = createForesightRegistration(
     untrack(() => (typeof options === "function" ? options() : options))
   )
-  let state = $state.raw<ForesightElementState>(handle.getSnapshot())
-  let activeAttachments = 0
-  let unsubscribe: (() => void) | null = null
+  const subscribe = createSubscriber(update => handle.subscribe(update))
+  let currentElement: Element | null = null
 
   return {
     get state() {
-      return state
+      subscribe()
+
+      return handle.getSnapshot()
     },
 
     attach: element => {
-      if (activeAttachments === 0) {
-        unsubscribe = handle.subscribe(() => {
-          state = handle.getSnapshot()
-        })
-      }
-
-      activeAttachments++
-
+      currentElement = element
       attachForesight(handle, element, options)
 
       return () => {
-        handle.detach(element)
-        activeAttachments--
-
-        if (activeAttachments === 0) {
-          unsubscribe?.()
-          unsubscribe = null
+        if (currentElement === element) {
+          currentElement = null
+          handle.unregister()
         }
       }
     },

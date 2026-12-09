@@ -22,7 +22,7 @@ ForesightManager emits events for element registration, prediction, and callback
 
 ## Usage
 
-All events are visible in the logs tab of the [devtools](./debugging/devtools.md). In production you can listen to them with the framework helper or directly on `ForesightManager.instance`:
+All events are visible in the logs tab of the [devtools](./debugging/devtools.md). In production you can listen to them with the framework helper or directly with `ForesightManager.instance.on()`, which returns an unsubscribe function:
 
 <Tabs groupId="framework">
 <TabItem value="js" label="JavaScript" default>
@@ -30,18 +30,14 @@ All events are visible in the logs tab of the [devtools](./debugging/devtools.md
 ```typescript
 import { ForesightManager } from "js.foresight"
 
-// Define handler as const for removal
-const handleCallbackCompleted = event => {
+const off = ForesightManager.instance.on("callbackCompleted", event => {
   console.log(
     `Callback executed for ${event.state.name} in ${event.hitType.kind} mode, which took ${event.elapsed} ms`
   )
-}
+})
 
-// Add the event
-ForesightManager.instance.addEventListener("callbackCompleted", handleCallbackCompleted)
-
-// Later, remove the listener using the same reference
-ForesightManager.instance.removeEventListener("callbackCompleted", handleCallbackCompleted)
+// Later, remove the listener
+off()
 ```
 
 </TabItem>
@@ -128,12 +124,12 @@ export class PrefetchCounterComponent {
 
 ### AbortController support
 
-Event listeners on `ForesightManager.instance` support [AbortController signals](https://developer.mozilla.org/en-US/docs/Web/API/AbortController) for easy cleanup.
+`on()` also accepts an [AbortController signal](https://developer.mozilla.org/en-US/docs/Web/API/AbortController), handy for removing many listeners at once.
 
 ```typescript
 const controller = new AbortController()
 
-ForesightManager.instance.addEventListener("callbackCompleted", handleCallbackCompleted, {
+ForesightManager.instance.on("callbackCompleted", handleCallbackCompleted, {
   signal: controller.signal,
 })
 

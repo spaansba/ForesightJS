@@ -3,27 +3,24 @@ import { isPlatformBrowser } from "@angular/common"
 import {
   ForesightManager,
   UNREGISTERED_SNAPSHOT,
-  createForesightHandle,
+  createForesightRegistration,
   type ForesightElementState,
   type ForesightEvent,
   type ForesightEventMap,
 } from "js.foresight"
-import type { ForesightOptions, ForesightRegistration } from "../types"
-
-export const UNREGISTERED_STATE: Readonly<ForesightElementState> = UNREGISTERED_SNAPSHOT
+import type { ForesightOptions, ForesightResult } from "../types"
 
 @Injectable({ providedIn: "root" })
 export class ForesightService {
   private readonly zone = inject(NgZone)
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID))
 
-  register(element: Element, options: ForesightOptions): ForesightRegistration {
+  register(element: Element, options: ForesightOptions): ForesightResult {
     if (!this.isBrowser) {
       return {
-        state: signal(UNREGISTERED_STATE).asReadonly(),
-        update: () => {},
+        state: signal(UNREGISTERED_SNAPSHOT).asReadonly(),
+        setOptions: () => {},
         unregister: () => {},
-        getSnapshot: () => UNREGISTERED_STATE,
       }
     }
 
@@ -40,28 +37,26 @@ export class ForesightService {
       callback: (...args) => this.zone.run(() => opts.callback(...args)),
     })
 
-    const handle = createForesightHandle(withZonedCallback(options))
+    const handle = createForesightRegistration(withZonedCallback(options))
     const state = signal<Readonly<ForesightElementState>>(handle.getSnapshot())
 
     const unsubscribe = handle.subscribe(() => {
       this.zone.run(() => state.set(handle.getSnapshot()))
     })
 
-    this.zone.runOutsideAngular(() => handle.attach(element))
+    this.zone.runOutsideAngular(() => handle.register(element))
 
     return {
       state: state.asReadonly(),
 
-      update: nextOptions => {
+      setOptions: nextOptions => {
         this.zone.runOutsideAngular(() => handle.setOptions(withZonedCallback(nextOptions)))
       },
 
       unregister: () => {
-        this.zone.runOutsideAngular(() => handle.detach())
+        this.zone.runOutsideAngular(() => handle.unregister())
         unsubscribe()
       },
-
-      getSnapshot: handle.getSnapshot,
     }
   }
 
@@ -73,15 +68,8 @@ export class ForesightService {
       return () => {}
     }
 
-    const controller = new AbortController()
-    const stableListener = (event: ForesightEventMap[K]) => this.zone.run(() => listener(event))
-
-    this.zone.runOutsideAngular(() => {
-      ForesightManager.instance.addEventListener(eventType, stableListener, {
-        signal: controller.signal,
-      })
-    })
-
-    return () => controller.abort()
+    return this.zone.runOutsideAngular(() =>
+      ForesightManager.instance.on(eventType, event => this.zone.run(() => listener(event)))
+    )
   }
 }

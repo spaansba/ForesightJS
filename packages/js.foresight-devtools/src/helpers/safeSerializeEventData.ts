@@ -80,7 +80,7 @@ interface ScrollTrajectoryUpdatePayload extends PayloadBase {
 
 interface ManagerSettingsChangedPayload extends PayloadBase {
   type: "managerSettingsChanged"
-  globalSettings: ForesightManagerSettings
+  settings: ForesightManagerSettings
   settingsChanged: UpdatedManagerSetting[]
 }
 
@@ -137,7 +137,7 @@ export const safeSerializeManagerData = (
     logId: logId,
     globalCallbackHits: callbackHits,
     localizedTimestamp: new Date().toLocaleTimeString(),
-    managerSettings: data.globalSettings,
+    managerSettings: data.settings,
     registeredElements: registeredElements,
     summary: `${registeredElements.length} elements, ${callbackHits.total} hits`,
   }
@@ -233,7 +233,7 @@ export const safeSerializeEventData = <K extends keyof ForesightEventMap>(
       case "managerSettingsChanged":
         return {
           type: "managerSettingsChanged",
-          globalSettings: event.managerData?.globalSettings || {},
+          settings: event.managerData.settings,
           settingsChanged: event.updatedSettings,
           localizedTimestamp: new Date(event.timestamp).toLocaleTimeString(),
           logId: logId,

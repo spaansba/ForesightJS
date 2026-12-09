@@ -90,8 +90,8 @@ export class ScrollTrajectory extends LitElement {
   private _abortController: AbortController | null = null
   @query(".scroll-trajectory", true) private _lineEl!: HTMLElement
   private _scrollPredictionIsEnabled =
-    ForesightManager.instance.getManagerData.globalSettings.enableScrollPrediction
-  private _scrollMargin = ForesightManager.instance.getManagerData.globalSettings.scrollMargin
+    ForesightManager.instance.getSnapshot().settings.enableScrollPrediction
+  private _scrollMargin = ForesightManager.instance.getSnapshot().settings.scrollMargin
   private _isVisible = false
 
   connectedCallback(): void {
@@ -99,11 +99,11 @@ export class ScrollTrajectory extends LitElement {
     this._abortController = new AbortController()
     const { signal } = this._abortController
 
-    ForesightManager.instance.addEventListener("scrollTrajectoryUpdate", this.handleScrollUpdate, {
+    ForesightManager.instance.on("scrollTrajectoryUpdate", this.handleScrollUpdate, {
       signal,
     })
 
-    ForesightManager.instance.addEventListener(
+    ForesightManager.instance.on(
       "mouseTrajectoryUpdate",
       () => {
         this._setVisible(false)
@@ -111,19 +111,15 @@ export class ScrollTrajectory extends LitElement {
       { signal }
     )
 
-    ForesightManager.instance.addEventListener("callbackCompleted", this.handleTrajectoryReset, {
+    ForesightManager.instance.on("callbackCompleted", this.handleTrajectoryReset, {
       signal,
     })
 
-    ForesightManager.instance.addEventListener("elementUnregistered", this.handleTrajectoryReset, {
+    ForesightManager.instance.on("elementUnregistered", this.handleTrajectoryReset, {
       signal,
     })
 
-    ForesightManager.instance.addEventListener(
-      "managerSettingsChanged",
-      this.handleSettingsChange,
-      { signal }
-    )
+    ForesightManager.instance.on("managerSettingsChanged", this.handleSettingsChange, { signal })
   }
 
   disconnectedCallback(): void {
@@ -152,7 +148,7 @@ export class ScrollTrajectory extends LitElement {
   }
 
   private handleSettingsChange = (e: ManagerSettingsChangedEvent) => {
-    const isEnabled = e.managerData.globalSettings.enableScrollPrediction
+    const isEnabled = e.managerData.settings.enableScrollPrediction
     this._scrollPredictionIsEnabled = isEnabled
     if (!isEnabled) {
       this._setVisible(false)

@@ -96,12 +96,12 @@ export class ForesightDevtools extends LitElement {
     super.connectedCallback()
     this._abortController = new AbortController()
     const { signal } = this._abortController
-    ForesightManager.instance.addEventListener(
+    ForesightManager.instance.on(
       "callbackInvoked",
       e => countCallbackHit(this.callbackHits, e.hitType),
       { signal }
     )
-    ForesightManager.instance.addEventListener(
+    ForesightManager.instance.on(
       "callbackCompleted",
       e => {
         this.callbackCompletedAt.set(e.element, e.timestamp)

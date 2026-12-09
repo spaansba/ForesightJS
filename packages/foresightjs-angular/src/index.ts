@@ -24,7 +24,7 @@ export {
   type ForesightOptions,
   type ForesightDirectiveValue,
   type ForesightStateSignal,
-  type ForesightRegistration,
+  type ForesightResult,
 } from "./types"
 export { ForesightDirective } from "./directives/ForesightDirective"
 export { ForesightComponent } from "./components/ForesightComponent"

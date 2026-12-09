@@ -21,7 +21,7 @@ last_updated:
 
 ```ts
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, inject } from "@angular/core"
-import { ForesightService, type ForesightRegistration } from "@foresightjs/angular"
+import { ForesightService, type ForesightResult } from "@foresightjs/angular"
 
 @Component({
   selector: "app-manual-prefetch",
@@ -32,7 +32,7 @@ export class ManualPrefetchComponent implements AfterViewInit, OnDestroy {
   @ViewChild("button", { static: true }) button!: ElementRef<HTMLButtonElement>
 
   private readonly foresight = inject(ForesightService)
-  private registration: ForesightRegistration | null = null
+  private registration: ForesightResult | null = null
 
   ngAfterViewInit(): void {
     this.registration = this.foresight.register(this.button.nativeElement, {
@@ -48,19 +48,18 @@ export class ManualPrefetchComponent implements AfterViewInit, OnDestroy {
 }
 ```
 
-`register()` returns a `ForesightRegistration`:
+`register()` returns a `ForesightResult`:
 
 - `state`: an Angular signal with the latest [`ForesightElementState`](../configuration/registration-options.md#state-fields)
-- `update(options)`: updates the existing registration, resetting omitted fields to their defaults
+- `setOptions(options)`: updates the existing registration, resetting omitted fields to their defaults
 - `unregister()`: removes the element from the manager
-- `getSnapshot()`: reads the current state snapshot
 
 ## Update options
 
 Pass the full configuration you want to keep. For example, this update removes the initial `hitSlop: 40` and restores the current global `defaultHitSlop`:
 
 ```ts
-this.registration?.update({
+this.registration?.setOptions({
   callback: () => void fetch("/api/checkout"),
   name: "checkout-button",
   enabled: this.canPrefetch(),

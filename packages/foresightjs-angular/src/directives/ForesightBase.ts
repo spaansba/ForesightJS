@@ -1,13 +1,14 @@
 import { Directive, ElementRef, OnDestroy, computed, inject, signal } from "@angular/core"
-import { ForesightService, UNREGISTERED_STATE } from "../services/ForesightService"
-import type { ForesightOptions, ForesightRegistration, ForesightStateSignal } from "../types"
+import { UNREGISTERED_SNAPSHOT } from "js.foresight"
+import { ForesightService } from "../services/ForesightService"
+import type { ForesightOptions, ForesightResult, ForesightStateSignal } from "../types"
 
 @Directive()
 export abstract class ForesightBase implements OnDestroy {
-  private readonly registration = signal<ForesightRegistration | null>(null)
+  private readonly registration = signal<ForesightResult | null>(null)
 
   readonly state: ForesightStateSignal = computed(
-    () => this.registration()?.state() ?? UNREGISTERED_STATE
+    () => this.registration()?.state() ?? UNREGISTERED_SNAPSHOT
   )
 
   private readonly elementRef = inject<ElementRef<Element>>(ElementRef)
@@ -24,7 +25,7 @@ export abstract class ForesightBase implements OnDestroy {
     }
 
     if (registration) {
-      registration.update(options)
+      registration.setOptions(options)
 
       return
     }

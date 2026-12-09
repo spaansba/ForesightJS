@@ -25,4 +25,4 @@ ForesightManager.initialize({
 
 ## Good to know
 
-The `ForesightManager` is a singleton, meaning it can only be initialized once. If you call `ForesightManager.initialize()` multiple times, only the first call will take effect. Any subsequent calls will simply return the already initialized instance.
+The `ForesightManager` is a singleton. `ForesightManager.initialize()` creates it on the first call and returns the same instance afterwards. Settings passed to later calls are applied too, the same as `ForesightManager.instance.setSettings()`.

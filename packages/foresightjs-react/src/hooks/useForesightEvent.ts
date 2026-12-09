@@ -13,14 +13,8 @@ export const useForesightEvent = <K extends ForesightEvent>(
     listenerRef.current = listener
   })
 
-  useEffect(() => {
-    const controller = new AbortController()
-    const stableListener = (event: ForesightEventMap[K]) => listenerRef.current(event)
-
-    ForesightManager.instance.addEventListener(eventType, stableListener, {
-      signal: controller.signal,
-    })
-
-    return () => controller.abort()
-  }, [eventType])
+  useEffect(
+    () => ForesightManager.instance.on(eventType, event => listenerRef.current(event)),
+    [eventType]
+  )
 }

@@ -8,12 +8,19 @@ interface Props
     Omit<HTMLAttributes<"a">, "data-astro-prefetch" | keyof ForesightLinkOptions> {}
 
 const { hitSlop, name, reactivateAfter, enabled, ...rest } = Astro.props
+
+const attributes = {
+  hitSlop: serializeHitSlop(hitSlop),
+  name,
+  reactivateAfter,
+  enabled: enabled === false ? "false" : undefined,
+} satisfies Record<keyof ForesightLinkOptions, unknown>
 ---
 
 <a
   {...rest}
   data-astro-prefetch={FORESIGHT_STRATEGY}
-  data-foresight-hit-slop={serializeHitSlop(hitSlop)}
-  data-foresight-name={name}
-  data-foresight-reactivate-after={reactivateAfter}
-  data-foresight-enabled={enabled === false ? "false" : undefined}><slot /></a>
+  data-foresight-hit-slop={attributes.hitSlop}
+  data-foresight-name={attributes.name}
+  data-foresight-reactivate-after={attributes.reactivateAfter}
+  data-foresight-enabled={attributes.enabled}><slot /></a>

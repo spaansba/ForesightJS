@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 import type { ForesightEvent, ForesightEventMap } from "js.foresight"
-import { addEventListenerSpy } from "../tests/setup"
+import { offSpy, onSpy } from "../tests/setup"
 import { useForesightEvent } from "./useForesightEvent"
 
 type ProbeProps<K extends ForesightEvent> = {
@@ -20,29 +20,26 @@ describe("useForesightEvent", () => {
     const listener = vi.fn()
     render(<Probe eventType="callbackCompleted" listener={listener} />)
 
-    expect(addEventListenerSpy).toHaveBeenCalledTimes(1)
-    expect(addEventListenerSpy).toHaveBeenCalledWith("callbackCompleted", expect.any(Function), {
-      signal: expect.any(AbortSignal),
-    })
+    expect(onSpy).toHaveBeenCalledTimes(1)
+    expect(onSpy).toHaveBeenCalledWith("callbackCompleted", expect.any(Function))
   })
 
-  it("aborts the signal on unmount", () => {
+  it("unsubscribes on unmount", () => {
     const listener = vi.fn()
     const { unmount } = render(<Probe eventType="callbackCompleted" listener={listener} />)
 
-    const signal = addEventListenerSpy.mock.calls[0]![2]!.signal as AbortSignal
-    expect(signal.aborted).toBe(false)
+    expect(offSpy).not.toHaveBeenCalled()
 
     unmount()
 
-    expect(signal.aborted).toBe(true)
+    expect(offSpy).toHaveBeenCalledTimes(1)
   })
 
   it("forwards events to the listener", () => {
     const listener = vi.fn()
     render(<Probe eventType="callbackCompleted" listener={listener} />)
 
-    const registeredListener = addEventListenerSpy.mock.calls[0][1]
+    const registeredListener = onSpy.mock.calls[0][1]
     const fakeEvent = { type: "callbackCompleted", timestamp: 1 }
 
     registeredListener(fakeEvent)
@@ -57,7 +54,7 @@ describe("useForesightEvent", () => {
     const { rerender } = render(<Probe eventType="callbackCompleted" listener={listener1} />)
     rerender(<Probe eventType="callbackCompleted" listener={listener2} />)
 
-    const registeredListener = addEventListenerSpy.mock.calls[0][1]
+    const registeredListener = onSpy.mock.calls[0][1]
     const fakeEvent = { type: "callbackCompleted", timestamp: 1 }
     registeredListener(fakeEvent)
 
@@ -72,7 +69,7 @@ describe("useForesightEvent", () => {
     const { rerender } = render(<Probe eventType="callbackCompleted" listener={listener1} />)
     rerender(<Probe eventType="callbackCompleted" listener={listener2} />)
 
-    expect(addEventListenerSpy).toHaveBeenCalledTimes(1)
+    expect(onSpy).toHaveBeenCalledTimes(1)
   })
 
   it("re-subscribes when the event type changes", () => {
@@ -80,15 +77,12 @@ describe("useForesightEvent", () => {
 
     const { rerender } = render(<Probe eventType="callbackCompleted" listener={listener} />)
 
-    const firstSignal = addEventListenerSpy.mock.calls[0]![2]!.signal as AbortSignal
-    addEventListenerSpy.mockClear()
+    onSpy.mockClear()
 
     rerender(<Probe eventType="elementRegistered" listener={listener} />)
 
-    expect(firstSignal.aborted).toBe(true)
-    expect(addEventListenerSpy).toHaveBeenCalledTimes(1)
-    expect(addEventListenerSpy).toHaveBeenCalledWith("elementRegistered", expect.any(Function), {
-      signal: expect.any(AbortSignal),
-    })
+    expect(offSpy).toHaveBeenCalledTimes(1)
+    expect(onSpy).toHaveBeenCalledTimes(1)
+    expect(onSpy).toHaveBeenCalledWith("elementRegistered", expect.any(Function))
   })
 })

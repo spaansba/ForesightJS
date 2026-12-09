@@ -2,7 +2,8 @@ import type { NgZone } from "@angular/core"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createUnregisteredSnapshot } from "js.foresight"
 import {
-  addEventListenerSpy,
+  offSpy,
+  onSpy,
   mockState,
   registerSpy,
   setOptionsSpy,
@@ -23,7 +24,8 @@ const createServiceWithZone = (zone: Partial<Pick<NgZone, "run" | "runOutsideAng
   })
 
 beforeEach(() => {
-  addEventListenerSpy.mockClear()
+  onSpy.mockClear()
+  offSpy.mockClear()
   registerSpy.mockClear()
   setOptionsSpy.mockClear()
   unregisterSpy.mockClear()
@@ -82,8 +84,9 @@ describe("ForesightService", () => {
     unregisterSpy.mockImplementationOnce(() => {
       recordedDepths["unregister"] = outsideDepth
     })
-    addEventListenerSpy.mockImplementationOnce(() => {
-      recordedDepths["addEventListener"] = outsideDepth
+    onSpy.mockImplementationOnce(() => {
+      recordedDepths["on"] = outsideDepth
+      return offSpy
     })
 
     const service = createServiceWithZone({
@@ -91,7 +94,7 @@ describe("ForesightService", () => {
     })
     const element = document.createElement("button")
     const registration = service.register(element, { callback: vi.fn() })
-    registration.update({ callback: vi.fn(), name: "updated" })
+    registration.setOptions({ callback: vi.fn(), name: "updated" })
     registration.unregister()
     service.listen("callbackCompleted", vi.fn())
 
@@ -99,7 +102,7 @@ describe("ForesightService", () => {
       register: 1,
       setOptions: 1,
       unregister: 1,
-      addEventListener: 1,
+      on: 1,
     })
     expect(outsideDepth).toBe(0)
   })
@@ -165,22 +168,18 @@ describe("ForesightService", () => {
     expect(unregisterSpy).toHaveBeenCalledTimes(1)
   })
 
-  it("subscribes to manager events and aborts on unsubscribe", () => {
+  it("subscribes to manager events and removes the listener on unsubscribe", () => {
     const service = createService()
     const listener = vi.fn()
     const unsubscribe = service.listen("callbackCompleted", listener)
 
-    expect(addEventListenerSpy).toHaveBeenCalledTimes(1)
-    expect(addEventListenerSpy).toHaveBeenCalledWith("callbackCompleted", expect.any(Function), {
-      signal: expect.any(AbortSignal),
-    })
-
-    const signal = addEventListenerSpy.mock.calls[0][2]?.signal as AbortSignal
-    expect(signal.aborted).toBe(false)
+    expect(onSpy).toHaveBeenCalledTimes(1)
+    expect(onSpy).toHaveBeenCalledWith("callbackCompleted", expect.any(Function))
+    expect(offSpy).not.toHaveBeenCalled()
 
     unsubscribe()
 
-    expect(signal.aborted).toBe(true)
+    expect(offSpy).toHaveBeenCalledTimes(1)
   })
 
   it("forwards manager events to the listener", () => {
@@ -188,7 +187,7 @@ describe("ForesightService", () => {
     const listener = vi.fn()
     service.listen("callbackCompleted", listener)
 
-    const registeredListener = addEventListenerSpy.mock.calls[0][1]
+    const registeredListener = onSpy.mock.calls[0][1]
     const fakeEvent = { type: "callbackCompleted", timestamp: 1 }
     registeredListener(fakeEvent)
 

@@ -58,7 +58,7 @@ const createNodeList = (count: number) => {
 }
 
 const setup = (options: Partial<ForesightOptions> = {}) => {
-  const manager = ForesightManager.initialize()
+  const manager = ForesightManager.instance
   const element = createElement()
   const callback = vi.fn<ForesightCallback>()
   const result = manager.register({ element, callback, ...options })
@@ -117,10 +117,10 @@ const reportPosition = (element: Element, rect: DOMRect, isIntersecting = true) 
 
 const isListening = async (manager: ForesightManagerClass) => {
   const listener = vi.fn()
-  manager.addEventListener("mouseTrajectoryUpdate", listener)
+  const off = manager.on("mouseTrajectoryUpdate", listener)
   await settle()
   pointerMove(1000, 700)
-  manager.removeEventListener("mouseTrajectoryUpdate", listener)
+  off()
 
   return listener.mock.calls.length > 0
 }
@@ -148,29 +148,27 @@ describe("ForesightManager", () => {
   })
 
   describe("Singleton", () => {
-    it("returns one instance from initialize and instance", () => {
+    it("creates one instance lazily", () => {
       expect(ForesightManager.isInitiated).toBe(false)
 
-      const manager = ForesightManager.initialize()
+      const manager = ForesightManager.instance
 
       expect(ForesightManager.isInitiated).toBe(true)
-      expect(ForesightManager.initialize()).toBe(manager)
       expect(ForesightManager.instance).toBe(manager)
     })
 
-    it("applies settings from the first initialization only", () => {
-      ForesightManager.initialize({ trajectoryPredictionTime: 150, enableMousePrediction: false })
+    it("applies settings from every initialize call", () => {
+      const manager = ForesightManager.initialize({ trajectoryPredictionTime: 150 })
       ForesightManager.initialize({ trajectoryPredictionTime: 50 })
 
-      const { globalSettings } = ForesightManager.instance.getManagerData
-      expect(globalSettings.trajectoryPredictionTime).toBe(150)
-      expect(globalSettings.enableMousePrediction).toBe(false)
+      expect(manager).toBe(ForesightManager.instance)
+      expect(manager.getSnapshot().settings.trajectoryPredictionTime).toBe(50)
     })
   })
 
   describe("Registration", () => {
     it("registers an element with a unique id", () => {
-      const manager = ForesightManager.initialize()
+      const manager = ForesightManager.instance
       const element1 = createElement("el1")
       const element2 = createElement("el2")
 
@@ -186,7 +184,7 @@ describe("ForesightManager", () => {
     })
 
     it("names the element after its id unless a name is given", () => {
-      const manager = ForesightManager.initialize()
+      const manager = ForesightManager.instance
       const unnamed = createElement("my-button")
       const named = createElement("other")
 
@@ -217,10 +215,10 @@ describe("ForesightManager", () => {
     })
 
     it("emits elementRegistered", () => {
-      const manager = ForesightManager.initialize()
+      const manager = ForesightManager.instance
       const listener = vi.fn()
 
-      manager.addEventListener("elementRegistered", listener)
+      manager.on("elementRegistered", listener)
       manager.register({ element: createElement(), callback: vi.fn(), name: "test" })
 
       expect(listener).toHaveBeenCalledExactlyOnceWith(
@@ -237,7 +235,7 @@ describe("ForesightManager", () => {
       const { manager, element, state } = setup()
       const listener = vi.fn()
 
-      manager.addEventListener("elementUnregistered", listener)
+      manager.on("elementUnregistered", listener)
       manager.unregister(element, "apiCall")
 
       expect(manager.registeredElements.has(element)).toBe(false)
@@ -252,7 +250,7 @@ describe("ForesightManager", () => {
     })
 
     it("ignores elements that are not registered", () => {
-      const manager = ForesightManager.initialize()
+      const manager = ForesightManager.instance
 
       expect(() => manager.unregister(createElement())).not.toThrow()
     })
@@ -299,7 +297,7 @@ describe("ForesightManager", () => {
 
   describe("Data attributes", () => {
     it("does not touch the DOM when disabled globally", async () => {
-      ForesightManager.initialize({ setDataAttributes: false })
+      ForesightManager.instance.setSettings({ setDataAttributes: false })
       const { element } = setup()
 
       await hover(element)
@@ -336,41 +334,37 @@ describe("ForesightManager", () => {
       await hover(element)
       await settle()
 
-      manager.alterGlobalSettings({ setDataAttributes: false })
+      manager.setSettings({ setDataAttributes: false })
       expect(element.hasAttribute("data-status")).toBe(false)
 
-      manager.alterGlobalSettings({ setDataAttributes: true })
+      manager.setSettings({ setDataAttributes: true })
       expect(element.getAttribute("data-status")).toBe("succeeded")
     })
   })
 
   describe("Event listeners", () => {
-    it("adds, reports and removes listeners", () => {
-      const manager = ForesightManager.initialize()
+    it("removes listeners through the returned function", () => {
+      const manager = ForesightManager.instance
       const listener = vi.fn()
 
-      expect(manager.hasListeners("elementRegistered")).toBe(false)
-      manager.addEventListener("elementRegistered", listener)
-      expect(manager.hasListeners("elementRegistered")).toBe(true)
-
+      const off = manager.on("elementRegistered", listener)
       manager.register({ element: createElement("e1"), callback: vi.fn() })
-      manager.removeEventListener("elementRegistered", listener)
+      off()
       manager.register({ element: createElement("e2"), callback: vi.fn() })
 
       expect(listener).toHaveBeenCalledTimes(1)
-      expect(manager.hasListeners("elementRegistered")).toBe(false)
     })
 
     it("removes listeners through an AbortSignal", () => {
-      const manager = ForesightManager.initialize()
+      const manager = ForesightManager.instance
       const listener = vi.fn()
       const lateListener = vi.fn()
       const controller = new AbortController()
 
-      manager.addEventListener("elementRegistered", listener, { signal: controller.signal })
+      manager.on("elementRegistered", listener, { signal: controller.signal })
       manager.register({ element: createElement("e1"), callback: vi.fn() })
       controller.abort()
-      manager.addEventListener("elementRegistered", lateListener, { signal: controller.signal })
+      manager.on("elementRegistered", lateListener, { signal: controller.signal })
       manager.register({ element: createElement("e2"), callback: vi.fn() })
 
       expect(listener).toHaveBeenCalledTimes(1)
@@ -378,14 +372,14 @@ describe("ForesightManager", () => {
     })
 
     it("keeps calling other listeners when one throws", () => {
-      const manager = ForesightManager.initialize()
+      const manager = ForesightManager.instance
       vi.spyOn(console, "error").mockImplementation(() => {})
       const normalListener = vi.fn()
 
-      manager.addEventListener("elementRegistered", () => {
+      manager.on("elementRegistered", () => {
         throw new Error("Listener error")
       })
-      manager.addEventListener("elementRegistered", normalListener)
+      manager.on("elementRegistered", normalListener)
       manager.register({ element: createElement(), callback: vi.fn() })
 
       expect(normalListener).toHaveBeenCalledTimes(1)
@@ -397,8 +391,8 @@ describe("ForesightManager", () => {
       const { manager, element, callback } = setup()
       const invoked = vi.fn()
       const completed = vi.fn()
-      manager.addEventListener("callbackInvoked", invoked)
-      manager.addEventListener("callbackCompleted", completed)
+      manager.on("callbackInvoked", invoked)
+      manager.on("callbackCompleted", completed)
 
       await hover(element)
       await settle()
@@ -414,7 +408,7 @@ describe("ForesightManager", () => {
     })
 
     it("reports a hover hit when mouse prediction is off", async () => {
-      ForesightManager.initialize({ enableMousePrediction: false })
+      ForesightManager.instance.setSettings({ enableMousePrediction: false })
       const { element, callback } = setup()
 
       await hover(element)
@@ -431,7 +425,7 @@ describe("ForesightManager", () => {
         },
       })
       const completed = vi.fn()
-      manager.addEventListener("callbackCompleted", completed)
+      manager.on("callbackCompleted", completed)
 
       await hover(element)
       await settle()
@@ -518,7 +512,7 @@ describe("ForesightManager", () => {
     })
 
     it("ignores reactivate for elements that are not registered", () => {
-      const manager = ForesightManager.initialize()
+      const manager = ForesightManager.instance
 
       expect(() => manager.reactivate(createElement())).not.toThrow()
     })
@@ -571,7 +565,7 @@ describe("ForesightManager", () => {
     })
 
     it("tracks the active element count", async () => {
-      const manager = ForesightManager.initialize()
+      const manager = ForesightManager.instance
       const first = createElement("first")
       manager.register({ element: first, callback: vi.fn() })
       manager.register({ element: createElement("other", rectAt(700)), callback: vi.fn() })
@@ -604,7 +598,8 @@ describe("ForesightManager", () => {
     it.each([true, false])(
       "does not predict from an unknown cursor before the first pointermove (enableScrollPrediction: %s)",
       async enableScrollPrediction => {
-        const manager = ForesightManager.initialize({ enableScrollPrediction })
+        const manager = ForesightManager.instance
+        manager.setSettings({ enableScrollPrediction })
         const element = createElement("corner", rectAt(0, 0))
         const callback = vi.fn<ForesightCallback>()
         manager.register({ element, callback })
@@ -618,7 +613,8 @@ describe("ForesightManager", () => {
     )
 
     it("hovers an element that scrolls under a stationary cursor", async () => {
-      const manager = ForesightManager.initialize({ enableScrollPrediction: false })
+      const manager = ForesightManager.instance
+      manager.setSettings({ enableScrollPrediction: false })
       const element = createElement("below", rectAt(100, 500))
       const callback = vi.fn<ForesightCallback>()
       manager.register({ element, callback })
@@ -634,23 +630,24 @@ describe("ForesightManager", () => {
 
   describe("Settings", () => {
     it("clamps numeric settings to valid ranges", () => {
-      const manager = ForesightManager.initialize({
+      const manager = ForesightManager.instance
+      manager.setSettings({
         trajectoryPredictionTime: 500,
         scrollMargin: 1,
       })
 
-      expect(manager.getManagerData.globalSettings).toMatchObject({
+      expect(manager.getSnapshot().settings).toMatchObject({
         trajectoryPredictionTime: 200,
         scrollMargin: 30,
       })
     })
 
     it("alters settings and emits managerSettingsChanged", () => {
-      const manager = ForesightManager.initialize()
+      const manager = ForesightManager.instance
       const listener = vi.fn()
 
-      manager.addEventListener("managerSettingsChanged", listener)
-      manager.alterGlobalSettings({ trajectoryPredictionTime: 100, minimumConnectionType: "4g" })
+      manager.on("managerSettingsChanged", listener)
+      manager.setSettings({ trajectoryPredictionTime: 100, minimumConnectionType: "4g" })
 
       expect(listener).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -663,21 +660,22 @@ describe("ForesightManager", () => {
     })
 
     it("does not emit when nothing changed", () => {
-      const manager = ForesightManager.initialize({ trajectoryPredictionTime: 120 })
+      const manager = ForesightManager.instance
+      manager.setSettings({ trajectoryPredictionTime: 120 })
       const listener = vi.fn()
 
-      manager.addEventListener("managerSettingsChanged", listener)
-      manager.alterGlobalSettings({ trajectoryPredictionTime: 120 })
+      manager.on("managerSettingsChanged", listener)
+      manager.setSettings({ trajectoryPredictionTime: 120 })
 
       expect(listener).not.toHaveBeenCalled()
     })
 
     it("normalizes defaultHitSlop", () => {
-      const manager = ForesightManager.initialize()
+      const manager = ForesightManager.instance
 
-      manager.alterGlobalSettings({ defaultHitSlop: 50 })
+      manager.setSettings({ defaultHitSlop: 50 })
 
-      expect(manager.getManagerData.globalSettings.defaultHitSlop).toEqual({
+      expect(manager.getSnapshot().settings.defaultHitSlop).toEqual({
         top: 50,
         left: 50,
         right: 50,
@@ -714,7 +712,7 @@ describe("ForesightManager", () => {
 
       const initialObserver = [...positionObservers][0]
       const strategyListener = vi.fn()
-      manager.addEventListener("deviceStrategyChanged", strategyListener)
+      manager.on("deviceStrategyChanged", strategyListener)
 
       pointerMove(10, 10, "pen")
       await settle()
@@ -726,7 +724,8 @@ describe("ForesightManager", () => {
     })
 
     it("does not schedule animation frames for pointermove on touch devices", async () => {
-      const manager = ForesightManager.initialize({ touchDeviceStrategy: "onTouchStart" })
+      const manager = ForesightManager.instance
+      manager.setSettings({ touchDeviceStrategy: "onTouchStart" })
       manager.register({ element: createElement(), callback: vi.fn() })
       await settle()
 
@@ -741,7 +740,8 @@ describe("ForesightManager", () => {
     })
 
     it("triggers onTouchStart for SVG elements", async () => {
-      const manager = ForesightManager.initialize({ touchDeviceStrategy: "onTouchStart" })
+      const manager = ForesightManager.instance
+      manager.setSettings({ touchDeviceStrategy: "onTouchStart" })
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
       document.body.appendChild(svg)
       const callback = vi.fn<ForesightCallback>()
@@ -756,7 +756,8 @@ describe("ForesightManager", () => {
     })
 
     it("does not predict tab focus before the user presses Tab", async () => {
-      const manager = ForesightManager.initialize({ enableTabPrediction: true })
+      const manager = ForesightManager.instance
+      manager.setSettings({ enableTabPrediction: true })
       const first = createElement("first")
       const second = createElement("second")
       const callback = vi.fn<ForesightCallback>()
@@ -777,7 +778,8 @@ describe("ForesightManager", () => {
     })
 
     it("predicts reverse tab direction on the very first Shift+Tab press", async () => {
-      const manager = ForesightManager.initialize({ enableTabPrediction: true })
+      const manager = ForesightManager.instance
+      manager.setSettings({ enableTabPrediction: true })
       const first = createElement("first")
       const second = createElement("second")
       const callback = vi.fn<ForesightCallback>()
@@ -791,7 +793,8 @@ describe("ForesightManager", () => {
     })
 
     it("predicts tab focus, also after the manager went idle", async () => {
-      const manager = ForesightManager.initialize({ enableTabPrediction: true })
+      const manager = ForesightManager.instance
+      manager.setSettings({ enableTabPrediction: true })
       const first = createElement("first")
       manager.register({ element: first, callback: vi.fn() })
       await settle()
@@ -806,7 +809,8 @@ describe("ForesightManager", () => {
     })
 
     it("does not predict tab focus when tab prediction is disabled mid-load", async () => {
-      const manager = ForesightManager.initialize({ enableTabPrediction: true })
+      const manager = ForesightManager.instance
+      manager.setSettings({ enableTabPrediction: true })
       const element = createElement("target")
       const callback = vi.fn<ForesightCallback>()
       manager.register({ element, callback })
@@ -814,14 +818,15 @@ describe("ForesightManager", () => {
 
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }))
       element.focus()
-      manager.alterGlobalSettings({ enableTabPrediction: false })
+      manager.setSettings({ enableTabPrediction: false })
       await settle()
 
       expect(callback).not.toHaveBeenCalled()
     })
 
     it("does not predict tab focus when the desktop predictor stops mid-load", async () => {
-      const manager = ForesightManager.initialize({ enableTabPrediction: true })
+      const manager = ForesightManager.instance
+      manager.setSettings({ enableTabPrediction: true })
       const element = createElement("target")
       const callback = vi.fn<ForesightCallback>()
       manager.register({ element, callback })
@@ -851,7 +856,7 @@ describe("ForesightManager", () => {
         }
       )
       device.userUsesTouchDevice.mockReturnValueOnce(true)
-      const manager = ForesightManager.initialize()
+      const manager = ForesightManager.instance
       const [first, second] = createNodeList(2)
       const callback = vi.fn<ForesightCallback>()
       manager.register({ element: first!, callback })
@@ -861,12 +866,12 @@ describe("ForesightManager", () => {
       first!.dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch" }))
       expect(callback).toHaveBeenCalledTimes(1)
 
-      manager.alterGlobalSettings({ touchDeviceStrategy: "viewport" })
+      manager.setSettings({ touchDeviceStrategy: "viewport" })
       second!.dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch" }))
       expect(callback).toHaveBeenCalledTimes(1)
       expect(intersectionObservers.size).toBe(1)
 
-      manager.alterGlobalSettings({ touchDeviceStrategy: "none" })
+      manager.setSettings({ touchDeviceStrategy: "none" })
       expect(intersectionObservers.size).toBe(0)
     })
   })
@@ -875,7 +880,7 @@ describe("ForesightManager", () => {
     it("fires a trajectory hit for an element the pointer is moving towards", async () => {
       const { manager } = setup()
       const listener = vi.fn()
-      manager.addEventListener("callbackInvoked", listener)
+      manager.on("callbackInvoked", listener)
       await settle()
 
       pointerMove(0, 150, "mouse", 1000)
@@ -890,9 +895,9 @@ describe("ForesightManager", () => {
 
   describe("NodeList", () => {
     it("registers every element and returns a result per element", () => {
-      const manager = ForesightManager.initialize()
+      const manager = ForesightManager.instance
       const listener = vi.fn()
-      manager.addEventListener("elementRegistered", listener)
+      manager.on("elementRegistered", listener)
 
       const results = manager.register({
         element: createNodeList(3),
@@ -909,7 +914,7 @@ describe("ForesightManager", () => {
     })
 
     it("handles an empty NodeList", () => {
-      const manager = ForesightManager.initialize()
+      const manager = ForesightManager.instance
 
       const results = manager.register({
         element: document.querySelectorAll(".nonexistent"),
@@ -921,7 +926,7 @@ describe("ForesightManager", () => {
     })
 
     it("calls the shared callback with the state of the element that was hit", async () => {
-      const manager = ForesightManager.initialize()
+      const manager = ForesightManager.instance
       const nodeList = createNodeList(2)
       const callback = vi.fn<ForesightCallback>()
       const [first] = manager.register({ element: nodeList, callback })
@@ -933,11 +938,11 @@ describe("ForesightManager", () => {
     })
 
     it("unregisters every element", () => {
-      const manager = ForesightManager.initialize()
+      const manager = ForesightManager.instance
       const nodeList = createNodeList(3)
       const listener = vi.fn()
       manager.register({ element: nodeList, callback: vi.fn() })
-      manager.addEventListener("elementUnregistered", listener)
+      manager.on("elementUnregistered", listener)
 
       manager.unregister(nodeList)
 
@@ -946,7 +951,7 @@ describe("ForesightManager", () => {
     })
 
     it("reactivates every element", async () => {
-      const manager = ForesightManager.initialize()
+      const manager = ForesightManager.instance
       const nodeList = createNodeList(2)
       manager.register({ element: nodeList, callback: vi.fn() })
       for (const element of nodeList) {
@@ -1086,7 +1091,7 @@ describe("ForesightManager", () => {
     })
 
     it("defers measuring until after the registering task", async () => {
-      const manager = ForesightManager.initialize()
+      const manager = ForesightManager.instance
       const elements = [createElement(), createElement()]
       const reads = elements.map(element => vi.spyOn(element, "getBoundingClientRect"))
       const results = elements.map(element => manager.register({ element, callback: vi.fn() }))
@@ -1111,7 +1116,7 @@ describe("ForesightManager", () => {
         expandedTop = manager.getElementBounds(element)?.expandedRect.top
       })
 
-      manager.updateElementOptions(element, { hitSlop: 50 })
+      result.setOptions(prev => ({ ...prev, hitSlop: 50 }))
 
       expect(order).toEqual(["bounds", "state"])
       expect(expandedTop).toBe(50)
@@ -1134,9 +1139,9 @@ describe("ForesightManager", () => {
     })
   })
 
-  describe("updateElementOptions", () => {
-    it("updates name, meta and reactivateAfter and notifies subscribers", () => {
-      const { manager, element, result, state } = setup({
+  describe("setOptions", () => {
+    it("updates name, meta and reactivateAfter via functional updater and notifies subscribers", () => {
+      const { result, state } = setup({
         name: "old",
         meta: { route: "/a" },
         reactivateAfter: 5000,
@@ -1144,39 +1149,22 @@ describe("ForesightManager", () => {
       const listener = vi.fn()
       result.subscribe(listener)
 
-      manager.updateElementOptions(element, {
+      result.setOptions(prev => ({
+        ...prev,
         name: "new",
         meta: { route: "/b" },
         reactivateAfter: 1000,
-      })
+      }))
 
       expect(state()).toMatchObject({ name: "new", meta: { route: "/b" }, reactivateAfter: 1000 })
       expect(listener).toHaveBeenCalled()
     })
 
-    it("keeps omitted options", () => {
-      const { manager, element, state } = setup({
-        name: "my-name",
-        reactivateAfter: 3000,
-        meta: { x: 1 },
-        enabled: false,
-      })
-
-      manager.updateElementOptions(element, {})
-
-      expect(state()).toMatchObject({
-        name: "my-name",
-        reactivateAfter: 3000,
-        meta: { x: 1 },
-        isEnabled: false,
-      })
-    })
-
     it("swaps the callback", async () => {
-      const { manager, element, callback } = setup()
+      const { element, callback, result } = setup()
       const next = vi.fn()
 
-      manager.updateElementOptions(element, { callback: next })
+      result.setOptions(prev => ({ ...prev, callback: next }))
       await hover(element)
 
       expect(callback).not.toHaveBeenCalled()
@@ -1190,9 +1178,9 @@ describe("ForesightManager", () => {
         { top: 100, left: 80, right: 230, bottom: 240 },
       ],
     ])("updates hitSlop %o and recomputes expanded bounds", (hitSlop, expandedRect) => {
-      const { manager, element } = setup({ hitSlop: 10 })
+      const { manager, element, result } = setup({ hitSlop: 10 })
 
-      manager.updateElementOptions(element, { hitSlop })
+      result.setOptions(prev => ({ ...prev, hitSlop }))
 
       expect(manager.getElementBounds(element)?.expandedRect).toEqual(expandedRect)
     })
@@ -1206,9 +1194,10 @@ describe("ForesightManager", () => {
       const hitSlopBefore = state().hitSlop
       const boundsBefore = manager.getElementBounds(element)
 
-      manager.updateElementOptions(element, {
+      result.setOptions(prev => ({
+        ...prev,
         hitSlop: { top: 10, left: 10, right: 10, bottom: 10 },
-      })
+      }))
 
       expect(state().hitSlop).toBe(hitSlopBefore)
       expect(manager.getElementBounds(element)).toBe(boundsBefore)
@@ -1217,68 +1206,58 @@ describe("ForesightManager", () => {
     })
 
     it("reschedules a pending reactivation when reactivateAfter changes", async () => {
-      const { manager, element, state } = setup({ reactivateAfter: 5000 })
+      const { element, result, state } = setup({ reactivateAfter: 5000 })
       await hover(element)
       await settle()
 
-      manager.updateElementOptions(element, { reactivateAfter: 500 })
+      result.setOptions(prev => ({ ...prev, reactivateAfter: 500 }))
       await vi.advanceTimersByTimeAsync(500)
 
       expect(state().isActive).toBe(true)
     })
 
     it("cancels a pending reactivation when updated to Infinity", async () => {
-      const { manager, element, state } = setup({ reactivateAfter: 2000 })
+      const { element, result, state } = setup({ reactivateAfter: 2000 })
       await hover(element)
       await settle()
 
-      manager.updateElementOptions(element, { reactivateAfter: Infinity })
+      result.setOptions(prev => ({ ...prev, reactivateAfter: Infinity }))
       await vi.advanceTimersByTimeAsync(10_000)
 
       expect(state().isActive).toBe(false)
     })
 
     it("does not deactivate an element that has not fired", async () => {
-      const { manager, element, state } = setup({ reactivateAfter: 5000 })
+      const { result, state } = setup({ reactivateAfter: 5000 })
 
-      manager.updateElementOptions(element, { reactivateAfter: 100 })
+      result.setOptions(prev => ({ ...prev, reactivateAfter: 100 }))
       await vi.advanceTimersByTimeAsync(200)
 
       expect(state().isActive).toBe(true)
     })
 
     it("schedules reactivation when updated from Infinity while predicted", async () => {
-      const { manager, element, state } = setup()
+      const { element, result, state } = setup()
       await hover(element)
       await settle()
 
-      manager.updateElementOptions(element, { reactivateAfter: 1000 })
+      result.setOptions(prev => ({ ...prev, reactivateAfter: 1000 }))
       await vi.advanceTimersByTimeAsync(1000)
 
       expectStatus(state(), "idle", true)
     })
 
     it("keeps a pending reactivation when reactivateAfter is unchanged", async () => {
-      const { manager, element, state } = setup({ reactivateAfter: 2000 })
+      const { element, result, state } = setup({ reactivateAfter: 2000 })
       await hover(element)
       await settle()
 
-      manager.updateElementOptions(element, { name: "updated-name" })
+      result.setOptions(prev => ({ ...prev, name: "updated-name" }))
       await vi.advanceTimersByTimeAsync(2000)
 
       expectStatus(state(), "idle", true)
     })
 
-    it("throws when the element is not registered", () => {
-      const manager = ForesightManager.initialize()
-
-      expect(() => manager.updateElementOptions(createElement(), { name: "test" })).toThrow(
-        "Cannot update options: element is not registered."
-      )
-    })
-  })
-
-  describe("setOptions", () => {
     it("resets omitted options to their registration defaults", () => {
       const { manager, result, state } = setup({
         name: "custom",
@@ -1293,7 +1272,7 @@ describe("ForesightManager", () => {
       expect(state()).toMatchObject({
         name: "test-element",
         meta: {},
-        hitSlop: manager.getManagerData.globalSettings.defaultHitSlop,
+        hitSlop: manager.getSnapshot().settings.defaultHitSlop,
         reactivateAfter: Infinity,
         isEnabled: true,
         isActive: true,
@@ -1334,18 +1313,24 @@ describe("ForesightManager", () => {
     it("toggles activity without re-registering", () => {
       const { manager, element, state } = setup({ enabled: false })
 
-      manager.updateElementOptions(element, { enabled: true })
+      manager.setElementEnabled(element, true)
       expect(state()).toMatchObject({ isEnabled: true, isActive: true })
 
-      manager.updateElementOptions(element, { enabled: false })
+      manager.setElementEnabled(element, false)
       expect(state()).toMatchObject({ isRegistered: true, isEnabled: false, isActive: false })
+    })
+
+    it("is a no-op when calling setElementEnabled on an unregistered element", () => {
+      const manager = ForesightManager.instance
+
+      expect(() => manager.setElementEnabled(createElement(), false)).not.toThrow()
     })
 
     it("tears down global listeners when the last active element is disabled", async () => {
       const { manager, element } = setup()
       expect(await isListening(manager)).toBe(true)
 
-      manager.updateElementOptions(element, { enabled: false })
+      manager.setElementEnabled(element, false)
 
       expect(await isListening(manager)).toBe(false)
     })
@@ -1355,8 +1340,8 @@ describe("ForesightManager", () => {
       await hover(element)
       await settle()
 
-      manager.updateElementOptions(element, { enabled: false })
-      manager.updateElementOptions(element, { enabled: true })
+      manager.setElementEnabled(element, false)
+      manager.setElementEnabled(element, true)
 
       expectStatus(state(), "succeeded", false)
       expect(await isListening(manager)).toBe(false)
@@ -1366,7 +1351,7 @@ describe("ForesightManager", () => {
       const { manager, element, state } = setup({ enabled: false })
       expect(await isListening(manager)).toBe(false)
 
-      manager.updateElementOptions(element, { enabled: true })
+      manager.setElementEnabled(element, true)
 
       expectStatus(state(), "idle", true)
       expect(await isListening(manager)).toBe(true)
@@ -1377,7 +1362,7 @@ describe("ForesightManager", () => {
       const { manager, element, state } = setup({ callback, reactivateAfter: 1000 })
       await hover(element)
 
-      manager.updateElementOptions(element, { enabled: false })
+      manager.setElementEnabled(element, false)
       expectStatus(state(), "running", false)
 
       resolve()
@@ -1387,7 +1372,7 @@ describe("ForesightManager", () => {
       await vi.advanceTimersByTimeAsync(1000)
       expectStatus(state(), "idle", false)
 
-      manager.updateElementOptions(element, { enabled: true })
+      manager.setElementEnabled(element, true)
       expectStatus(state(), "idle", true)
     })
   })
@@ -1396,15 +1381,15 @@ describe("ForesightManager", () => {
     beforeEach(() => device.hasConnectionLimitations.mockReturnValue(true))
     afterEach(() => device.hasConnectionLimitations.mockReturnValue(false))
 
-    it("reports isLimitedConnection on getManagerData before any element is registered", () => {
-      const manager = ForesightManager.initialize()
-      expect(manager.getManagerData.isLimitedConnection).toBe(true)
+    it("reports isLimitedConnection on getSnapshot before any element is registered", () => {
+      const manager = ForesightManager.instance
+      expect(manager.getSnapshot().isLimitedConnection).toBe(true)
     })
 
     it("registers the element but keeps it inactive and never fires it", async () => {
       const { manager, element, callback, state } = setup()
 
-      expect(manager.getManagerData.isLimitedConnection).toBe(true)
+      expect(manager.getSnapshot().isLimitedConnection).toBe(true)
       expect(state()).toMatchObject({ isRegistered: true, isEnabled: true, isActive: false })
       expect(countElements(manager, "isActive")).toBe(0)
 
@@ -1413,9 +1398,9 @@ describe("ForesightManager", () => {
     })
 
     it("stays inactive when enabled or reactivated", () => {
-      const { manager, element, state } = setup({ enabled: false })
+      const { manager, element, result, state } = setup({ enabled: false })
 
-      manager.updateElementOptions(element, { enabled: true, name: "renamed" })
+      result.setOptions(prev => ({ ...prev, enabled: true, name: "renamed" }))
       manager.reactivate(element)
 
       expect(state()).toMatchObject({ name: "renamed", isEnabled: true, isActive: false })
@@ -1426,8 +1411,8 @@ describe("ForesightManager", () => {
       const { manager, element, callback, state } = setup()
 
       device.hasConnectionLimitations.mockReturnValue(false)
-      manager.alterGlobalSettings({ minimumConnectionType: "2g" })
-      expect(manager.getManagerData.isLimitedConnection).toBe(false)
+      manager.setSettings({ minimumConnectionType: "2g" })
+      expect(manager.getSnapshot().isLimitedConnection).toBe(false)
       expect(state().isActive).toBe(true)
 
       await hover(element)
@@ -1435,8 +1420,8 @@ describe("ForesightManager", () => {
 
       manager.reactivate(element)
       device.hasConnectionLimitations.mockReturnValue(true)
-      manager.alterGlobalSettings({ minimumConnectionType: "4g" })
-      expect(manager.getManagerData.isLimitedConnection).toBe(true)
+      manager.setSettings({ minimumConnectionType: "4g" })
+      expect(manager.getSnapshot().isLimitedConnection).toBe(true)
       expect(state()).toMatchObject({ status: "idle", isActive: false })
       expect(await isListening(manager)).toBe(false)
     })
@@ -1456,7 +1441,7 @@ describe("ForesightManager", () => {
     it("parks a detached element without unregistering it, and resumes it on reconnect", async () => {
       const { manager, element, callback, state } = setup()
       const onUnregister = vi.fn()
-      manager.addEventListener("elementUnregistered", onUnregister)
+      manager.on("elementUnregistered", onUnregister)
 
       await detach(element)
       expect(state()).toMatchObject({ isRegistered: true, isActive: false, isParked: true })
@@ -1557,7 +1542,7 @@ describe("ForesightManager", () => {
     })
 
     it("parks an element that is registered while detached and activates it on attach", async () => {
-      const manager = ForesightManager.initialize()
+      const manager = ForesightManager.instance
       const element = document.createElement("button")
       element.getBoundingClientRect = () => rectAt()
       element.getClientRects = () => ({ length: 1 }) as DOMRectList

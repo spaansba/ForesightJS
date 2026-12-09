@@ -18,32 +18,20 @@ export const shouldRegister = (
   return attrValue === FORESIGHT_STRATEGY
 }
 
-const optionsFromDataset = (anchor: HTMLAnchorElement): ForesightLinkOptions => {
-  const dataset = anchor.dataset
-  const parsed: ForesightLinkOptions = {}
-  const hitSlop = parseHitSlop(dataset.foresightHitSlop)
+const optionsFromDataset = ({ dataset }: HTMLAnchorElement): ForesightLinkOptions => {
+  const reactivateAfter = dataset.foresightReactivateAfter?.trim()
+    ? Number(dataset.foresightReactivateAfter)
+    : Number.NaN
 
-  if (hitSlop !== undefined) {
-    parsed.hitSlop = hitSlop
-  }
+  const parsed = {
+    hitSlop: parseHitSlop(dataset.foresightHitSlop),
+    name: dataset.foresightName || undefined,
+    reactivateAfter: Number.isNaN(reactivateAfter) ? undefined : reactivateAfter,
+    enabled:
+      dataset.foresightEnabled === undefined ? undefined : dataset.foresightEnabled !== "false",
+  } satisfies Record<keyof ForesightLinkOptions, unknown>
 
-  if (dataset.foresightName) {
-    parsed.name = dataset.foresightName
-  }
-
-  if (dataset.foresightReactivateAfter?.trim()) {
-    const reactivateAfter = Number(dataset.foresightReactivateAfter)
-
-    if (!Number.isNaN(reactivateAfter)) {
-      parsed.reactivateAfter = reactivateAfter
-    }
-  }
-
-  if (dataset.foresightEnabled !== undefined) {
-    parsed.enabled = dataset.foresightEnabled !== "false"
-  }
-
-  return parsed
+  return Object.fromEntries(Object.entries(parsed).filter(([, v]) => v !== undefined))
 }
 
 /**

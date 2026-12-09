@@ -7,27 +7,26 @@ import type { ForesightEvent, ForesightEventListener, ForesightEventMap } from "
 export class ForesightEventEmitter {
   private eventListeners: Map<ForesightEvent, Set<ForesightEventListener>> = new Map()
 
-  public addEventListener<K extends ForesightEvent>(
+  public on<K extends ForesightEvent>(
     eventType: K,
     listener: ForesightEventListener<K>,
     options?: { signal?: AbortSignal }
-  ): void {
+  ): () => void {
+    const off = () => {
+      this.eventListeners.get(eventType)?.delete(listener as ForesightEventListener)
+    }
+
     if (options?.signal?.aborted) {
-      return
+      return off
     }
 
     const listeners = this.eventListeners.get(eventType) ?? new Set()
     listeners.add(listener as ForesightEventListener)
     this.eventListeners.set(eventType, listeners)
 
-    options?.signal?.addEventListener("abort", () => this.removeEventListener(eventType, listener))
-  }
+    options?.signal?.addEventListener("abort", off, { once: true })
 
-  public removeEventListener<K extends ForesightEvent>(
-    eventType: K,
-    listener: ForesightEventListener<K>
-  ): void {
-    this.eventListeners.get(eventType)?.delete(listener as ForesightEventListener)
+    return off
   }
 
   /**

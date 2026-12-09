@@ -95,7 +95,7 @@ export class SettingRange extends LitElement {
     if (target instanceof HTMLInputElement) {
       const value = parseInt(target.value, 10)
       this.displayValue = value
-      ForesightManager.instance.alterGlobalSettings({
+      ForesightManager.instance.setSettings({
         [this.setting]: value,
       })
     }

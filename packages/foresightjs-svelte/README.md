@@ -77,8 +77,6 @@ import { ForesightManager } from "@foresightjs/svelte"
 ForesightManager.initialize({ defaultHitSlop: 20 })
 ```
 
-`initialize()` uses settings only on its first call. Later changes go through `ForesightManager.instance.alterGlobalSettings()`.
-
 ## Contributing
 
 Please see the [contributing guidelines](https://github.com/spaansba/ForesightJS/blob/main/CONTRIBUTING.md).
