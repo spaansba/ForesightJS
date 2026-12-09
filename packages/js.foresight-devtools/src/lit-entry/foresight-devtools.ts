@@ -198,12 +198,7 @@ export class ForesightDevtools extends LitElement {
 
     // Handle logging settings
     if (props.logging) {
-      if (
-        this.shouldUpdateSetting(
-          props.logging.logLocation,
-          this.settings.logging.logLocation
-        )
-      ) {
+      if (this.shouldUpdateSetting(props.logging.logLocation, this.settings.logging.logLocation)) {
         this.settings.logging.logLocation = props.logging.logLocation
       }
 
