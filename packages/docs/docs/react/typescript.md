@@ -23,7 +23,7 @@ import type { ForesightOptions } from "@foresightjs/react"
 Other core types come from `js.foresight` directly:
 
 ```ts
-import type { ElementBounds, ForesightRegisterResult, ForesightManagerData } from "js.foresight"
+import type { ElementBounds, ForesightHandle, ForesightManagerData } from "js.foresight"
 ```
 
 The hooks are generic over the element type, so the returned ref is correctly typed:

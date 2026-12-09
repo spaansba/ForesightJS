@@ -28,7 +28,7 @@ afterEach(() => {
 })
 
 describe("createForesightHandle", () => {
-  it("returns the shared frozen unregistered snapshot before attach and after detach", () => {
+  it("returns the shared frozen unregistered snapshot before register and after unregister", () => {
     const fs = createForesightHandle({ callback: vi.fn(), name: "cta" })
 
     const before = fs.getSnapshot()
@@ -39,32 +39,32 @@ describe("createForesightHandle", () => {
     expect(fs.getSnapshot()).toBe(before)
 
     const el = makeButton()
-    fs.attach(el)
+    fs.register(el)
     expect(fs.getSnapshot().isRegistered).toBe(true)
     expect(fs.getSnapshot().name).toBe("cta")
 
-    fs.detach()
+    fs.unregister()
     expect(fs.getSnapshot()).toBe(before)
     expect(ForesightManager.instance.registeredElements.has(el)).toBe(false)
   })
 
-  it("treats attach(null) and attach(undefined) as detach, and same-element attach as no-op", () => {
+  it("treats register(null) and register(undefined) as unregister, and same-element register as no-op", () => {
     const fs = createForesightHandle({ callback: vi.fn() })
     const listener = vi.fn()
     fs.subscribe(listener)
 
-    fs.attach(null)
-    fs.attach(undefined)
+    fs.register(null)
+    fs.register(undefined)
     expect(listener).not.toHaveBeenCalled()
 
     const el = makeButton()
-    fs.attach(el)
+    fs.register(el)
     expect(listener).toHaveBeenCalledTimes(1)
 
-    fs.attach(el)
+    fs.register(el)
     expect(listener).toHaveBeenCalledTimes(1)
 
-    fs.attach(null)
+    fs.register(null)
     expect(listener).toHaveBeenCalledTimes(2)
     expect(fs.getSnapshot().isRegistered).toBe(false)
   })
@@ -79,24 +79,24 @@ describe("createForesightHandle", () => {
     const el1 = makeButton("first")
     const el2 = makeButton("second")
 
-    fs.attach(el1)
+    fs.register(el1)
     expect(ForesightManager.instance.registeredElements.has(el1)).toBe(true)
 
-    fs.attach(el2)
+    fs.register(el2)
     expect(ForesightManager.instance.registeredElements.has(el1)).toBe(false)
     expect(ForesightManager.instance.registeredElements.has(el2)).toBe(true)
     expect(snapshots).toEqual([true, true])
 
-    fs.detach()
+    fs.unregister()
     expect(snapshots).toEqual([true, true, false])
   })
 
-  it("applies options set while detached on the next attach", () => {
+  it("applies options set while unregistered on the next register", () => {
     const fs = createForesightHandle({ callback: vi.fn(), name: "initial" })
     fs.setOptions({ callback: vi.fn(), name: "updated", enabled: false })
 
     const el = makeButton()
-    fs.attach(el)
+    fs.register(el)
 
     expect(fs.getSnapshot().name).toBe("updated")
     expect(fs.getSnapshot().isEnabled).toBe(false)
@@ -106,7 +106,7 @@ describe("createForesightHandle", () => {
     const cb = vi.fn()
     const fs = createForesightHandle({ callback: cb, name: "cta", enabled: true })
     const el = makeButton()
-    fs.attach(el)
+    fs.register(el)
 
     fs.setOptions(prev => ({ ...prev, enabled: false }))
     expect(fs.getSnapshot().name).toBe("cta")
@@ -118,7 +118,7 @@ describe("createForesightHandle", () => {
     const cb2 = vi.fn()
     const fs = createForesightHandle({ callback: cb1, name: "cta" })
     const el = makeButton()
-    fs.attach(el)
+    fs.register(el)
 
     const listener = vi.fn()
     fs.subscribe(listener)
@@ -159,7 +159,7 @@ describe("createForesightHandle", () => {
       hitSlop: { top: 1, left: 2, right: 3, bottom: 4 },
     })
     const el = makeButton()
-    fs.attach(el)
+    fs.register(el)
 
     const initialSnapshot = fs.getSnapshot()
     const listener = vi.fn()
@@ -192,33 +192,33 @@ describe("createForesightHandle", () => {
     expect(fs.getSnapshot().meta).toEqual({ route: { id: 2 }, track: expect.any(Function) })
   })
 
-  it("dedupes meta by content in ForesightManager.updateElementOptions too", () => {
+  it("dedupes meta by content on handles returned from ForesightManager.register()", () => {
     const el = makeButton()
-    const reg = ForesightManager.instance.register({
+    const handle = ForesightManager.instance.register({
       element: el,
       callback: vi.fn(),
       meta: { nested: { v: 1 } },
     })
-    const initial = reg.getSnapshot()
+    const initial = handle.getSnapshot()
     const listener = vi.fn()
-    reg.subscribe(listener)
+    handle.subscribe(listener)
 
-    ForesightManager.instance.updateElementOptions(el, { meta: { nested: { v: 1 } } })
+    handle.setOptions(prev => ({ ...prev, meta: { nested: { v: 1 } } }))
     expect(listener).not.toHaveBeenCalled()
-    expect(reg.getSnapshot()).toBe(initial)
+    expect(handle.getSnapshot()).toBe(initial)
 
-    ForesightManager.instance.updateElementOptions(el, { meta: { nested: { v: 2 } } })
+    handle.setOptions(prev => ({ ...prev, meta: { nested: { v: 2 } } }))
     expect(listener).toHaveBeenCalledTimes(1)
-    expect(reg.getSnapshot().meta).toEqual({ nested: { v: 2 } })
+    expect(handle.getSnapshot().meta).toEqual({ nested: { v: 2 } })
   })
 
-  it("stays in sync when options are changed externally via ForesightManager.updateElementOptions", () => {
+  it("stays in sync when enabled is changed externally via ForesightManager.setElementEnabled", () => {
     const cb = vi.fn()
     const fs = createForesightHandle({ callback: cb, name: "cta", enabled: true })
     const el = makeButton()
-    fs.attach(el)
+    fs.register(el)
 
-    ForesightManager.instance.updateElementOptions(el, { enabled: false })
+    ForesightManager.instance.setElementEnabled(el, false)
     expect(fs.getSnapshot().isEnabled).toBe(false)
 
     fs.setOptions({ callback: cb, name: "cta", enabled: true })
@@ -231,40 +231,40 @@ describe("createForesightHandle", () => {
     const listener = vi.fn()
     fs.subscribe(listener)
 
-    fs.attach(el)
+    fs.register(el)
     expect(listener).toHaveBeenCalledTimes(1)
 
     ForesightManager.instance.unregister(el)
     expect(listener).toHaveBeenCalledTimes(2)
     expect(fs.getSnapshot()).toBe(UNREGISTERED_SNAPSHOT)
 
-    // Subsequent detach is a no-op (no duplicate notification)
-    fs.detach()
+    // Subsequent unregister is a no-op (no duplicate notification)
+    fs.unregister()
     expect(listener).toHaveBeenCalledTimes(2)
 
-    // Can re-attach the same element cleanly
-    fs.attach(el)
+    // Can re-register the same element cleanly
+    fs.register(el)
     expect(fs.getSnapshot().isRegistered).toBe(true)
     expect(ForesightManager.instance.registeredElements.has(el)).toBe(true)
 
     // Also works when nobody is subscribed
     const unsubFs = createForesightHandle({ callback: vi.fn(), name: "unsub" })
     const el2 = makeButton()
-    unsubFs.attach(el2)
+    unsubFs.register(el2)
     ForesightManager.instance.unregister(el2)
     expect(unsubFs.getSnapshot()).toBe(UNREGISTERED_SNAPSHOT)
 
-    unsubFs.attach(el2)
+    unsubFs.register(el2)
     expect(unsubFs.getSnapshot().isRegistered).toBe(true)
   })
 
   it("reactivates a settled element via handle.reactivate()", async () => {
     const fs = createForesightHandle({ callback: vi.fn(), name: "cta" })
-    // No-op while detached
+    // No-op while unregistered
     expect(() => fs.reactivate()).not.toThrow()
 
     const el = makeButton()
-    fs.attach(el)
+    fs.register(el)
 
     await triggerHit(el)
     expect(fs.getSnapshot().status).toBe("succeeded")
@@ -284,46 +284,26 @@ describe("createForesightHandle", () => {
     fs.subscribe(good)
 
     const el = makeButton()
-    expect(() => fs.attach(el)).not.toThrow()
+    expect(() => fs.register(el)).not.toThrow()
     expect(bad).toHaveBeenCalledTimes(1)
     expect(good).toHaveBeenCalledTimes(1)
     expect(errorSpy).toHaveBeenCalledTimes(1)
     errorSpy.mockRestore()
   })
 
-  it("supports passing an explicit manager instance", () => {
-    const register = vi.fn().mockReturnValue({
-      unregister: vi.fn(),
-      setOptions: vi.fn(),
-      subscribe: vi.fn(() => vi.fn()),
-      getSnapshot: () => ({ ...UNREGISTERED_SNAPSHOT, isRegistered: true, name: "injected" }),
-    })
-    const reactivate = vi.fn()
-    const customManager = { register, reactivate } as unknown as ForesightManager
-
-    const fs = createForesightHandle({ callback: vi.fn(), name: "injected" }, customManager)
-    const el = makeButton()
-    fs.attach(el)
-    fs.reactivate()
-
-    expect(register).toHaveBeenCalledTimes(1)
-    expect(reactivate).toHaveBeenCalledWith(el)
-    expect(fs.getSnapshot().name).toBe("injected")
-  })
-
-  it("ignores detach(element) when a different element is currently attached", () => {
+  it("ignores unregister(element) when a different element is currently registered", () => {
     const fs = createForesightHandle({ callback: vi.fn(), name: "cta" })
     const el1 = makeButton("first")
     const el2 = makeButton("second")
 
-    fs.attach(el1)
-    fs.attach(el2)
+    fs.register(el1)
+    fs.register(el2)
 
-    fs.detach(el1)
+    fs.unregister(el1)
     expect(fs.getSnapshot().isRegistered).toBe(true)
     expect(ForesightManager.instance.registeredElements.has(el2)).toBe(true)
 
-    fs.detach(el2)
+    fs.unregister(el2)
     expect(fs.getSnapshot().isRegistered).toBe(false)
     expect(ForesightManager.instance.registeredElements.has(el2)).toBe(false)
   })
@@ -334,11 +314,11 @@ describe("createForesightHandle", () => {
     const unsubscribe = fs.subscribe(listener)
 
     const el = makeButton()
-    fs.attach(el)
+    fs.register(el)
     expect(listener).toHaveBeenCalledTimes(1)
 
     unsubscribe()
-    fs.detach()
+    fs.unregister()
     expect(listener).toHaveBeenCalledTimes(1)
   })
 })

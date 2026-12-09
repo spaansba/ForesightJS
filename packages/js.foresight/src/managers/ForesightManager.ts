@@ -17,6 +17,7 @@ import {
   type ElementPatch,
 } from "../helpers/elementState"
 import { ForesightEventEmitter } from "../core/ForesightEventEmitter"
+import { createForesightHandle } from "../core/createForesightHandle"
 import { applySettingsChanges, createSettings } from "./SettingsManager"
 import type {
   CallbackHitType,
@@ -29,12 +30,12 @@ import type {
   ForesightElementState,
   ForesightEvent,
   ForesightEventListener,
+  ForesightHandle,
   ForesightManagerData,
   ForesightManagerSettings,
   ForesightRegisterNodeListOptions,
   ForesightRegisterOptions,
   ForesightOptions,
-  ForesightRegisterResult,
   UpdateForsightManagerSettings,
 } from "../types/types"
 import type { Predictor, PredictorContext } from "../predictors/types"
@@ -77,8 +78,38 @@ const startPredictor = (
  * It should be initialized once using {@link ForesightManager.initialize} and then
  * accessed via the static getter {@link ForesightManager.instance}.
  */
+/** Internal manager-side binding owned by a {@link ForesightHandle}. Not part of the public API. */
+export type ElementBinding = {
+  unregister: () => void
+  setOptions: (options: ForesightOptions) => void
+  subscribe: (listener: () => void) => () => void
+  getSnapshot: () => ForesightElementState
+}
+
+let bindRealManager: (
+  manager: ForesightManager,
+  options: ForesightRegisterOptions,
+  handle: ForesightHandle
+) => ElementBinding
+
+export const bindElementToManager = (
+  options: ForesightRegisterOptions,
+  handle: ForesightHandle
+): ElementBinding => {
+  const manager = ForesightManager.instance
+  if (manager instanceof ForesightManager) {
+    return bindRealManager(manager, options, handle)
+  }
+
+  return (manager as ForesightManager).register(options)
+}
+
 export class ForesightManager {
   private static manager: ForesightManager
+
+  static {
+    bindRealManager = (manager, options, handle) => manager.bindElement(options, handle)
+  }
 
   /** Internal entries containing full element data, callbacks, and subscribers. */
   private elementEntries: Map<ForesightElement, ForesightElementInternal> = new Map()
@@ -213,11 +244,11 @@ export class ForesightManager {
     }
   }
 
-  public register(options: ForesightRegisterNodeListOptions): ForesightRegisterResult[]
-  public register(options: ForesightRegisterOptions): ForesightRegisterResult
+  public register(options: ForesightRegisterNodeListOptions): ForesightHandle[]
+  public register(options: ForesightRegisterOptions): ForesightHandle
   public register(
     options: ForesightRegisterOptions | ForesightRegisterNodeListOptions
-  ): ForesightRegisterResult | ForesightRegisterResult[] {
+  ): ForesightHandle | ForesightHandle[] {
     const { element: elements, ...rest } = options
 
     if (elements instanceof NodeList) {
@@ -227,13 +258,30 @@ export class ForesightManager {
     return this.registerElement({ ...rest, element: elements })
   }
 
-  private registerElement(options: ForesightRegisterOptions): ForesightRegisterResult {
+  private registerElement(options: ForesightRegisterOptions): ForesightHandle {
+    const { element, ...rest } = options
+    const previousEntry = this.elementEntries.get(element)
+
+    if (previousEntry?.handle) {
+      previousEntry.handle.setOptions(rest)
+
+      return previousEntry.handle
+    }
+
+    const handle = createForesightHandle(rest)
+    handle.register(element)
+
+    return handle
+  }
+
+  private bindElement(options: ForesightRegisterOptions, handle: ForesightHandle): ElementBinding {
     const previousEntry = this.elementEntries.get(options.element)
 
     if (previousEntry) {
+      previousEntry.handle = handle
       this.setElementOptions(previousEntry, options)
 
-      return this.getHandle(previousEntry)
+      return this.createBinding(previousEntry)
     }
 
     this.refreshConnection()
@@ -244,6 +292,7 @@ export class ForesightManager {
       this._globalSettings.defaultHitSlop,
       this.isLimitedConnection
     )
+    entry.handle = handle
 
     this.elementEntries.set(options.element, entry)
     if (this.elementEntries.size === 1) {
@@ -264,7 +313,7 @@ export class ForesightManager {
       state: entry.state,
     })
 
-    return this.getHandle(entry)
+    return this.createBinding(entry)
   }
 
   /**
@@ -297,8 +346,8 @@ export class ForesightManager {
     return this.elementEntries.get(entry.element) === entry
   }
 
-  private getHandle(entry: ForesightElementInternal): ForesightRegisterResult {
-    return (entry.handle ??= {
+  private createBinding(entry: ForesightElementInternal): ElementBinding {
+    return {
       unregister: () => {
         if (this.isCurrent(entry)) {
           this.unregisterElement(entry.element)
@@ -311,25 +360,20 @@ export class ForesightManager {
       },
       subscribe: this.makeSubscribe(entry, "subscribers"),
       getSnapshot: () => entry.state,
-    })
+    }
   }
 
   /**
-   * Updates the options of an already-registered element.
-   * Only the provided fields are updated; omitted fields keep their current values.
-   *
-   * @throws Error if the element is not registered.
+   * Enables or disables prediction for a registered element without replacing
+   * its other options. No-op if the element is not registered.
    */
-  public updateElementOptions(
-    element: ForesightElement,
-    options: Partial<ForesightOptions>
-  ): ForesightElementState {
+  public setElementEnabled(element: ForesightElement, enabled: boolean): void {
     const entry = this.elementEntries.get(element)
     if (!entry) {
-      throw new Error("Cannot update options: element is not registered.")
+      return
     }
 
-    return this.patchElementOptions(entry, options)
+    this.updateElementState(entry, { isEnabled: enabled })
   }
 
   private setElementOptions(entry: ForesightElementInternal, options: ForesightOptions): void {

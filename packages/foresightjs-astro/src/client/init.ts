@@ -1,4 +1,4 @@
-import { ForesightManager, type ForesightRegisterResult } from "js.foresight"
+import { ForesightManager, type ForesightHandle } from "js.foresight"
 import { prefetch } from "astro:prefetch"
 import type { ForesightClientOptions } from "../types"
 import { optionsForAnchor, shouldRegister } from "./attributes"
@@ -14,7 +14,7 @@ export const initForesight = (options: ForesightClientOptions = {}): void => {
 
   const manager = ForesightManager.initialize(options.manager)
 
-  const registrations = new Map<HTMLAnchorElement, ForesightRegisterResult>()
+  const registrations = new Map<HTMLAnchorElement, ForesightHandle>()
 
   const syncLinks = () => {
     // The manager parks disconnected elements waiting for a reconnect, but

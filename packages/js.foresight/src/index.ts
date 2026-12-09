@@ -10,7 +10,6 @@ export type {
   ElementBounds,
   ElementStatus,
   ForesightHandle,
-  ForesightRegisterResult,
   UpdateForsightManagerSettings,
   ForesightManagerSettings,
   ForesightCallback,

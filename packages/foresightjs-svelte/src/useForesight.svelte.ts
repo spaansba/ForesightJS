@@ -24,7 +24,7 @@ export const useForesight = (options: ForesightOptionsInput): ForesightResult =>
     attach: element => {
       attachForesight(handle, element, options)
 
-      return () => handle.detach(element)
+      return () => handle.unregister(element)
     },
   }
 }

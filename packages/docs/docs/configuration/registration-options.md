@@ -42,25 +42,25 @@ const { unregister, setOptions, getSnapshot } = ForesightManager.instance.regist
 
 ## Updating Options After Registration
 
-Use `updateElementOptions` to change the options of an already-registered element without unregistering it. Only the fields you pass are updated; omitted fields keep their current values. It returns the updated `ForesightElementState` and throws if the element is not registered.
+Call `setOptions` on the returned handle to update options without unregistering the element. Pass a functional updater to patch specific fields while keeping the rest, or pass a plain options object to replace all options (resetting omitted fields to their defaults). Calling `register` again for the same element also replaces options and returns the same handle.
 
 ```javascript
-ForesightManager.instance.updateElementOptions(myElement, {
-  callback: () => console.log("new callback"),
+const handle = ForesightManager.instance.register({ element: myElement, callback })
+
+// Patch specific fields
+handle.setOptions(prev => ({
+  ...prev,
   hitSlop: 100,
   enabled: false,
-})
-```
+}))
 
-To replace all options instead, call `setOptions` on the registration. It takes the same options as `register` and resets every omitted field to its default. Calling `register` again for the same element does the same and returns the same registration.
-
-```javascript
-const registration = ForesightManager.instance.register({ element: myElement, callback })
-
-registration.setOptions({
+// Replace all options (omitted fields reset to defaults)
+handle.setOptions({
   callback: () => console.log("new callback"),
 })
 ```
+
+To toggle `enabled` from outside the handle owner (for example, in DevTools), use `ForesightManager.instance.setElementEnabled(myElement, false)`.
 
 The framework integrations use `setOptions` under the hood: the React hooks, Vue composables/directive, Svelte attachments and Angular directive/service/component update the registration in place whenever your options change, and removing an option resets it to its default.
 

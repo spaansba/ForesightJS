@@ -14,5 +14,5 @@ export const attachForesight = (
     untrack(() => handle.setOptions(next))
   })
 
-  untrack(() => handle.attach(element))
+  untrack(() => handle.register(element))
 }

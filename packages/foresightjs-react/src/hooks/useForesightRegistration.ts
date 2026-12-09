@@ -22,9 +22,9 @@ export const useForesightRegistration = <T extends HTMLElement = HTMLElement>(
     handle.setOptions(options)
   })
 
-  useEffect(() => () => handle.detach(), [handle])
+  useEffect(() => () => handle.unregister(), [handle])
 
-  // Sync latest options right before attaching so a conditionally-mounted
+  // Sync latest options right before registering so a conditionally-mounted
   // element never registers with stale options from an earlier render.
   const elementRef = useCallback(
     (node: T | null) => {
@@ -32,7 +32,7 @@ export const useForesightRegistration = <T extends HTMLElement = HTMLElement>(
         handle.setOptions(latestOptionsRef.current)
       }
 
-      handle.attach(node)
+      handle.register(node)
     },
     [handle]
   )

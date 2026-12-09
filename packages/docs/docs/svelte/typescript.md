@@ -24,7 +24,7 @@ import type { ForesightOptions, ForesightResult } from "@foresightjs/svelte"
 Other core types come from `js.foresight` directly:
 
 ```ts
-import type { ElementBounds, ForesightRegisterResult, ForesightManagerData } from "js.foresight"
+import type { ElementBounds, ForesightHandle, ForesightManagerData } from "js.foresight"
 ```
 
 <TypeScriptTypes />

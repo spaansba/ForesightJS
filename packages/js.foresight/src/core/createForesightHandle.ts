@@ -1,34 +1,32 @@
 import { UNREGISTERED_SNAPSHOT } from "../helpers/createInitialState"
-import { ForesightManager } from "../managers/ForesightManager"
+import {
+  ForesightManager,
+  bindElementToManager,
+  type ElementBinding,
+} from "../managers/ForesightManager"
 import type {
   ForesightCallback,
   ForesightElement,
   ForesightElementState,
   ForesightHandle,
   ForesightOptions,
-  ForesightRegisterResult,
 } from "../types/types"
 
 type Binding = {
   element: ForesightElement
-  registration: ForesightRegisterResult
+  registration: ElementBinding
   unsubscribe: (() => void) | null
 }
 
 /**
- * Creates a detachable ForesightJS handle that can exist before a DOM element
- * mounts and survive element swaps. Safe to construct during SSR (never touches
- * `ForesightManager.instance` or the DOM until `attach(element)` is called).
+ * Creates a ForesightJS handle that can exist before a DOM element mounts and
+ * survive element swaps. Safe to construct during SSR (never touches
+ * `ForesightManager.instance` or the DOM until `register(element)` is called).
  */
-export const createForesightHandle = (
-  initialOptions: ForesightOptions,
-  manager?: ForesightManager
-): ForesightHandle => {
+export const createForesightHandle = (initialOptions: ForesightOptions): ForesightHandle => {
   let currentOptions = { ...initialOptions }
   let binding: Binding | null = null
   const subscribers = new Set<() => void>()
-
-  const getManager = (): ForesightManager => manager ?? ForesightManager.instance
 
   const forwardCallback: ForesightCallback = (...args) => currentOptions.callback(...args)
 
@@ -89,7 +87,7 @@ export const createForesightHandle = (
     }
   }
 
-  const attach = (element: ForesightElement | null | undefined): void => {
+  const register = (element: ForesightElement | null | undefined): void => {
     const next = element ?? null
     const active = getBinding()
 
@@ -97,7 +95,7 @@ export const createForesightHandle = (
       return
     }
 
-    // Only emit an unregistered notification if we are transitioning to detached,
+    // Only emit an unregistered notification if we are transitioning to unregistered,
     // not when swapping directly to another element.
     if (active) {
       unbind(active, next === null)
@@ -109,11 +107,14 @@ export const createForesightHandle = (
 
     binding = {
       element: next,
-      registration: getManager().register({
-        ...currentOptions,
-        element: next,
-        callback: forwardCallback,
-      }),
+      registration: bindElementToManager(
+        {
+          ...currentOptions,
+          element: next,
+          callback: forwardCallback,
+        },
+        handle
+      ),
       unsubscribe: null,
     }
 
@@ -121,7 +122,7 @@ export const createForesightHandle = (
     notify()
   }
 
-  const detach = (element?: ForesightElement): void => {
+  const unregister = (element?: ForesightElement): void => {
     const active = getBinding()
 
     if (!active || (element !== undefined && element !== active.element)) {
@@ -142,7 +143,7 @@ export const createForesightHandle = (
     const active = getBinding()
 
     if (active) {
-      getManager().reactivate(active.element)
+      ForesightManager.instance.reactivate(active.element)
     }
   }
 
@@ -159,12 +160,14 @@ export const createForesightHandle = (
   const getSnapshot = (): ForesightElementState =>
     getBinding()?.registration.getSnapshot() ?? UNREGISTERED_SNAPSHOT
 
-  return {
-    attach,
-    detach,
+  const handle: ForesightHandle = {
+    register,
+    unregister,
     setOptions,
     reactivate,
     subscribe,
     getSnapshot,
   }
+
+  return handle
 }

@@ -44,7 +44,7 @@ export class ForesightService {
       this.zone.run(() => state.set(handle.getSnapshot()))
     })
 
-    this.zone.runOutsideAngular(() => handle.attach(element))
+    this.zone.runOutsideAngular(() => handle.register(element))
 
     return {
       state: state.asReadonly(),
@@ -54,7 +54,7 @@ export class ForesightService {
       },
 
       unregister: () => {
-        this.zone.runOutsideAngular(() => handle.detach())
+        this.zone.runOutsideAngular(() => handle.unregister())
         unsubscribe()
       },
     }

@@ -175,19 +175,20 @@ ForesightManager.instance.register({
 
 ## Registration Return Value
 
-The `register()` method returns the element's registration: `unregister()`, `setOptions(options)`, `subscribe(listener)`, and `getSnapshot()`. Registering the same element again returns the same registration. When a single element is passed, it returns a `ForesightRegisterResult`. When a `NodeList` is passed, it returns `ForesightRegisterResult[]`.
+The `register()` method returns the element's `ForesightHandle`: `register(element)`, `unregister(element?)`, `setOptions(options)`, `reactivate()`, `subscribe(listener)`, and `getSnapshot()`. Registering the same element again returns the same handle. When a single element is passed, it returns a `ForesightHandle`. When a `NodeList` is passed, it returns `ForesightHandle[]`.
 
-**TypeScript Type:** `ForesightRegisterResult` or `ForesightRegisterResult[]`
+**TypeScript Type:** `ForesightHandle` or `ForesightHandle[]`
 
 ```javascript
-// Single element returns ForesightRegisterResult
-const { unregister, setOptions, subscribe, getSnapshot } = ForesightManager.instance.register({
-  element: myElement,
-  callback: () => {},
-})
+// Single element returns ForesightHandle
+const { unregister, setOptions, reactivate, subscribe, getSnapshot } =
+  ForesightManager.instance.register({
+    element: myElement,
+    callback: () => {},
+  })
 
-// NodeList returns ForesightRegisterResult[]
-const results = ForesightManager.instance.register({
+// NodeList returns ForesightHandle[]
+const handles = ForesightManager.instance.register({
   element: document.querySelectorAll(".my-elements"),
   callback: () => {},
 })
@@ -197,13 +198,21 @@ const results = ForesightManager.instance.register({
 
 ### Returned Functions
 
-#### `unregister()`
+#### `register(element)`
 
-Removes the element from `ForesightManager`'s tracking. Call this when you permanently remove the element from the DOM, see [unregister](../debugging/static-properties.md#foresightmanagerinstanceunregisterelement-reason).
+Registers the handle on a DOM element (swapping from any previously registered element). Passing `null` or `undefined` unregisters the current element.
+
+#### `unregister(element?)`
+
+Removes the element from `ForesightManager`'s tracking. When `element` is provided, only unregisters if currently registered on that element. Call this when you permanently remove the element from the DOM, see [unregister](../debugging/static-properties.md#foresightmanagerinstanceunregisterelement-reason).
 
 #### `setOptions(options)`
 
-Replaces all options of the registration. Omitted options reset to their registration defaults. Does nothing once the element is unregistered.
+Replaces all options of the registration, or derives the next options via a functional updater `prev => ({ ...prev, ... })`. Omitted options reset to their registration defaults when passing an object.
+
+#### `reactivate()`
+
+Re-arms a settled (`succeeded` / `failed`) element so prediction can fire again without waiting for `reactivateAfter`. No-op while unregistered.
 
 #### `subscribe(listener)`
 

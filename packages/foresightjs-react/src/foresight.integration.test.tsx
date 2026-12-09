@@ -131,7 +131,7 @@ describe("against the real ForesightManager", () => {
     const element = container.querySelector("button")!
     expect(renders).toBe(1)
 
-    ForesightManager.instance.updateElementOptions(element, { name: "renamed", enabled: false })
+    ForesightManager.instance.setElementEnabled(element, false)
     expect(renders).toBe(1)
 
     unmount()

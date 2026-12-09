@@ -17,5 +17,5 @@ export const foresight =
 
     attachForesight(handle, element, options)
 
-    return () => handle.detach()
+    return () => handle.unregister()
   }

@@ -45,7 +45,7 @@ export const useForesight = (options: MaybeRefOrGetter<ForesightOptions>): Fores
       handle.setOptions(toValue(options))
     }
 
-    handle.attach(resolved)
+    handle.register(resolved)
   }
 
   // Patch options (incl. enabled) on change. Deep so in-place mutations of a
@@ -59,7 +59,7 @@ export const useForesight = (options: MaybeRefOrGetter<ForesightOptions>): Fores
   )
 
   onScopeDispose(() => {
-    handle.detach()
+    handle.unregister()
     unsubscribe()
   })
 
