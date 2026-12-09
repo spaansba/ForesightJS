@@ -148,8 +148,13 @@ describe("ForesightManager", () => {
   })
 
   describe("Singleton", () => {
-    it("returns the same instance on every access", () => {
-      expect(ForesightManager.instance).toBe(ForesightManager.instance)
+    it("creates one instance lazily", () => {
+      expect(ForesightManager.isInitiated).toBe(false)
+
+      const manager = ForesightManager.instance
+
+      expect(ForesightManager.isInitiated).toBe(true)
+      expect(ForesightManager.instance).toBe(manager)
     })
 
     it("applies settings from every initialize call", () => {

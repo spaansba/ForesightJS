@@ -11,7 +11,6 @@
 Rename and simplify the `ForesightManager` API:
 
 - `ForesightManager.initialize(settings)` now applies its settings on every call instead of silently ignoring them after the first
-- `ForesightManager.isInitiated` is removed
 - `alterGlobalSettings` is renamed to `setSettings`
 - `getManagerData` getter is now a `getSnapshot()` method, and its `globalSettings` field is renamed to `settings` (also on `managerData` in events)
 - `addEventListener` is renamed to `on` and returns a function that removes the listener. `removeEventListener` and `hasListeners` are removed. The `{ signal }` option still works.

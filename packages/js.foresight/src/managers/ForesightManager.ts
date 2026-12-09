@@ -78,7 +78,7 @@ const startPredictor = (
  * getter {@link ForesightManager.instance}.
  */
 export class ForesightManager {
-  private static manager: ForesightManager
+  private static manager: ForesightManager | undefined
 
   /** Internal entries containing full element data, callbacks, and subscribers. */
   private elementEntries: Map<ForesightElement, ForesightElementInternal> = new Map()
@@ -123,6 +123,10 @@ export class ForesightManager {
       updateElementBounds: this.updateElementBounds.bind(this),
       settings: this._settings,
     }
+  }
+
+  public static get isInitiated(): boolean {
+    return ForesightManager.manager !== undefined
   }
 
   public static get instance(): ForesightManager {

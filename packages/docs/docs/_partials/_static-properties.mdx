@@ -33,6 +33,12 @@ Gets a Map of all currently registered elements and their associated [`Foresight
 
 **Returns:** `ReadonlyMap<ForesightElement, ForesightElementState>`
 
+## ForesightManager.isInitiated
+
+Checks whether the ForesightManager has been initialized without initializing it.
+
+**Returns:** `Readonly<boolean>`
+
 ## ForesightManager.instance.reactivate(element)
 
 Re-arms a finished element (or all elements in a `NodeList`), setting its `status` back to `"idle"` so its callback can fire again. Useful to re-enable prefetching before its `reactivateAfter` cooldown expires. Does nothing while the callback is still running.
