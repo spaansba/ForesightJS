@@ -30,7 +30,6 @@ const getConnection = (): NetworkInformation | undefined =>
     ? undefined
     : (navigator as Navigator & { connection?: NetworkInformation }).connection
 
-/** Calls `listener` whenever the browser reports a connection type or data saver change. */
 export const onConnectionChange = (listener: () => void): void => {
   getConnection()?.addEventListener("change", listener)
 }
