@@ -682,6 +682,7 @@ describe("ForesightManager", () => {
         bottom: 50,
       })
     })
+
     it("leaves earlier snapshots untouched when settings change", () => {
       const manager = ForesightManager.instance
       const before = manager.getSnapshot()
@@ -689,6 +690,18 @@ describe("ForesightManager", () => {
       manager.setSettings({ tabOffset: 5 })
 
       expect(before.settings.tabOffset).not.toBe(5)
+      expect(manager.getSnapshot().settings.tabOffset).toBe(5)
+    })
+
+    it("returns the same snapshot until something in it changes", () => {
+      const manager = ForesightManager.instance
+      const snapshot = manager.getSnapshot()
+
+      expect(manager.getSnapshot()).toBe(snapshot)
+
+      manager.setSettings({ tabOffset: 5 })
+
+      expect(manager.getSnapshot()).not.toBe(snapshot)
       expect(manager.getSnapshot().settings.tabOffset).toBe(5)
     })
   })

@@ -120,6 +120,8 @@ export class ForesightManager {
 
   private eventEmitter = new ForesightEventEmitter()
   private _settings: ForesightManagerSettings
+  /** Cached {@link getSnapshot} result, cleared whenever a field in it changes. */
+  private snapshot: Readonly<ForesightManagerData> | null = null
 
   private constructor() {
     this._settings = createSettings()
@@ -211,13 +213,16 @@ export class ForesightManager {
     return this.elementEntries.get(element)?.bounds
   }
 
+  /** Returns the same object until settings, device strategy or connection state change. */
   public getSnapshot(): Readonly<ForesightManagerData> {
-    return {
+    this.snapshot ??= {
       registeredElements: this.registeredElements,
       settings: this._settings,
       currentDeviceStrategy: this.currentDeviceStrategy,
       isLimitedConnection: this.isLimitedConnection,
     }
+
+    return this.snapshot
   }
 
   public register(options: ForesightRegisterNodeListOptions): ForesightRegistration[]
@@ -684,6 +689,7 @@ export class ForesightManager {
       })
 
       this.currentDeviceStrategy = nextStrategy
+      this.snapshot = null
       if ((prevStrategy === "touch") !== (nextStrategy === "touch")) {
         this.restartPredictor()
       }
@@ -751,6 +757,7 @@ export class ForesightManager {
     }
 
     this.isLimitedConnection = isLimitedConnection
+    this.snapshot = null
     for (const entry of this.elementEntries.values()) {
       this.updateElementState(entry, {})
     }
@@ -785,6 +792,7 @@ export class ForesightManager {
 
     this._settings = settings
     this.predictorContext.settings = settings
+    this.snapshot = null
 
     for (const change of changedSettings) {
       switch (change.setting) {
