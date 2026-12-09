@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 import { applySettingsChanges, createSettings } from "./SettingsManager"
-import type { UpdateForsightManagerSettings } from "../types/types"
+import type { ForesightManagerSettingsInput } from "../types/types"
 
 describe("SettingsManager", () => {
   describe("createSettings", () => {
@@ -71,7 +71,7 @@ describe("SettingsManager", () => {
         unknownSetting: 123,
         toString: "evil",
         enableTabPrediction: false,
-      } as unknown as Partial<UpdateForsightManagerSettings>
+      } as unknown as Partial<ForesightManagerSettingsInput>
 
       const changes = applySettingsChanges(settings, malicious)
 

@@ -20,7 +20,7 @@ import type {
   NumericSettingKeys,
   Rect,
   UpdatedManagerSetting,
-  UpdateForsightManagerSettings,
+  ForesightManagerSettingsInput,
 } from "../types/types"
 
 const NUMERIC_RANGES = {
@@ -45,7 +45,7 @@ export const createSettings = (): ForesightManagerSettings => ({
 const applySetting = <K extends keyof ForesightManagerSettings>(
   settings: ForesightManagerSettings,
   setting: K,
-  raw: UpdateForsightManagerSettings[K] | undefined,
+  raw: ForesightManagerSettingsInput[K] | undefined,
   changes: UpdatedManagerSetting[]
 ): void => {
   if (raw === undefined) {
@@ -81,7 +81,7 @@ const applySetting = <K extends keyof ForesightManagerSettings>(
  */
 export const applySettingsChanges = (
   settings: ForesightManagerSettings,
-  props: Partial<UpdateForsightManagerSettings>
+  props: Partial<ForesightManagerSettingsInput>
 ): UpdatedManagerSetting[] => {
   const changes: UpdatedManagerSetting[] = []
 

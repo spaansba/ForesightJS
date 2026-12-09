@@ -36,7 +36,7 @@ import type {
   ForesightRegisterNodeListOptions,
   ForesightRegisterOptions,
   ForesightOptions,
-  UpdateForsightManagerSettings,
+  ForesightManagerSettingsInput,
 } from "../types/types"
 import type { Predictor, PredictorContext } from "../predictors/types"
 import { startDesktopPredictor } from "../predictors/DesktopPredictor"
@@ -147,7 +147,7 @@ export class ForesightManager {
     return ForesightManager.manager
   }
 
-  public static initialize(settings?: Partial<UpdateForsightManagerSettings>): ForesightManager {
+  public static initialize(settings?: Partial<ForesightManagerSettingsInput>): ForesightManager {
     const manager = ForesightManager.instance
     if (settings) {
       manager.setSettings(settings)
@@ -783,7 +783,7 @@ export class ForesightManager {
     }
   }
 
-  public setSettings(props: Partial<UpdateForsightManagerSettings>): void {
+  public setSettings(props: Partial<ForesightManagerSettingsInput>): void {
     const settings = { ...this._settings }
     const changedSettings = applySettingsChanges(settings, props)
     if (changedSettings.length === 0) {
