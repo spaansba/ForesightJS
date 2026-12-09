@@ -183,7 +183,7 @@ describe("ForesightManager", () => {
       )
     })
 
-    it("names the element after its id unless a name is given", () => {
+    it("derives a name unless one is given", () => {
       const manager = ForesightManager.instance
       const unnamed = createElement("my-button")
       const named = createElement("other")
@@ -191,7 +191,7 @@ describe("ForesightManager", () => {
       manager.register({ element: unnamed, callback: vi.fn() })
       manager.register({ element: named, callback: vi.fn(), name: "Custom Name" })
 
-      expect(manager.registeredElements.get(unnamed)?.name).toBe("my-button")
+      expect(manager.registeredElements.get(unnamed)?.name).toBe("button#my-button")
       expect(manager.registeredElements.get(named)?.name).toBe("Custom Name")
     })
 
@@ -1296,7 +1296,7 @@ describe("ForesightManager", () => {
       result.setOptions({ callback: vi.fn() })
 
       expect(state()).toMatchObject({
-        name: "test-element",
+        name: "button#test-element",
         meta: {},
         hitSlop: manager.getSnapshot().settings.defaultHitSlop,
         reactivateAfter: Infinity,
@@ -1311,7 +1311,7 @@ describe("ForesightManager", () => {
       const again = manager.register({ element, callback: vi.fn() })
 
       expect(again).toBe(result)
-      expect(state()).toMatchObject({ name: "test-element", reactivateAfter: Infinity })
+      expect(state()).toMatchObject({ name: "button#test-element", reactivateAfter: Infinity })
     })
 
     it("does nothing through a stale handle", () => {

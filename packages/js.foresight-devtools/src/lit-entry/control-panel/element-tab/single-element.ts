@@ -244,7 +244,7 @@ export class SingleElement extends LitElement {
       >
         <div slot="content" class="row">
           <span class="marker ${status}" title=${this.getStatusText()}></span>
-          <span class="name ${status}">${this.state.name || "unnamed"}</span>
+          <span class="name ${status}">${this.state.name}</span>
           ${this.getInactiveReasons().map(
             reason => html`<span class="reason" title=${reason.description}>${reason.label}</span>`
           )}

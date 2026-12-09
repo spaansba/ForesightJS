@@ -9,6 +9,7 @@ import type {
 } from "../types/types"
 import { normalizeHitSlop } from "./rectAndHitSlop"
 import { deriveState, type ElementInputs } from "./elementState"
+import { deriveElementName } from "./deriveElementName"
 
 const EMPTY_META = Object.freeze({}) as ForesightMeta
 
@@ -42,7 +43,7 @@ export const resolveElementOptions = (
 ) =>
   ({
     callback: options.callback,
-    name: options.name || options.element.id || "unnamed",
+    name: options.name || deriveElementName(options.element),
     meta: options.meta ?? EMPTY_META,
     hitSlop: options.hitSlop !== undefined ? normalizeHitSlop(options.hitSlop) : defaultHitSlop,
     reactivateAfter: options.reactivateAfter ?? DEFAULT_REACTIVATE_AFTER,

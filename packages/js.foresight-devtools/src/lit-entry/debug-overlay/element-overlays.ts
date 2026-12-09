@@ -369,7 +369,7 @@ export class ElementOverlays extends LitElement {
     }
 
     overlay.lastName = name
-    overlay.nameLabel.textContent = name === "unnamed" ? "" : name
+    overlay.nameLabel.textContent = name
   }
 
   private createOrUpdateElementOverlay(
