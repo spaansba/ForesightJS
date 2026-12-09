@@ -321,4 +321,45 @@ describe("createForesightRegistration", () => {
     fs.unregister()
     expect(listener).toHaveBeenCalledTimes(1)
   })
+
+  it("does not hand out a component-owned registration from imperative manager.register()", () => {
+    const el1 = makeButton("first")
+    const el2 = makeButton("second")
+    const comp = createForesightRegistration({ callback: vi.fn(), name: "comp" })
+    comp.register(el1)
+
+    const imp = ForesightManager.instance.register({
+      element: el1,
+      callback: vi.fn(),
+      name: "imp",
+    })
+
+    expect(imp).not.toBe(comp)
+    expect(comp.getSnapshot()).toBe(UNREGISTERED_SNAPSHOT)
+
+    imp.register(el2)
+    expect(ForesightManager.instance.registeredElements.has(el1)).toBe(false)
+    expect(ForesightManager.instance.registeredElements.get(el2)?.name).toBe("imp")
+    // Re-registering comp restores its own stored options untouched
+    comp.register(el1)
+    expect(ForesightManager.instance.registeredElements.get(el1)?.name).toBe("comp")
+  })
+
+  it("ignores unregister and setOptions from a registration superseded on the same element", () => {
+    const el = makeButton()
+    const r1 = createForesightRegistration({ callback: vi.fn(), name: "r1" })
+    const r2 = createForesightRegistration({ callback: vi.fn(), name: "r2" })
+
+    r1.register(el)
+    r2.register(el)
+
+    expect(r1.getSnapshot()).toBe(UNREGISTERED_SNAPSHOT)
+    expect(r2.getSnapshot().name).toBe("r2")
+
+    r1.setOptions({ callback: vi.fn(), name: "stale" })
+    r1.unregister()
+
+    expect(ForesightManager.instance.registeredElements.has(el)).toBe(true)
+    expect(r2.getSnapshot().name).toBe("r2")
+  })
 })

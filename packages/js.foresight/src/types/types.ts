@@ -170,8 +170,8 @@ export type ForesightElementInternal = {
   subscribers: Set<() => void> | undefined
   /** Listeners notified whenever `bounds` is replaced. Created on first subscribe. */
   boundsSubscribers: Set<() => void> | undefined
-  /** The stable registration returned by every `register()` call for this entry. */
-  handle: ForesightRegistration | undefined
+  /** Active binding token that currently owns this entry. */
+  owner: object | undefined
 }
 
 export type callbackStatus = Extract<ElementStatus, "succeeded" | "failed">

@@ -97,7 +97,7 @@ export const createElementInternal = (
     reactivateTimeoutId: undefined,
     subscribers: undefined,
     boundsSubscribers: undefined,
-    handle: undefined,
+    owner: undefined,
   }
 }
 

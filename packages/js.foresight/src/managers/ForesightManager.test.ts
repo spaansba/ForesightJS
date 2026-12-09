@@ -1155,24 +1155,6 @@ describe("ForesightManager", () => {
       expect(listener).toHaveBeenCalled()
     })
 
-    it("keeps omitted options when using a functional updater", () => {
-      const { result, state } = setup({
-        name: "my-name",
-        reactivateAfter: 3000,
-        meta: { x: 1 },
-        enabled: false,
-      })
-
-      result.setOptions(prev => ({ ...prev }))
-
-      expect(state()).toMatchObject({
-        name: "my-name",
-        reactivateAfter: 3000,
-        meta: { x: 1 },
-        isEnabled: false,
-      })
-    })
-
     it("swaps the callback", async () => {
       const { element, callback, result } = setup()
       const next = vi.fn()

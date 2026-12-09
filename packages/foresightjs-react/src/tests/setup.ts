@@ -47,35 +47,38 @@ vi.mock("js.foresight", async importOriginal => {
   // to return a cached value between store updates.
   const registeredSnapshot = { ...actual.createUnregisteredSnapshot(), isRegistered: true }
 
+  const register = (opts: ForesightRegisterOptions) => {
+    registerSpy(opts)
+    mockState.lastCallbackWrapper = opts.callback
+    mockState.registeredElements.add(opts.element)
+
+    return {
+      unregister: () => {
+        mockState.registeredElements.delete(opts.element)
+        unregisterSpy()
+      },
+      setOptions: (next: ForesightOptions) => {
+        if (!mockState.registeredElements.has(opts.element)) {
+          return
+        }
+
+        setOptionsSpy(opts.element, next)
+        mockState.lastCallbackWrapper = next.callback
+      },
+      subscribe: (fn: () => void) => {
+        mockState.listeners.push(fn)
+
+        return () => {
+          mockState.listeners = mockState.listeners.filter(l => l !== fn)
+        }
+      },
+      getSnapshot: () => mockState.currentSnapshot ?? registeredSnapshot,
+    }
+  }
+
   const mockInstance = {
-    register: (opts: ForesightRegisterOptions) => {
-      registerSpy(opts)
-      mockState.lastCallbackWrapper = opts.callback
-      mockState.registeredElements.add(opts.element)
-
-      return {
-        unregister: () => {
-          mockState.registeredElements.delete(opts.element)
-          unregisterSpy()
-        },
-        setOptions: (next: ForesightOptions) => {
-          if (!mockState.registeredElements.has(opts.element)) {
-            return
-          }
-
-          setOptionsSpy(opts.element, next)
-          mockState.lastCallbackWrapper = next.callback
-        },
-        subscribe: (fn: () => void) => {
-          mockState.listeners.push(fn)
-
-          return () => {
-            mockState.listeners = mockState.listeners.filter(l => l !== fn)
-          }
-        },
-        getSnapshot: () => mockState.currentSnapshot ?? registeredSnapshot,
-      }
-    },
+    register,
+    bindElement: register,
     addEventListener: addEventListenerSpy,
     removeEventListener: removeEventListenerSpy,
     registeredElements: mockState.registeredElements,

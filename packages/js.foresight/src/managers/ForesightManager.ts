@@ -1,5 +1,5 @@
 import { DerivedMapView } from "../helpers/DerivedMapView"
-import { areRectsEqual, getExpandedRect, normalizeHitSlop } from "../helpers/rectAndHitSlop"
+import { areRectsEqual, getExpandedRect } from "../helpers/rectAndHitSlop"
 import { isDeepEqual } from "../helpers/isDeepEqual"
 import { hasConnectionLimitations, userUsesTouchDevice } from "../helpers/shouldRegister"
 import {
@@ -61,6 +61,14 @@ const startPredictor = (
   }
 }
 
+/** @internal Manager-side binding owned by a {@link ForesightRegistration}. */
+export type ElementBinding = {
+  unregister: () => void
+  setOptions: (options: ForesightOptions) => void
+  subscribe: (listener: () => void) => () => void
+  getSnapshot: () => ForesightElementState
+}
+
 /**
  * Manages the prediction of user intent based on mouse trajectory and element interactions.
  *
@@ -78,41 +86,13 @@ const startPredictor = (
  * It should be initialized once using {@link ForesightManager.initialize} and then
  * accessed via the static getter {@link ForesightManager.instance}.
  */
-/** Internal manager-side binding owned by a {@link ForesightRegistration}. Not part of the public API. */
-export type ElementBinding = {
-  unregister: () => void
-  setOptions: (options: ForesightOptions) => void
-  subscribe: (listener: () => void) => () => void
-  getSnapshot: () => ForesightElementState
-}
-
-let bindRealManager: (
-  manager: ForesightManager,
-  options: ForesightRegisterOptions,
-  handle: ForesightRegistration
-) => ElementBinding
-
-export const bindElementToManager = (
-  options: ForesightRegisterOptions,
-  handle: ForesightRegistration
-): ElementBinding => {
-  const manager = ForesightManager.instance
-  if (manager instanceof ForesightManager) {
-    return bindRealManager(manager, options, handle)
-  }
-
-  return (manager as ForesightManager).register(options)
-}
-
 export class ForesightManager {
   private static manager: ForesightManager
 
-  static {
-    bindRealManager = (manager, options, handle) => manager.bindElement(options, handle)
-  }
-
   /** Internal entries containing full element data, callbacks, and subscribers. */
   private elementEntries: Map<ForesightElement, ForesightElementInternal> = new Map()
+  /** Registrations created imperatively via {@link register}, reused on re-register. */
+  private imperativeRegistrations: WeakMap<ForesightElement, ForesightRegistration> = new WeakMap()
   /**
    * Precomputed subset of {@link elementEntries} that the mouse trajectory scan
    * iterates every pointer move (see {@link isScannable}). Kept in sync by
@@ -260,31 +240,30 @@ export class ForesightManager {
 
   private registerElement(options: ForesightRegisterOptions): ForesightRegistration {
     const { element, ...rest } = options
-    const previousEntry = this.elementEntries.get(element)
+    const existing = this.imperativeRegistrations.get(element)
 
-    if (previousEntry?.handle) {
-      previousEntry.handle.setOptions(rest)
+    if (existing && existing.getSnapshot().isRegistered) {
+      existing.setOptions(rest)
 
-      return previousEntry.handle
+      return existing
     }
 
     const registration = createForesightRegistration(rest)
     registration.register(element)
+    this.imperativeRegistrations.set(element, registration)
 
     return registration
   }
 
-  private bindElement(
-    options: ForesightRegisterOptions,
-    handle: ForesightRegistration
-  ): ElementBinding {
+  /** @internal Called by {@link createForesightRegistration} to bind an element. */
+  public bindElement(options: ForesightRegisterOptions): ElementBinding {
     const previousEntry = this.elementEntries.get(options.element)
 
     if (previousEntry) {
-      previousEntry.handle = handle
+      const binding = this.createBinding(previousEntry)
       this.setElementOptions(previousEntry, options)
 
-      return this.createBinding(previousEntry)
+      return binding
     }
 
     this.refreshConnection()
@@ -295,7 +274,6 @@ export class ForesightManager {
       this._globalSettings.defaultHitSlop,
       this.isLimitedConnection
     )
-    entry.handle = handle
 
     this.elementEntries.set(options.element, entry)
     if (this.elementEntries.size === 1) {
@@ -345,30 +323,35 @@ export class ForesightManager {
     }
   }
 
-  private isCurrent(entry: ForesightElementInternal): boolean {
-    return this.elementEntries.get(entry.element) === entry
+  private isOwner(entry: ForesightElementInternal, owner: object): boolean {
+    return this.elementEntries.get(entry.element) === entry && entry.owner === owner
   }
 
   private createBinding(entry: ForesightElementInternal): ElementBinding {
-    return {
+    const binding: ElementBinding = {
       unregister: () => {
-        if (this.isCurrent(entry)) {
+        if (this.isOwner(entry, binding)) {
           this.unregisterElement(entry.element)
         }
       },
       setOptions: options => {
-        if (this.isCurrent(entry)) {
+        if (this.isOwner(entry, binding)) {
           this.setElementOptions(entry, options)
         }
       },
       subscribe: this.makeSubscribe(entry, "subscribers"),
-      getSnapshot: () => entry.state,
+      getSnapshot: () => (this.isOwner(entry, binding) ? entry.state : UNREGISTERED_SNAPSHOT),
     }
+
+    entry.owner = binding
+
+    return binding
   }
 
   /**
-   * Enables or disables prediction for a registered element without replacing
-   * its other options. No-op if the element is not registered.
+   * @internal Enables or disables prediction for a registered element without
+   * replacing its other options (used by DevTools; framework adapters overwrite
+   * this on their next `setOptions` sync). No-op if the element is not registered.
    */
   public setElementEnabled(element: ForesightElement, enabled: boolean): void {
     const entry = this.elementEntries.get(element)
@@ -380,52 +363,36 @@ export class ForesightManager {
   }
 
   private setElementOptions(entry: ForesightElementInternal, options: ForesightOptions): void {
-    this.patchElementOptions(
-      entry,
-      resolveElementOptions(
-        { ...options, element: entry.element },
-        this._globalSettings.defaultHitSlop
-      )
+    const resolved = resolveElementOptions(
+      { ...options, element: entry.element },
+      this._globalSettings.defaultHitSlop
     )
-  }
 
-  private patchElementOptions(
-    entry: ForesightElementInternal,
-    options: Partial<ForesightOptions>
-  ): ForesightElementState {
-    if (options.callback) {
-      entry.callback = options.callback
-    }
+    entry.callback = resolved.callback
 
     const current = entry.state
 
-    // Keep the current hitSlop reference when it is omitted or content-equal,
-    // so updateElementState sees no change; otherwise remeasure and re-expand.
+    // Keep the current hitSlop reference when it is content-equal so
+    // updateElementState sees no change; otherwise remeasure and re-expand.
     // Bounds are updated BEFORE state so state subscribers read fresh geometry.
     let hitSlop = current.hitSlop
-    if (options.hitSlop !== undefined) {
-      const normalized = normalizeHitSlop(options.hitSlop)
-      if (!areRectsEqual(normalized, hitSlop)) {
-        hitSlop = normalized
-        const originalRect = entry.element.getBoundingClientRect()
-        this.updateElementBounds(entry, {
-          originalRect,
-          expandedRect: getExpandedRect(originalRect, hitSlop),
-        })
-      }
+    if (!areRectsEqual(resolved.hitSlop, hitSlop)) {
+      hitSlop = resolved.hitSlop
+      const originalRect = entry.element.getBoundingClientRect()
+      this.updateElementBounds(entry, {
+        originalRect,
+        expandedRect: getExpandedRect(originalRect, hitSlop),
+      })
     }
 
-    const meta =
-      options.meta !== undefined && !isDeepEqual(options.meta, current.meta)
-        ? options.meta
-        : current.meta
+    const meta = !isDeepEqual(resolved.meta, current.meta) ? resolved.meta : current.meta
 
-    return this.updateElementState(entry, {
-      name: options.name || current.name,
+    this.updateElementState(entry, {
+      name: resolved.name,
       meta,
-      reactivateAfter: options.reactivateAfter ?? current.reactivateAfter,
+      reactivateAfter: resolved.reactivateAfter,
       hitSlop,
-      isEnabled: options.enabled ?? current.isEnabled,
+      isEnabled: resolved.enabled,
     })
   }
 
@@ -588,6 +555,7 @@ export class ForesightManager {
     }
 
     this.elementEntries.delete(element)
+    this.imperativeRegistrations.delete(element)
     if (this.elementEntries.size === 0) {
       this.stopDomObserver()
     }

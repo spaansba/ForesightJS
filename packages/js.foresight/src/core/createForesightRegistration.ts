@@ -1,9 +1,5 @@
 import { UNREGISTERED_SNAPSHOT } from "../helpers/createInitialState"
-import {
-  ForesightManager,
-  bindElementToManager,
-  type ElementBinding,
-} from "../managers/ForesightManager"
+import { ForesightManager, type ElementBinding } from "../managers/ForesightManager"
 import type {
   ForesightCallback,
   ForesightElement,
@@ -109,14 +105,11 @@ export const createForesightRegistration = (
 
     binding = {
       element: next,
-      registration: bindElementToManager(
-        {
-          ...currentOptions,
-          element: next,
-          callback: forwardCallback,
-        },
-        handle
-      ),
+      registration: ForesightManager.instance.bindElement({
+        ...currentOptions,
+        element: next,
+        callback: forwardCallback,
+      }),
       unsubscribe: null,
     }
 
