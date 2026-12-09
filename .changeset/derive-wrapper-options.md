@@ -1,5 +1,4 @@
 ---
-"@foresightjs/vue": patch
 "@foresightjs/angular": patch
 "@foresightjs/astro": patch
 ---

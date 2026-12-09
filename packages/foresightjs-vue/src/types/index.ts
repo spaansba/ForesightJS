@@ -1,5 +1,11 @@
 import type { Component, ComponentPublicInstance, MaybeRefOrGetter, ToRefs } from "vue"
-import type { ForesightElementState, ForesightOptions } from "js.foresight"
+import type {
+  ForesightCallback,
+  ForesightElementState,
+  ForesightMeta,
+  ForesightOptions,
+  HitSlop,
+} from "js.foresight"
 
 export type MaybeElement = Element | ComponentPublicInstance | null | undefined
 
@@ -34,9 +40,15 @@ export type ForesightSlotProps = Readonly<ForesightElementState> & {
  * Props for the `Foresight` component. Shared by the component's `defineProps`
  * and its public type, so the prop shape has a single source of truth.
  */
-export interface ForesightProps extends ForesightComponentOptions {
+export interface ForesightProps {
   /** Render this tag or component itself instead of using the render-prop form. */
   as?: string | Component
+  callback: ForesightCallback
+  foresightName?: string
+  hitSlop?: HitSlop
+  meta?: ForesightMeta
+  reactivateAfter?: number
+  enabled?: boolean
 }
 
 /** @deprecated Use {@link ForesightOptions} instead. */
