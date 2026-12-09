@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
-[data-status="running"] {
+[data-foresight-status="running"] {
   outline: 2px solid var(--color-amber-500);
   outline-offset: 2px;
   animation: foresight-pulse 0.8s ease-in-out infinite;
 }
 
-[data-status="succeeded"] {
+[data-foresight-status="succeeded"] {
   outline: 2px solid var(--color-green-500);
   outline-offset: 2px;
 }
 
-[data-status="failed"] {
+[data-foresight-status="failed"] {
   outline: 2px solid var(--color-red-500);
   outline-offset: 2px;
 }
