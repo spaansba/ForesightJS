@@ -1,11 +1,11 @@
 import { Directive, ElementRef, OnDestroy, computed, inject, signal } from "@angular/core"
 import { UNREGISTERED_SNAPSHOT } from "js.foresight"
 import { ForesightService } from "../services/ForesightService"
-import type { ForesightOptions, ForesightRegistration, ForesightStateSignal } from "../types"
+import type { ForesightOptions, ForesightResult, ForesightStateSignal } from "../types"
 
 @Directive()
 export abstract class ForesightBase implements OnDestroy {
-  private readonly registration = signal<ForesightRegistration | null>(null)
+  private readonly registration = signal<ForesightResult | null>(null)
 
   readonly state: ForesightStateSignal = computed(
     () => this.registration()?.state() ?? UNREGISTERED_SNAPSHOT

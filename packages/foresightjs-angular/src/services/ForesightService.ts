@@ -8,14 +8,14 @@ import {
   type ForesightEvent,
   type ForesightEventMap,
 } from "js.foresight"
-import type { ForesightOptions, ForesightRegistration } from "../types"
+import type { ForesightOptions, ForesightResult } from "../types"
 
 @Injectable({ providedIn: "root" })
 export class ForesightService {
   private readonly zone = inject(NgZone)
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID))
 
-  register(element: Element, options: ForesightOptions): ForesightRegistration {
+  register(element: Element, options: ForesightOptions): ForesightResult {
     if (!this.isBrowser) {
       return {
         state: signal(UNREGISTERED_SNAPSHOT).asReadonly(),

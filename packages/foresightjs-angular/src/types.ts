@@ -7,7 +7,7 @@ export type ForesightDirectiveValue = ForesightOptions | ForesightCallback | nul
 
 export type ForesightStateSignal = Signal<Readonly<ForesightElementState>>
 
-export type ForesightRegistration = {
+export type ForesightResult = {
   readonly state: ForesightStateSignal
   setOptions: (options: ForesightOptions) => void
   unregister: () => void

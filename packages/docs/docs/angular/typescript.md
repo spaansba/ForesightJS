@@ -18,13 +18,13 @@ import TypeScriptTypes from "../\_partials/\_typescript.mdx"
 `@foresightjs/angular` exports its binding types and common core types such as `ForesightElementState`, `ForesightCallback`, and `ForesightOptions`:
 
 ```ts
-import type { ForesightOptions, ForesightRegistration } from "@foresightjs/angular"
+import type { ForesightOptions, ForesightResult } from "@foresightjs/angular"
 ```
 
 Other core types come from `js.foresight` directly:
 
 ```ts
-import type { ElementBounds, ForesightManagerData } from "js.foresight"
+import type { ElementBounds, ForesightRegistration, ForesightManagerData } from "js.foresight"
 ```
 
 Angular prediction state is exposed as signals:
