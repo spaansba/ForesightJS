@@ -14,10 +14,10 @@ import TypeScriptTypes from "../\_partials/\_typescript.mdx"
 
 # TypeScript
 
-`@foresightjs/react` exports its binding types and common core types such as `ForesightElementState`, `ForesightCallback`, and `ForesightRegisterOptionsWithoutElement`:
+`@foresightjs/react` exports its binding types and common core types such as `ForesightElementState`, `ForesightCallback`, and `ForesightOptions`:
 
 ```tsx
-import type { ForesightRegisterOptionsWithoutElement } from "@foresightjs/react"
+import type { ForesightOptions } from "@foresightjs/react"
 ```
 
 Other core types come from `js.foresight` directly:

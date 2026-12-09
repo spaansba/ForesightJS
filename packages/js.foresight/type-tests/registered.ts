@@ -4,7 +4,7 @@ import {
   type ForesightElementState,
   type ForesightEventMap,
   type ForesightMeta,
-  type ForesightRegisterOptionsWithoutElement,
+  type ForesightOptions,
 } from "js.foresight"
 import {
   useForesight as useReactForesight,
@@ -35,7 +35,7 @@ declare module "js.foresight" {
 
 expectTypeOf<ForesightMeta>().toEqualTypeOf<AppMeta>()
 expectTypeOf<ForesightElementState["meta"]>().toEqualTypeOf<AppMeta>()
-expectTypeOf<ForesightRegisterOptionsWithoutElement["meta"]>().toEqualTypeOf<AppMeta | undefined>()
+expectTypeOf<ForesightOptions["meta"]>().toEqualTypeOf<AppMeta | undefined>()
 expectTypeOf<{ href: number }>().not.toExtend<ForesightMeta>()
 expectTypeOf<{ other: string }>().not.toExtend<ForesightMeta>()
 

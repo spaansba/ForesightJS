@@ -15,7 +15,7 @@ import TypeScriptTypes from "../\_partials/\_typescript.mdx"
 
 # TypeScript
 
-`@foresightjs/svelte` exports its binding types (`ForesightOptions`, `ForesightOptionsInput`, `ForesightResult`) and common core types such as `ForesightElementState`, `ForesightCallback`, and `ForesightRegisterOptionsWithoutElement`:
+`@foresightjs/svelte` exports its binding types (`ForesightOptions`, `ForesightOptionsInput`, `ForesightResult`) and common core types such as `ForesightElementState` and `ForesightCallback`:
 
 ```ts
 import type { ForesightOptions, ForesightResult } from "@foresightjs/svelte"

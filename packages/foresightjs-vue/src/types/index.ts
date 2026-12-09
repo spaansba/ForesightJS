@@ -3,7 +3,7 @@ import type {
   ForesightCallback,
   ForesightElementState,
   ForesightMeta,
-  ForesightRegisterOptionsWithoutElement,
+  ForesightOptions,
   HitSlop,
 } from "js.foresight"
 
@@ -11,7 +11,7 @@ export type MaybeElement = Element | ComponentPublicInstance | null | undefined
 
 export type MaybeElementRef = MaybeRefOrGetter<MaybeElement>
 
-export type ForesightOptions = ForesightRegisterOptionsWithoutElement
+export type { ForesightOptions }
 
 export type ForesightResult = ToRefs<Readonly<ForesightElementState>> & {
   /** Template ref function - bind to an element with `:ref="elementRef"`. */

@@ -1,12 +1,12 @@
 "use client"
 
-import { useForesight, type ForesightRegisterOptionsWithoutElement } from "@foresightjs/react"
+import { useForesight, type ForesightOptions } from "@foresightjs/react"
 import Link, { type LinkProps } from "next/link"
 import { formatUrl } from "next/dist/shared/lib/router/utils/format-url"
 import { useRouter } from "next/navigation"
 
 interface ForesightLinkProps
-  extends Omit<LinkProps, "prefetch">, Omit<ForesightRegisterOptionsWithoutElement, "callback"> {
+  extends Omit<LinkProps, "prefetch">, Omit<ForesightOptions, "callback"> {
   children: React.ReactNode
   className?: string
   onPrefetch?: (href: string | undefined) => void

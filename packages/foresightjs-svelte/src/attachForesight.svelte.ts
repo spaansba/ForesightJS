@@ -1,21 +1,30 @@
 import { untrack } from "svelte"
-import { ForesightManager, type ForesightRegisterResult } from "js.foresight"
+import type { ForesightHandle } from "js.foresight"
 import type { ForesightOptionsInput } from "./types.js"
 
 export const attachForesight = (
+  handle: ForesightHandle,
   element: Element,
   options: ForesightOptionsInput
-): ForesightRegisterResult => {
+): void => {
   const getOptions = typeof options === "function" ? options : () => options
-  const registration = untrack(() =>
-    ForesightManager.instance.register({ ...getOptions(), element })
-  )
+
+  untrack(() => {
+    handle.setOptions(getOptions())
+    handle.attach(element)
+  })
+
+  let initialized = false
 
   $effect.pre(() => {
     const next = getOptions()
 
-    untrack(() => registration.setOptions(next))
-  })
+    if (!initialized) {
+      initialized = true
 
-  return registration
+      return
+    }
+
+    untrack(() => handle.setOptions(next))
+  })
 }

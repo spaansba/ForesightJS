@@ -2,12 +2,12 @@ import type {
   ForesightCallback,
   ForesightElementState,
   ForesightMeta,
-  ForesightRegisterOptionsWithoutElement,
+  ForesightOptions,
   HitSlop,
 } from "js.foresight"
 import type { Signal } from "@angular/core"
 
-export type ForesightOptions = ForesightRegisterOptionsWithoutElement
+export type { ForesightOptions }
 
 export type ForesightDirectiveValue = ForesightOptions | ForesightCallback | null | undefined
 

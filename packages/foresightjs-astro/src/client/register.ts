@@ -1,5 +1,5 @@
 import { ForesightManager } from "js.foresight"
-import type { ForesightRegisterOptionsWithoutElement, ForesightRegisterResult } from "js.foresight"
+import type { ForesightOptions, ForesightRegisterResult } from "js.foresight"
 
 /**
  * Escape hatch for options that can't be expressed as data attributes
@@ -8,7 +8,7 @@ import type { ForesightRegisterOptionsWithoutElement, ForesightRegisterResult } 
  */
 export const registerForesight = (
   target: string | Element,
-  options: ForesightRegisterOptionsWithoutElement
+  options: ForesightOptions
 ): ForesightRegisterResult[] => {
   const elements =
     typeof target === "string" ? Array.from(document.querySelectorAll(target)) : [target]

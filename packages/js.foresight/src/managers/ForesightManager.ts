@@ -1,9 +1,10 @@
 import { DerivedMapView } from "../helpers/DerivedMapView"
 import { areRectsEqual, getExpandedRect, normalizeHitSlop } from "../helpers/rectAndHitSlop"
+import { isDeepEqual } from "../helpers/isDeepEqual"
 import { hasConnectionLimitations, userUsesTouchDevice } from "../helpers/shouldRegister"
 import {
+  UNREGISTERED_SNAPSHOT,
   createElementInternal,
-  createUnregisteredSnapshot,
   resolveElementOptions,
 } from "../helpers/createInitialState"
 import { applyDataAttributes, removeDataAttributes } from "../helpers/dataAttributes"
@@ -32,7 +33,7 @@ import type {
   ForesightManagerSettings,
   ForesightRegisterNodeListOptions,
   ForesightRegisterOptions,
-  ForesightRegisterOptionsWithoutElement,
+  ForesightOptions,
   ForesightRegisterResult,
   UpdateForsightManagerSettings,
 } from "../types/types"
@@ -40,8 +41,6 @@ import type { Predictor, PredictorContext } from "../predictors/types"
 import { startDesktopPredictor } from "../predictors/DesktopPredictor"
 import { startViewportPredictor } from "../predictors/ViewportPredictor"
 import { startTouchStartPredictor } from "../predictors/TouchStartPredictor"
-
-const UNREGISTERED_STATE = createUnregisteredSnapshot()
 
 const startPredictor = (
   strategy: CurrentDeviceStrategy,
@@ -256,7 +255,7 @@ export class ForesightManager {
     }
 
     this.unmeasuredElements.add(entry)
-    this.applyStateEffects(entry, UNREGISTERED_STATE, entry.state)
+    this.applyStateEffects(entry, UNREGISTERED_SNAPSHOT, entry.state)
 
     this.eventEmitter.emit({
       type: "elementRegistered",
@@ -325,7 +324,7 @@ export class ForesightManager {
    */
   public updateElementOptions(
     element: ForesightElement,
-    options: Partial<ForesightRegisterOptionsWithoutElement>
+    options: Partial<ForesightOptions>
   ): ForesightElementState {
     const entry = this.elementEntries.get(element)
     if (!entry) {
@@ -335,10 +334,7 @@ export class ForesightManager {
     return this.patchElementOptions(entry, options)
   }
 
-  private setElementOptions(
-    entry: ForesightElementInternal,
-    options: ForesightRegisterOptionsWithoutElement
-  ): void {
+  private setElementOptions(entry: ForesightElementInternal, options: ForesightOptions): void {
     this.patchElementOptions(
       entry,
       resolveElementOptions(
@@ -350,7 +346,7 @@ export class ForesightManager {
 
   private patchElementOptions(
     entry: ForesightElementInternal,
-    options: Partial<ForesightRegisterOptionsWithoutElement>
+    options: Partial<ForesightOptions>
   ): ForesightElementState {
     if (options.callback) {
       entry.callback = options.callback
@@ -374,9 +370,14 @@ export class ForesightManager {
       }
     }
 
+    const meta =
+      options.meta !== undefined && !isDeepEqual(options.meta, current.meta)
+        ? options.meta
+        : current.meta
+
     return this.updateElementState(entry, {
       name: options.name || current.name,
-      meta: options.meta ?? current.meta,
+      meta,
       reactivateAfter: options.reactivateAfter ?? current.reactivateAfter,
       hitSlop,
       isEnabled: options.enabled ?? current.isEnabled,

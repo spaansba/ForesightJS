@@ -15,7 +15,7 @@ beforeEach(() => {
   unregisterSpy.mockClear()
   mockState.listeners = []
   mockState.lastCallbackWrapper = null
-  mockState.currentSnapshot = createUnregisteredSnapshot()
+  mockState.currentSnapshot = null
 })
 
 describe("ForesightComponent", () => {
@@ -51,7 +51,11 @@ describe("ForesightComponent", () => {
     component.callback = vi.fn()
     component.ngOnChanges()
 
-    mockState.currentSnapshot = { ...createUnregisteredSnapshot(), status: "succeeded" }
+    mockState.currentSnapshot = {
+      ...createUnregisteredSnapshot(),
+      isRegistered: true,
+      status: "succeeded",
+    }
     mockState.listeners.forEach(listener => listener())
     expect(component.state().status).toBe("succeeded")
 
