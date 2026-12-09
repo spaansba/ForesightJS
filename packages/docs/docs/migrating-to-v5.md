@@ -35,7 +35,7 @@ npm install js.foresight@5 js.foresight-devtools@5
 npm install @foresightjs/react@5 js.foresight@5
 ```
 
-The hook and component API is unchanged, but the reactive state follows the new core state below: `isPredicted` and `isCallbackRunning` are gone in favor of `status`, and `registerCount` and `isLimitedConnection` are removed.
+The hook and component API is unchanged, but the reactive state follows the new core state below: `isPredicted` and `isCallbackRunning` are gone in favor of `status`, and `registerCount` and `isLimitedConnection` are removed. The deprecated `UseForesightOptions` and `UseForesightResult` type aliases are removed: use `ForesightOptions` and `ForesightResult` instead.
 
 ```diff
 - const { elementRef, isPredicted, isCallbackRunning } = useForesight({ callback })
@@ -51,7 +51,7 @@ The hook and component API is unchanged, but the reactive state follows the new 
 npm install @foresightjs/vue@5 js.foresight@5
 ```
 
-The directive, composable and component API is unchanged, but the reactive state follows the new core state below: `isPredicted` and `isCallbackRunning` are gone in favor of `status`, and `registerCount` and `isLimitedConnection` are removed.
+The directive, composable and component API is unchanged, but the reactive state follows the new core state below: `isPredicted` and `isCallbackRunning` are gone in favor of `status`, and `registerCount` and `isLimitedConnection` are removed. The deprecated `UseForesightOptions` and `UseForesightReturn` type aliases are removed: use `ForesightOptions` and `ForesightResult` instead.
 
 ```diff
 - const { elementRef, isPredicted, isCallbackRunning } = useForesight({ callback })
@@ -75,7 +75,7 @@ npm install @foresightjs/svelte@5 js.foresight@5
 npm install @foresightjs/angular@5 js.foresight@5
 ```
 
-The directive, component and service API is unchanged, but the state they expose follows the new core state below: `isPredicted` and `isCallbackRunning` are gone in favor of `status`. `@angular/common` is now a peer dependency, which every Angular app already has.
+The directive and component APIs are unchanged, but the state they expose follows the new core state below: `isPredicted` and `isCallbackRunning` are gone in favor of `status`. On `ForesightService.register()`, the return type `ForesightRegistration` is renamed to `ForesightResult`, `update()` is renamed to `setOptions()`, and `getSnapshot()` is removed (read `result.state()` instead). `@angular/common` is now a peer dependency, which every Angular app already has.
 
 </TabItem>
 <TabItem value="astro" label="Astro">
@@ -84,7 +84,7 @@ The directive, component and service API is unchanged, but the state they expose
 npm install @foresightjs/astro@5 js.foresight@5 js.foresight-devtools@5
 ```
 
-The integration options are unchanged. Remove `positionHistorySize` and `enableManagerLogging` if you pass them as global settings, and update any CSS that targets `data-predicted` or `data-callback-running`, see below.
+The integration options are unchanged. `registerForesight()` now returns `ForesightRegistration[]` instead of `ForesightRegisterResult[]`. Remove `positionHistorySize` and `enableManagerLogging` if you pass them as global settings, and update any CSS that targets `data-predicted` or `data-callback-running`, see below.
 
 </TabItem>
 </Tabs>
