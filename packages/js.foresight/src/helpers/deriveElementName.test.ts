@@ -12,7 +12,8 @@ describe("deriveElementName", () => {
     [`<a href="/pricing">  Pricing\n </a>`, `a "Pricing"`],
     [`<button aria-label="Close" id="x">×</button>`, `button "Close"`],
     [`<button id="checkout"></button>`, "button#checkout"],
-    [`<div></div>`, "div"],
+    [`<a href="/shoe"><img alt="Shoe"></a>`, `a[href="/shoe"]`],
+    [`<div></div>`, "unnamed"],
     [`<a>${"a".repeat(40)}</a>`, `a "${"a".repeat(30)}"`],
   ])("%s -> %s", (html, expected) => {
     expect(deriveElementName(el(html))).toBe(expected)

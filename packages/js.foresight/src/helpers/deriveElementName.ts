@@ -9,5 +9,10 @@ export const deriveElementName = (element: Element): string => {
     return `${tag} "${label}"`
   }
 
-  return element.id ? `${tag}#${element.id}` : tag
+  if (element.id) {
+    return `${tag}#${element.id}`
+  }
+
+  const href = element.getAttribute("href")
+  return href ? `${tag}[href="${href}"]` : "unnamed"
 }
