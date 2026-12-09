@@ -59,11 +59,10 @@ type ForesightElementState = {
 
 ### ForesightRegistration
 
-Returned by `ForesightManager.instance.register()` and `createForesightRegistration(options)`.
+Returned by `ForesightManager.instance.register()`.
 
 ```TS
 type ForesightRegistration = {
-  register: (element: ForesightElement | null | undefined) => void
   unregister: (element?: ForesightElement) => void
   setOptions: (
     options:
@@ -141,4 +140,4 @@ type ForesightButtonProps = {
 
 ## Building a Framework Wrapper
 
-`createForesightRegistration(options)` creates an SSR-safe [`ForesightRegistration`](#foresightregistration) before a DOM element mounts, and `UNREGISTERED_SNAPSHOT` provides the shared snapshot while unregistered. Most apps should use a framework package or `ForesightManager.instance.register()` directly.
+`createForesightRegistration(options)` creates an SSR-safe `BindableForesightRegistration` (`ForesightRegistration` + `register(element)`) before a DOM element mounts, and `UNREGISTERED_SNAPSHOT` provides the shared snapshot while unregistered. Most apps should use a framework package or `ForesightManager.instance.register()` directly.

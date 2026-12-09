@@ -248,8 +248,8 @@ export class ForesightManager {
       return existing
     }
 
-    const registration = createForesightRegistration(rest)
-    registration.register(element)
+    const { register, ...registration } = createForesightRegistration(rest)
+    register(element)
     this.imperativeRegistrations.set(element, registration)
 
     return registration

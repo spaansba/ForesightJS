@@ -104,19 +104,10 @@ export type ForesightElementState = {
 export type ElementStatus = "idle" | "running" | "succeeded" | "failed"
 
 /**
- * Registration created by {@link createForesightRegistration} or returned by
- * {@link ForesightManager.register}. Can be constructed before a DOM element
- * exists, registered/unregistered across element swaps, and subscribed to for
- * its entire lifetime.
+ * Registration returned by {@link ForesightManager.register}. Provides control
+ * methods and a subscribable state snapshot for the registered element.
  */
 export type ForesightRegistration = {
-  /**
-   * Registers the handle on a DOM element with ForesightManager.
-   * Passing `null` or `undefined` unregisters the current element.
-   * Swapping to a different element unregisters the previous one first.
-   * Calling with the already-registered element is a no-op.
-   */
-  register: (element: ForesightElement | null | undefined) => void
   /**
    * Unregisters the current element from ForesightManager and resets the
    * snapshot to unregistered. No-op when already unregistered.
@@ -137,9 +128,8 @@ export type ForesightRegistration = {
    */
   reactivate: () => void
   /**
-   * Subscribes to logical state changes across the handle's lifetime, including
-   * `register()` / `unregister()` transitions and element swaps. Never fires
-   * for geometry-only changes (scroll/resize), use
+   * Subscribes to logical state changes across the registration's lifetime.
+   * Never fires for geometry-only changes (scroll/resize), use
    * `ForesightManager.subscribeToElementBounds` for those.
    * Returns an unsubscribe function.
    */
@@ -149,6 +139,20 @@ export type ForesightRegistration = {
    * snapshot while unregistered. Safe to call during SSR.
    */
   getSnapshot: () => ForesightElementState
+}
+
+/**
+ * Registration created by {@link createForesightRegistration} before a DOM
+ * element mounts. Adds `register(element)` to bind or swap elements.
+ */
+export type BindableForesightRegistration = ForesightRegistration & {
+  /**
+   * Registers this instance on a DOM element with ForesightManager.
+   * Passing `null` or `undefined` unregisters the current element.
+   * Swapping to a different element unregisters the previous one first.
+   * Calling with the already-registered element is a no-op.
+   */
+  register: (element: ForesightElement | null | undefined) => void
 }
 
 /**

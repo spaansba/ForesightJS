@@ -324,7 +324,6 @@ describe("createForesightRegistration", () => {
 
   it("does not hand out a component-owned registration from imperative manager.register()", () => {
     const el1 = makeButton("first")
-    const el2 = makeButton("second")
     const comp = createForesightRegistration({ callback: vi.fn(), name: "comp" })
     comp.register(el1)
 
@@ -335,11 +334,11 @@ describe("createForesightRegistration", () => {
     })
 
     expect(imp).not.toBe(comp)
+    expect("register" in imp).toBe(false)
     expect(comp.getSnapshot()).toBe(UNREGISTERED_SNAPSHOT)
 
-    imp.register(el2)
+    imp.unregister()
     expect(ForesightManager.instance.registeredElements.has(el1)).toBe(false)
-    expect(ForesightManager.instance.registeredElements.get(el2)?.name).toBe("imp")
     // Re-registering comp restores its own stored options untouched
     comp.register(el1)
     expect(ForesightManager.instance.registeredElements.get(el1)?.name).toBe("comp")

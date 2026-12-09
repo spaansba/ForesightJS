@@ -1,10 +1,10 @@
 import { UNREGISTERED_SNAPSHOT } from "../helpers/createInitialState"
 import { ForesightManager, type ElementBinding } from "../managers/ForesightManager"
 import type {
+  BindableForesightRegistration,
   ForesightCallback,
   ForesightElement,
   ForesightElementState,
-  ForesightRegistration,
   ForesightOptions,
 } from "../types/types"
 
@@ -21,7 +21,7 @@ type Binding = {
  */
 export const createForesightRegistration = (
   initialOptions: ForesightOptions
-): ForesightRegistration => {
+): BindableForesightRegistration => {
   let currentOptions = { ...initialOptions }
   let binding: Binding | null = null
   const subscribers = new Set<() => void>()
@@ -127,7 +127,7 @@ export const createForesightRegistration = (
     unbind(active, true)
   }
 
-  const setOptions: ForesightRegistration["setOptions"] = nextOptions => {
+  const setOptions: BindableForesightRegistration["setOptions"] = nextOptions => {
     const resolved = typeof nextOptions === "function" ? nextOptions(currentOptions) : nextOptions
 
     currentOptions = { ...resolved }
@@ -155,7 +155,7 @@ export const createForesightRegistration = (
   const getSnapshot = (): ForesightElementState =>
     getBinding()?.registration.getSnapshot() ?? UNREGISTERED_SNAPSHOT
 
-  const handle: ForesightRegistration = {
+  return {
     register,
     unregister,
     setOptions,
@@ -163,6 +163,4 @@ export const createForesightRegistration = (
     subscribe,
     getSnapshot,
   }
-
-  return handle
 }
