@@ -15,9 +15,8 @@ export type ForesightStateSignal = Signal<Readonly<ForesightElementState>>
 
 export type ForesightRegistration = {
   readonly state: ForesightStateSignal
-  update: (options: ForesightOptions) => void
+  setOptions: (options: ForesightOptions) => void
   unregister: () => void
-  getSnapshot: () => ForesightElementState
 }
 
 export type ForesightDirectiveInputs = {
