@@ -36,6 +36,7 @@ import type {
   ForesightRegisterNodeListOptions,
   ForesightRegisterOptions,
   ForesightOptions,
+  HitSlop,
   UpdateForsightManagerSettings,
 } from "../types/types"
 import type { Predictor, PredictorContext } from "../predictors/types"
@@ -371,21 +372,10 @@ export class ForesightManager {
     )
 
     entry.callback = resolved.callback
+    entry.usesDefaultHitSlop = options.hitSlop === undefined
 
     const current = entry.state
-
-    // Keep the current hitSlop reference when it is content-equal so
-    // updateElementState sees no change; otherwise remeasure and re-expand.
-    // Bounds are updated BEFORE state so state subscribers read fresh geometry.
-    let hitSlop = current.hitSlop
-    if (!areRectsEqual(resolved.hitSlop, hitSlop)) {
-      hitSlop = resolved.hitSlop
-      const originalRect = entry.element.getBoundingClientRect()
-      this.updateElementBounds(entry, {
-        originalRect,
-        expandedRect: getExpandedRect(originalRect, hitSlop),
-      })
-    }
+    const hitSlop = this.applyHitSlop(entry, resolved.hitSlop)
 
     const meta = !isDeepEqual(resolved.meta, current.meta) ? resolved.meta : current.meta
 
@@ -396,6 +386,29 @@ export class ForesightManager {
       hitSlop,
       isEnabled: resolved.enabled,
     })
+  }
+
+  /**
+   * Keeps the current hitSlop reference when it is content-equal so
+   * updateElementState sees no change, otherwise remeasures and re-expands.
+   * Returns the hitSlop to patch into state. Bounds are updated BEFORE state
+   * so state subscribers read fresh geometry.
+   */
+  private applyHitSlop(
+    entry: ForesightElementInternal,
+    hitSlop: Exclude<HitSlop, number>
+  ): Exclude<HitSlop, number> {
+    if (areRectsEqual(hitSlop, entry.state.hitSlop)) {
+      return entry.state.hitSlop
+    }
+
+    const originalRect = entry.element.getBoundingClientRect()
+    this.updateElementBounds(entry, {
+      originalRect,
+      expandedRect: getExpandedRect(originalRect, hitSlop),
+    })
+
+    return hitSlop
   }
 
   /**
@@ -790,7 +803,11 @@ export class ForesightManager {
           }
           break
         case "defaultHitSlop":
-          this.forceUpdateAllElementBounds()
+          for (const entry of this.elementEntries.values()) {
+            if (entry.usesDefaultHitSlop) {
+              this.updateElementState(entry, { hitSlop: this.applyHitSlop(entry, change.newValue) })
+            }
+          }
           break
         case "minimumConnectionType":
           this.refreshConnection()
@@ -811,19 +828,5 @@ export class ForesightManager {
       managerData: this.getSnapshot(),
       updatedSettings: changedSettings,
     })
-  }
-
-  private forceUpdateAllElementBounds(): void {
-    for (const entry of this.elementEntries.values()) {
-      if (!entry.state.isIntersectingWithViewport) {
-        continue
-      }
-
-      const originalRect = entry.element.getBoundingClientRect()
-      this.updateElementBounds(entry, {
-        originalRect,
-        expandedRect: getExpandedRect(originalRect, entry.state.hitSlop),
-      })
-    }
   }
 }

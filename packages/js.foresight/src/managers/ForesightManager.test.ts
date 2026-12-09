@@ -682,6 +682,25 @@ describe("ForesightManager", () => {
         bottom: 50,
       })
     })
+    it("applies a new defaultHitSlop to elements without their own hitSlop", () => {
+      const manager = ForesightManager.instance
+      const followsDefault = manager.register({ element: createElement("a"), callback: vi.fn() })
+      const explicit = manager.register({
+        element: createElement("b"),
+        callback: vi.fn(),
+        hitSlop: 10,
+      })
+
+      manager.setSettings({ defaultHitSlop: 77 })
+
+      expect(followsDefault.getSnapshot().hitSlop).toEqual({
+        top: 77,
+        left: 77,
+        right: 77,
+        bottom: 77,
+      })
+      expect(explicit.getSnapshot().hitSlop.top).toBe(10)
+    })
   })
 
   describe("Predictor lifecycle", () => {

@@ -95,6 +95,7 @@ export const createElementInternal = (
     },
     element,
     callback,
+    usesDefaultHitSlop: options.hitSlop === undefined,
     reactivateTimeoutId: undefined,
     subscribers: undefined,
     boundsSubscribers: undefined,
