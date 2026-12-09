@@ -34,10 +34,10 @@ The integration only handles link prefetching. For everything else (custom callb
 It is a thin wrapper over `ForesightManager.instance.register` that accepts a CSS selector or an element:
 
 ```ts
-registerForesight(target: string | Element, options: ForesightOptions): ForesightHandle[]
+registerForesight(target: string | Element, options: ForesightOptions): ForesightRegistration[]
 ```
 
-A selector registers every matching element with the same options. The options are the regular [registration options](./configuration/registration-options.md), `callback` is the only required field. Each returned [`ForesightHandle`](./configuration/registration-options.md#registration-return-value) exposes `register`, `unregister`, `setOptions`, `reactivate`, `subscribe`, and `getSnapshot`.
+A selector registers every matching element with the same options. The options are the regular [registration options](./configuration/registration-options.md), `callback` is the only required field. Each returned [`ForesightRegistration`](./configuration/registration-options.md#registration-return-value) exposes `register`, `unregister`, `setOptions`, `reactivate`, `subscribe`, and `getSnapshot`.
 
 :::note
 Elements registered this way are not managed by the integration, so unlike links they are not automatically re-registered after view transitions. Re-run your script on `astro:page-load` if the element is part of a page that gets swapped.

@@ -175,19 +175,19 @@ ForesightManager.instance.register({
 
 ## Registration Return Value
 
-The `register()` method returns the element's `ForesightHandle`: `register(element)`, `unregister(element?)`, `setOptions(options)`, `reactivate()`, `subscribe(listener)`, and `getSnapshot()`. Registering the same element again returns the same handle. When a single element is passed, it returns a `ForesightHandle`. When a `NodeList` is passed, it returns `ForesightHandle[]`.
+The `register()` method returns the element's `ForesightRegistration`: `register(element)`, `unregister(element?)`, `setOptions(options)`, `reactivate()`, `subscribe(listener)`, and `getSnapshot()`. Registering the same element again returns the same handle. When a single element is passed, it returns a `ForesightRegistration`. When a `NodeList` is passed, it returns `ForesightRegistration[]`.
 
-**TypeScript Type:** `ForesightHandle` or `ForesightHandle[]`
+**TypeScript Type:** `ForesightRegistration` or `ForesightRegistration[]`
 
 ```javascript
-// Single element returns ForesightHandle
+// Single element returns ForesightRegistration
 const { unregister, setOptions, reactivate, subscribe, getSnapshot } =
   ForesightManager.instance.register({
     element: myElement,
     callback: () => {},
   })
 
-// NodeList returns ForesightHandle[]
+// NodeList returns ForesightRegistration[]
 const handles = ForesightManager.instance.register({
   element: document.querySelectorAll(".my-elements"),
   callback: () => {},

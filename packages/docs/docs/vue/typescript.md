@@ -24,7 +24,7 @@ import type { ForesightOptions } from "@foresightjs/vue"
 Other core types come from `js.foresight` directly:
 
 ```ts
-import type { ElementBounds, ForesightHandle, ForesightManagerData } from "js.foresight"
+import type { ElementBounds, ForesightRegistration, ForesightManagerData } from "js.foresight"
 ```
 
 <TypeScriptTypes />

@@ -8,7 +8,7 @@ import type {
   ForesightCallback,
   ForesightElement,
   ForesightElementState,
-  ForesightHandle,
+  ForesightRegistration,
   ForesightOptions,
 } from "../types/types"
 
@@ -19,11 +19,13 @@ type Binding = {
 }
 
 /**
- * Creates a ForesightJS handle that can exist before a DOM element mounts and
- * survive element swaps. Safe to construct during SSR (never touches
+ * Creates a ForesightJS registration that can exist before a DOM element mounts
+ * and survive element swaps. Safe to construct during SSR (never touches
  * `ForesightManager.instance` or the DOM until `register(element)` is called).
  */
-export const createForesightHandle = (initialOptions: ForesightOptions): ForesightHandle => {
+export const createForesightRegistration = (
+  initialOptions: ForesightOptions
+): ForesightRegistration => {
   let currentOptions = { ...initialOptions }
   let binding: Binding | null = null
   const subscribers = new Set<() => void>()
@@ -132,7 +134,7 @@ export const createForesightHandle = (initialOptions: ForesightOptions): Foresig
     unbind(active, true)
   }
 
-  const setOptions: ForesightHandle["setOptions"] = nextOptions => {
+  const setOptions: ForesightRegistration["setOptions"] = nextOptions => {
     const resolved = typeof nextOptions === "function" ? nextOptions(currentOptions) : nextOptions
 
     currentOptions = { ...resolved }
@@ -160,7 +162,7 @@ export const createForesightHandle = (initialOptions: ForesightOptions): Foresig
   const getSnapshot = (): ForesightElementState =>
     getBinding()?.registration.getSnapshot() ?? UNREGISTERED_SNAPSHOT
 
-  const handle: ForesightHandle = {
+  const handle: ForesightRegistration = {
     register,
     unregister,
     setOptions,

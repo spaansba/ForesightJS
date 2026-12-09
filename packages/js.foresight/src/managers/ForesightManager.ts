@@ -17,7 +17,7 @@ import {
   type ElementPatch,
 } from "../helpers/elementState"
 import { ForesightEventEmitter } from "../core/ForesightEventEmitter"
-import { createForesightHandle } from "../core/createForesightHandle"
+import { createForesightRegistration } from "../core/createForesightRegistration"
 import { applySettingsChanges, createSettings } from "./SettingsManager"
 import type {
   CallbackHitType,
@@ -30,7 +30,7 @@ import type {
   ForesightElementState,
   ForesightEvent,
   ForesightEventListener,
-  ForesightHandle,
+  ForesightRegistration,
   ForesightManagerData,
   ForesightManagerSettings,
   ForesightRegisterNodeListOptions,
@@ -78,7 +78,7 @@ const startPredictor = (
  * It should be initialized once using {@link ForesightManager.initialize} and then
  * accessed via the static getter {@link ForesightManager.instance}.
  */
-/** Internal manager-side binding owned by a {@link ForesightHandle}. Not part of the public API. */
+/** Internal manager-side binding owned by a {@link ForesightRegistration}. Not part of the public API. */
 export type ElementBinding = {
   unregister: () => void
   setOptions: (options: ForesightOptions) => void
@@ -89,12 +89,12 @@ export type ElementBinding = {
 let bindRealManager: (
   manager: ForesightManager,
   options: ForesightRegisterOptions,
-  handle: ForesightHandle
+  handle: ForesightRegistration
 ) => ElementBinding
 
 export const bindElementToManager = (
   options: ForesightRegisterOptions,
-  handle: ForesightHandle
+  handle: ForesightRegistration
 ): ElementBinding => {
   const manager = ForesightManager.instance
   if (manager instanceof ForesightManager) {
@@ -244,11 +244,11 @@ export class ForesightManager {
     }
   }
 
-  public register(options: ForesightRegisterNodeListOptions): ForesightHandle[]
-  public register(options: ForesightRegisterOptions): ForesightHandle
+  public register(options: ForesightRegisterNodeListOptions): ForesightRegistration[]
+  public register(options: ForesightRegisterOptions): ForesightRegistration
   public register(
     options: ForesightRegisterOptions | ForesightRegisterNodeListOptions
-  ): ForesightHandle | ForesightHandle[] {
+  ): ForesightRegistration | ForesightRegistration[] {
     const { element: elements, ...rest } = options
 
     if (elements instanceof NodeList) {
@@ -258,7 +258,7 @@ export class ForesightManager {
     return this.registerElement({ ...rest, element: elements })
   }
 
-  private registerElement(options: ForesightRegisterOptions): ForesightHandle {
+  private registerElement(options: ForesightRegisterOptions): ForesightRegistration {
     const { element, ...rest } = options
     const previousEntry = this.elementEntries.get(element)
 
@@ -268,13 +268,16 @@ export class ForesightManager {
       return previousEntry.handle
     }
 
-    const handle = createForesightHandle(rest)
-    handle.register(element)
+    const registration = createForesightRegistration(rest)
+    registration.register(element)
 
-    return handle
+    return registration
   }
 
-  private bindElement(options: ForesightRegisterOptions, handle: ForesightHandle): ElementBinding {
+  private bindElement(
+    options: ForesightRegisterOptions,
+    handle: ForesightRegistration
+  ): ElementBinding {
     const previousEntry = this.elementEntries.get(options.element)
 
     if (previousEntry) {

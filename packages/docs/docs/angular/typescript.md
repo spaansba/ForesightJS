@@ -24,7 +24,7 @@ import type { ForesightOptions, ForesightRegistration } from "@foresightjs/angul
 Other core types come from `js.foresight` directly:
 
 ```ts
-import type { ElementBounds, ForesightHandle, ForesightManagerData } from "js.foresight"
+import type { ElementBounds, ForesightManagerData } from "js.foresight"
 ```
 
 Angular prediction state is exposed as signals:

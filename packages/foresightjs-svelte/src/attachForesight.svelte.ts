@@ -1,9 +1,9 @@
 import { untrack } from "svelte"
-import type { ForesightHandle } from "js.foresight"
+import type { ForesightRegistration } from "js.foresight"
 import type { ForesightOptionsInput } from "./types.js"
 
 export const attachForesight = (
-  handle: ForesightHandle,
+  handle: ForesightRegistration,
   element: Element,
   options: ForesightOptionsInput
 ): void => {

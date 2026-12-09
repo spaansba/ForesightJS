@@ -3,7 +3,7 @@ import { isPlatformBrowser } from "@angular/common"
 import {
   ForesightManager,
   UNREGISTERED_SNAPSHOT,
-  createForesightHandle,
+  createForesightRegistration,
   type ForesightElementState,
   type ForesightEvent,
   type ForesightEventMap,
@@ -37,7 +37,7 @@ export class ForesightService {
       callback: (...args) => this.zone.run(() => opts.callback(...args)),
     })
 
-    const handle = createForesightHandle(withZonedCallback(options))
+    const handle = createForesightRegistration(withZonedCallback(options))
     const state = signal<Readonly<ForesightElementState>>(handle.getSnapshot())
 
     const unsubscribe = handle.subscribe(() => {

@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useInsertionEffect, useRef, useState } from "react"
-import { createForesightHandle, type ForesightHandle } from "js.foresight"
+import { createForesightRegistration, type ForesightRegistration } from "js.foresight"
 import type { ForesightOptions } from "../types"
 
 // Registers and patches without subscribing to per-element state, for consumers that never read the state
@@ -9,9 +9,9 @@ export const useForesightRegistration = <T extends HTMLElement = HTMLElement>(
   options: ForesightOptions
 ): {
   elementRef: (node: T | null) => void
-  handle: ForesightHandle
+  handle: ForesightRegistration
 } => {
-  const [handle] = useState(() => createForesightHandle(options))
+  const [handle] = useState(() => createForesightRegistration(options))
   const latestOptionsRef = useRef(options)
 
   useInsertionEffect(() => {

@@ -104,12 +104,12 @@ export type ForesightElementState = {
 export type ElementStatus = "idle" | "running" | "succeeded" | "failed"
 
 /**
- * Registration handle created by {@link createForesightHandle} or returned by
+ * Registration created by {@link createForesightRegistration} or returned by
  * {@link ForesightManager.register}. Can be constructed before a DOM element
  * exists, registered/unregistered across element swaps, and subscribed to for
  * its entire lifetime.
  */
-export type ForesightHandle = {
+export type ForesightRegistration = {
   /**
    * Registers the handle on a DOM element with ForesightManager.
    * Passing `null` or `undefined` unregisters the current element.
@@ -170,8 +170,8 @@ export type ForesightElementInternal = {
   subscribers: Set<() => void> | undefined
   /** Listeners notified whenever `bounds` is replaced. Created on first subscribe. */
   boundsSubscribers: Set<() => void> | undefined
-  /** The stable handle returned by every `register()` call for this entry. */
-  handle: ForesightHandle | undefined
+  /** The stable registration returned by every `register()` call for this entry. */
+  handle: ForesightRegistration | undefined
 }
 
 export type callbackStatus = Extract<ElementStatus, "succeeded" | "failed">
@@ -315,7 +315,7 @@ export type ForesightRegisterNodeListOptions = ForesightOptions & {
 }
 
 /**
- * Registration options without the DOM `element`. Used by {@link createForesightHandle},
+ * Registration options without the DOM `element`. Used by {@link createForesightRegistration},
  * `setOptions()`, and all framework bindings (`useForesight`, `<Foresight>`, `foresight`,
  * `[fsForesight]`).
  *

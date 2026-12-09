@@ -36,7 +36,7 @@ Without augmentation, `ForesightMeta` defaults to `Record<string, unknown>`. Met
 
 ### ForesightElementState
 
-This is the main type used in ForesightJS: the flat, immutable state snapshot of a registered element. Your [callback](#foresightcallback) receives it, most [events](../events.md) carry it as `state`, and you read it from a [ForesightHandle](#foresighthandle) via `getSnapshot()`. The reference is replaced on every logical change, never mutated. Geometry-only changes use [ElementBounds](#elementbounds), on their own subscription channel. Scrolling can still change logical state, such as viewport visibility or prediction status.
+This is the main type used in ForesightJS: the flat, immutable state snapshot of a registered element. Your [callback](#foresightcallback) receives it, most [events](../events.md) carry it as `state`, and you read it from a [ForesightRegistration](#foresightregistration) via `getSnapshot()`. The reference is replaced on every logical change, never mutated. Geometry-only changes use [ElementBounds](#elementbounds), on their own subscription channel. Scrolling can still change logical state, such as viewport visibility or prediction status.
 
 ```TS
 type ForesightElementState = {
@@ -70,12 +70,12 @@ type ElementBounds = {
 }
 ```
 
-### ForesightHandle
+### ForesightRegistration
 
-What `ForesightManager.instance.register()` and `createForesightHandle(options)` return: an SSR-safe registration handle that can be created before a DOM element mounts, registered/unregistered across element swaps, and subscribed to for its entire lifetime. While unregistered, `getSnapshot()` returns the shared frozen `UNREGISTERED_SNAPSHOT`.
+What `ForesightManager.instance.register()` and `createForesightRegistration(options)` return: an SSR-safe registration that can be created before a DOM element mounts, registered/unregistered across element swaps, and subscribed to for its entire lifetime. While unregistered, `getSnapshot()` returns the shared frozen `UNREGISTERED_SNAPSHOT`.
 
 ```TS
-type ForesightHandle = {
+type ForesightRegistration = {
   register: (element: ForesightElement | null | undefined) => void
   unregister: (element?: ForesightElement) => void
   setOptions: (
@@ -159,4 +159,4 @@ type ForesightButtonProps = {
 
 ## Framework Wrapper Primitives
 
-Low-level APIs exported from `js.foresight` for building framework wrappers (such as `@foresightjs/react`, `@foresightjs/vue`, `@foresightjs/svelte`, `@foresightjs/angular`, or custom bindings for Solid/Preact/Web Components): `createForesightHandle(options)` creates a [`ForesightHandle`](#foresighthandle) before a DOM element mounts, and `UNREGISTERED_SNAPSHOT` provides the shared frozen snapshot while unregistered. In application code, use your framework package or `ForesightManager.instance.register()` instead.
+Low-level APIs exported from `js.foresight` for building framework wrappers (such as `@foresightjs/react`, `@foresightjs/vue`, `@foresightjs/svelte`, `@foresightjs/angular`, or custom bindings for Solid/Preact/Web Components): `createForesightRegistration(options)` creates a [`ForesightRegistration`](#foresightregistration) before a DOM element mounts, and `UNREGISTERED_SNAPSHOT` provides the shared frozen snapshot while unregistered. In application code, use your framework package or `ForesightManager.instance.register()` instead.

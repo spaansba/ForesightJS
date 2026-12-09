@@ -7,7 +7,7 @@ import {
   watch,
   type MaybeRefOrGetter,
 } from "vue"
-import { createForesightHandle } from "js.foresight"
+import { createForesightRegistration } from "js.foresight"
 import type { MaybeElement, ForesightOptions, ForesightResult } from "../types"
 import { resolveElement } from "../utils/resolveElement"
 
@@ -31,7 +31,7 @@ import { resolveElement } from "../utils/resolveElement"
  * ```
  */
 export const useForesight = (options: MaybeRefOrGetter<ForesightOptions>): ForesightResult => {
-  const handle = createForesightHandle(toValue(options))
+  const handle = createForesightRegistration(toValue(options))
   const state = reactive({ ...handle.getSnapshot() })
 
   const unsubscribe = handle.subscribe(() => {
