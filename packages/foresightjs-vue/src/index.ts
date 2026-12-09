@@ -30,8 +30,6 @@ export {
   type ForesightComponentOptions,
   type ForesightProps,
   type ForesightSlotProps,
-  type UseForesightOptions,
-  type UseForesightReturn,
 } from "./types"
 export { useForesight } from "./composables/useForesight"
 

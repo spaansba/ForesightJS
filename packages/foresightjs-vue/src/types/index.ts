@@ -50,9 +50,3 @@ export interface ForesightProps {
   reactivateAfter?: number
   enabled?: boolean
 }
-
-/** @deprecated Use {@link ForesightOptions} instead. */
-export type UseForesightOptions = ForesightOptions
-
-/** @deprecated Use {@link ForesightResult} instead. */
-export type UseForesightReturn = ForesightResult
