@@ -158,7 +158,7 @@ export class ControlPanel extends LitElement {
   ]
   @state() private activeTab: ControllerTabs
   @state() private isMinimized: boolean =
-    ForesightDevtools.instance.devtoolsSettings.isControlPanelDefaultMinimized
+    ForesightDevtools.instance.getSnapshot().settings.isControlPanelDefaultMinimized
   @state() private isTouchDevice: boolean = false
   @state() private isWarningDismissed: boolean = false
   @state() private corner: "top-left" | "top-right" | "bottom-left" | "bottom-right" =

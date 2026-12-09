@@ -41,7 +41,7 @@ export class EventLogStore {
   constructor() {
     const {
       logging: { logLocation, ...eventFlags },
-    } = ForesightDevtools.instance.devtoolsSettings
+    } = ForesightDevtools.instance.getSnapshot().settings
     this.logLocation = logLocation
     this.eventsEnabled = eventFlags
   }

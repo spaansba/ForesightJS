@@ -161,10 +161,10 @@ const syncDebugButton = (on: boolean) => {
   debugButton.textContent = `Debug: ${on ? "on" : "off"}`
   debugButton.classList.toggle("active", on)
 }
-syncDebugButton(ForesightDevtools.instance.devtoolsSettings.show.controlPanel)
+syncDebugButton(ForesightDevtools.instance.getSnapshot().settings.show.controlPanel)
 debugButton.addEventListener("click", () => {
-  const on = !ForesightDevtools.instance.devtoolsSettings.show.controlPanel
-  ForesightDevtools.instance.alterDevtoolsSettings({
+  const on = !ForesightDevtools.instance.getSnapshot().settings.show.controlPanel
+  ForesightDevtools.instance.setSettings({
     show: {
       controlPanel: on,
       mouseTrajectory: on,

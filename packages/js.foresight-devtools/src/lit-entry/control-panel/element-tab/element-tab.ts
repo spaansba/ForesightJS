@@ -115,7 +115,7 @@ export class ElementTab extends LitElement {
 
   constructor() {
     super()
-    this.sortOrder = ForesightDevtools.instance.devtoolsSettings.sortElementList
+    this.sortOrder = ForesightDevtools.instance.getSnapshot().settings.sortElementList
     this.sortDropdown = [
       {
         value: "visibility",
