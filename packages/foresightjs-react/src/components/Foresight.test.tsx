@@ -217,5 +217,19 @@ describe("Foresight", () => {
       expect(callbackRef).toHaveBeenCalledWith(button)
       expect(registerSpy.mock.calls[0][0].element).toBe(button)
     })
+
+    it("keeps the registration when an inline consumer ref changes identity", () => {
+      const Parent = () => (
+        <Foresight as="button" ref={() => {}} callback={vi.fn()}>
+          Checkout
+        </Foresight>
+      )
+      const { rerender } = render(<Parent />)
+      rerender(<Parent />)
+      rerender(<Parent />)
+
+      expect(registerSpy).toHaveBeenCalledTimes(1)
+      expect(unregisterSpy).not.toHaveBeenCalled()
+    })
   })
 })
