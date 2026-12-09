@@ -367,10 +367,14 @@ export class ForesightManager {
   private setElementOptions(entry: ForesightElementInternal, options: ForesightOptions): void {
     const resolved = resolveElementOptions(
       { ...options, element: entry.element },
-      this._settings.defaultHitSlop
+      this._settings.defaultHitSlop,
+      entry.derivedName
     )
 
     entry.callback = resolved.callback
+    if (!options.name) {
+      entry.derivedName = resolved.name
+    }
 
     const current = entry.state
 

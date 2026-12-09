@@ -39,11 +39,12 @@ const createBaseInputs = (): ElementInputs => {
  */
 export const resolveElementOptions = (
   options: ForesightRegisterOptions,
-  defaultHitSlop: Exclude<HitSlop, number>
+  defaultHitSlop: Exclude<HitSlop, number>,
+  derivedName?: string
 ) =>
   ({
     callback: options.callback,
-    name: options.name || deriveElementName(options.element),
+    name: options.name || derivedName || deriveElementName(options.element),
     meta: options.meta ?? EMPTY_META,
     hitSlop: options.hitSlop !== undefined ? normalizeHitSlop(options.hitSlop) : defaultHitSlop,
     reactivateAfter: options.reactivateAfter ?? DEFAULT_REACTIVATE_AFTER,
@@ -95,6 +96,7 @@ export const createElementInternal = (
     },
     element,
     callback,
+    derivedName: options.name ? undefined : name,
     reactivateTimeoutId: undefined,
     subscribers: undefined,
     boundsSubscribers: undefined,

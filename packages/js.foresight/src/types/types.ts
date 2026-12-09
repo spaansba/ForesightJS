@@ -167,6 +167,8 @@ export type ForesightElementInternal = {
   element: ForesightElement
   /** User-supplied callback. */
   callback: ForesightCallback
+  /** Name derived from the element's content, cached so `setOptions` doesn't re-read it. */
+  derivedName: string | undefined
   /** Pending reactivation timer, if any. */
   reactivateTimeoutId?: ReturnType<typeof setTimeout>
   /** Listeners notified whenever `state` is replaced. Created on first subscribe. */

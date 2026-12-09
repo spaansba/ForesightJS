@@ -1279,6 +1279,17 @@ describe("ForesightManager", () => {
       })
     })
 
+    it("derives the name once when setOptions omits it", () => {
+      const { element, result } = setup()
+      const textContent = vi.spyOn(element, "textContent", "get")
+
+      result.setOptions({ callback: vi.fn() })
+      result.setOptions({ callback: vi.fn() })
+
+      expect(textContent).not.toHaveBeenCalled()
+      expect(result.getSnapshot().name).toBe("#test-element")
+    })
+
     it("replaces options when the element is registered again, returning the same handle", () => {
       const { manager, element, result, state } = setup({ name: "custom", reactivateAfter: 1000 })
 
