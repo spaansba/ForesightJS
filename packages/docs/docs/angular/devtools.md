@@ -16,6 +16,6 @@ import Devtools from "../\_partials/\_devtools.mdx"
 
 # Development Tools
 
-The `ForesightJS` development tools are framework agnostic and work the same in Angular as anywhere else; initialize them once next to your `ForesightManager.initialize` call.
+The `ForesightJS` development tools are framework agnostic and work the same in Angular as anywhere else; initialize them once next to your `ForesightManager.instance.setSettings` call.
 
 <Devtools />

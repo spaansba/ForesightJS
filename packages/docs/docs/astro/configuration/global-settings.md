@@ -17,7 +17,7 @@ import GlobalSettings from "../../\_partials/\_global-settings.mdx"
 
 # Global Settings
 
-Global settings apply to all registered elements. In Astro you pass them through the [`manager`](../integration.md#manager) option of the integration instead of calling `ForesightManager.initialize()` yourself:
+Global settings apply to all registered elements. In Astro you pass them through the [`manager`](../integration.md#manager) option of the integration instead of calling `ForesightManager.instance.setSettings()` yourself:
 
 ```js
 // astro.config.mjs
@@ -29,6 +29,6 @@ foresight({
 })
 ```
 
-The `manager` object accepts everything `ForesightManager.initialize()` does:
+The `manager` object accepts everything `ForesightManager.instance.setSettings()` does:
 
 <GlobalSettings />

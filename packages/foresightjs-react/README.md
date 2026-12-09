@@ -64,11 +64,11 @@ The manager initializes automatically with defaults. For custom global settings,
 import { ForesightManager } from "@foresightjs/react"
 
 if (typeof window !== "undefined") {
-  ForesightManager.initialize({ defaultHitSlop: 20 })
+  ForesightManager.instance.setSettings({ defaultHitSlop: 20 })
 }
 ```
 
-`initialize()` uses settings only on its first call. A parent effect may run after child registrations, so configure before mounting instead. Later changes go through `ForesightManager.instance.alterGlobalSettings()`.
+Configure before mounting, since a parent effect may run after child registrations.
 
 ## Contributing
 

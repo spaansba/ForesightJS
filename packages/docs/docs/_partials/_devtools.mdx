@@ -23,9 +23,6 @@ yarn add -D js.foresight-devtools
 import { ForesightManager } from "js.foresight"
 import { ForesightDevtools } from "js.foresight-devtools"
 
-// Initialize ForesightJS
-ForesightManager.initialize({})
-
 // Initialize the development tools (all options are optional)
 ForesightDevtools.initialize({
   show: {
@@ -86,7 +83,7 @@ Each element can also be expanded to reveal its [`ForesightElementState`](../get
 
 The Log tab displays real-time events emitted by `ForesightJS`. You can see callback execution times, the full element's lifecycle and other system events. Events can be filtered through the devtools initialization configuration or in the control panel itself.
 
-You can also print out the complete [`ForesightManager.instance.getManagerData`](../debugging/static-properties.md#foresightmanagerinstancegetmanagerdata) state without having to call it from your code.
+You can also print out the complete [`ForesightManager.instance.getSnapshot()`](../debugging/static-properties.md#foresightmanagerinstancegetsnapshot) state without having to call it from your code.
 
 :::caution
 Avoid logging frequently emitted events to the browser console, as it can noticeably slow down your development environment. Use the control panel for this instead.

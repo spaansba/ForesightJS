@@ -22,7 +22,7 @@ This step is **not needed** if you don't want to configure ForesightJS. The inte
 If you don't want to configure anything, skip to [Quick Start](./quick-start.md).
 :::
 
-In Astro you don't call `ForesightManager.initialize()` yourself. The integration does it in the script it injects into every page. To customize global behavior, pass the same settings object through the `manager` option:
+In Astro you don't call `ForesightManager.instance.setSettings()` yourself. The integration does it in the script it injects into every page. To customize global behavior, pass the same settings object through the `manager` option:
 
 ```js
 // astro.config.mjs

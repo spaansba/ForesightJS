@@ -19,13 +19,13 @@ ForesightManager emits events to provide insight into element registration, pred
 
 ## Usage
 
-In Astro you listen from a `<script>` tag using the standard `addEventListener` API on the manager instance:
+In Astro you listen from a `<script>` tag using `on()` on the manager instance:
 
 ```html
 <script>
   import { ForesightManager } from "js.foresight"
 
-  ForesightManager.instance.addEventListener("callbackInvoked", event => {
+  ForesightManager.instance.on("callbackInvoked", event => {
     console.log(`prefetching ${event.state.name}`)
   })
 </script>

@@ -17,6 +17,6 @@ import GlobalSettings from "../../\_partials/\_global-settings.mdx"
 
 # Global Settings
 
-Global settings apply to all registered elements and are configured once via `ForesightManager.initialize()` at your app's entry point. Import `ForesightManager` from `@foresightjs/react`.
+Global settings apply to all registered elements and are configured once via `ForesightManager.instance.setSettings()` at your app's entry point. Import `ForesightManager` from `@foresightjs/react`.
 
 <GlobalSettings />

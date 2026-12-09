@@ -106,12 +106,12 @@ type CurrentDeviceStrategy = "mouse" | "touch" | "pen"
 
 Snapshot of the current ForesightManager state: registered elements, [global settings](../configuration/global-settings.md) and the current device strategy. This is primarily used for debugging, monitoring, and development purposes.
 
-This data is returned in the [`managerSettingsChanged`](../events.md) event or by calling [`ForesightManager.instance.getManagerData`](../debugging/static-properties.md#foresightmanagerinstancegetmanagerdata) manually.
+This data is returned in the [`managerSettingsChanged`](../events.md) event or by calling [`ForesightManager.instance.getSnapshot()`](../debugging/static-properties.md#foresightmanagerinstancegetsnapshot) manually.
 
 ```TS
 type ForesightManagerData = {
   registeredElements: ReadonlyMap<ForesightElement, ForesightElementState> // See above for ForesightElementState
-  globalSettings: Readonly<ForesightManagerSettings> // See configuration for global settings
+  settings: Readonly<ForesightManagerSettings> // See configuration for settings
   currentDeviceStrategy: CurrentDeviceStrategy
   isLimitedConnection: boolean
 }

@@ -37,6 +37,6 @@ function PrefetchCounter() {
 }
 ```
 
-The standard `ForesightManager.instance.addEventListener` / `removeEventListener` pattern is also available if you want to listen outside of a component.
+The standard `ForesightManager.instance.on()` is also available if you want to listen outside of a component.
 
 <Events />

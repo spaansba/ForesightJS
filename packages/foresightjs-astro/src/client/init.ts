@@ -12,7 +12,10 @@ export const initForesight = (options: ForesightClientOptions = {}): void => {
 
   initialized = true
 
-  const manager = ForesightManager.initialize(options.manager)
+  const manager = ForesightManager.instance
+  if (options.manager) {
+    manager.setSettings(options.manager)
+  }
 
   const registrations = new Map<HTMLAnchorElement, ForesightRegisterResult>()
 

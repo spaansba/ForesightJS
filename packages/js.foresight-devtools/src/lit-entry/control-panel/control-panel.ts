@@ -172,7 +172,7 @@ export class ControlPanel extends LitElement {
     super()
     this.activeTab = this.getStoredTab()
     this.corner = this.getStoredCorner()
-    this.isTouchDevice = ForesightManager.instance.getManagerData.currentDeviceStrategy === "touch"
+    this.isTouchDevice = ForesightManager.instance.getSnapshot().currentDeviceStrategy === "touch"
   }
 
   connectedCallback(): void {
@@ -182,7 +182,7 @@ export class ControlPanel extends LitElement {
 
     getEventLogStore().attach()
 
-    ForesightManager.instance.addEventListener(
+    ForesightManager.instance.on(
       "deviceStrategyChanged",
       e => {
         this.isTouchDevice = e.newStrategy === "touch"

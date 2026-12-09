@@ -26,7 +26,7 @@ foresight({
   prefetchAll: true,
   defaultStrategy: "foresight",
 
-  // forwarded to ForesightManager.initialize
+  // forwarded to ForesightManager.instance.setSettings
   manager: {
     trajectoryPredictionTime: 120,
     defaultHitSlop: 0,
@@ -63,7 +63,7 @@ Strategy for links covered by `prefetchAll`. Native values (`tap`, `hover`, `vie
 
 - **Type:** `Partial<UpdateForsightManagerSettings>`
 
-[Global settings](./configuration/global-settings.md) forwarded to `ForesightManager.initialize`. See [Initialize the Manager](./initialize-the-manager.md).
+[Global settings](./configuration/global-settings.md) forwarded to `ForesightManager.instance.setSettings`. See [Initialize the Manager](./initialize-the-manager.md).
 
 ### `linkDefaults`
 

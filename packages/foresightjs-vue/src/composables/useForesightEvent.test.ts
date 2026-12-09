@@ -2,11 +2,12 @@ import { defineComponent, h, ref, nextTick } from "vue"
 import { mount } from "@vue/test-utils"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import type { ForesightEvent } from "js.foresight"
-import { addEventListenerSpy } from "../tests/setup"
+import { offSpy, onSpy } from "../tests/setup"
 import { useForesightEvent } from "./useForesightEvent"
 
 beforeEach(() => {
-  addEventListenerSpy.mockClear()
+  onSpy.mockClear()
+  offSpy.mockClear()
 })
 
 describe("useForesightEvent", () => {
@@ -23,13 +24,11 @@ describe("useForesightEvent", () => {
 
     mount(Component)
 
-    expect(addEventListenerSpy).toHaveBeenCalledTimes(1)
-    expect(addEventListenerSpy).toHaveBeenCalledWith("callbackCompleted", expect.any(Function), {
-      signal: expect.any(AbortSignal),
-    })
+    expect(onSpy).toHaveBeenCalledTimes(1)
+    expect(onSpy).toHaveBeenCalledWith("callbackCompleted", expect.any(Function))
   })
 
-  it("aborts the signal on unmount", () => {
+  it("unsubscribes on unmount", () => {
     const listener = vi.fn()
     const Component = defineComponent({
       setup() {
@@ -42,12 +41,11 @@ describe("useForesightEvent", () => {
 
     const wrapper = mount(Component)
 
-    const signal = addEventListenerSpy.mock.calls[0]![2]!.signal as AbortSignal
-    expect(signal.aborted).toBe(false)
+    expect(offSpy).not.toHaveBeenCalled()
 
     wrapper.unmount()
 
-    expect(signal.aborted).toBe(true)
+    expect(offSpy).toHaveBeenCalledTimes(1)
   })
 
   it("forwards events to the listener", () => {
@@ -63,7 +61,7 @@ describe("useForesightEvent", () => {
 
     mount(Component)
 
-    const registeredListener = addEventListenerSpy.mock.calls[0][1]
+    const registeredListener = onSpy.mock.calls[0][1]
     const fakeEvent = { type: "callbackCompleted", timestamp: 1 }
 
     registeredListener(fakeEvent)
@@ -91,7 +89,7 @@ describe("useForesightEvent", () => {
     wrapper.vm.cb = listener2
     await nextTick()
 
-    const registeredListener = addEventListenerSpy.mock.calls[0][1]
+    const registeredListener = onSpy.mock.calls[0][1]
     const fakeEvent = { type: "callbackCompleted", timestamp: 1 }
     registeredListener(fakeEvent)
 
@@ -120,7 +118,7 @@ describe("useForesightEvent", () => {
     await nextTick()
 
     // Should still be only one subscription - the initial one
-    expect(addEventListenerSpy).toHaveBeenCalledTimes(1)
+    expect(onSpy).toHaveBeenCalledTimes(1)
   })
 
   it("re-subscribes when the event type changes", async () => {
@@ -140,16 +138,13 @@ describe("useForesightEvent", () => {
 
     const wrapper = mount(Component)
 
-    const firstSignal = addEventListenerSpy.mock.calls[0]![2]!.signal as AbortSignal
-    addEventListenerSpy.mockClear()
+    onSpy.mockClear()
 
     wrapper.vm.eventType = "elementRegistered"
     await nextTick()
 
-    expect(firstSignal.aborted).toBe(true)
-    expect(addEventListenerSpy).toHaveBeenCalledTimes(1)
-    expect(addEventListenerSpy).toHaveBeenCalledWith("elementRegistered", expect.any(Function), {
-      signal: expect.any(AbortSignal),
-    })
+    expect(offSpy).toHaveBeenCalledTimes(1)
+    expect(onSpy).toHaveBeenCalledTimes(1)
+    expect(onSpy).toHaveBeenCalledWith("elementRegistered", expect.any(Function))
   })
 })

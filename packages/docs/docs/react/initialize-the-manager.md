@@ -22,7 +22,7 @@ This step is **not needed** if you don't want to configure ForesightJS. The mana
 If you don't want to configure anything, skip to [Quick Start](./quick-start.md).
 :::
 
-If you want to customize ForesightJS's global behavior, call `ForesightManager.initialize()` once at your application's entry point (e.g. `main.tsx`, or a top-level layout in Next.js), before your components render:
+If you want to customize ForesightJS's global behavior, call `ForesightManager.instance.setSettings()` once at your application's entry point (e.g. `main.tsx`, or a top-level layout in Next.js), before your components render:
 
 ```tsx
 import { ForesightManager } from "@foresightjs/react"

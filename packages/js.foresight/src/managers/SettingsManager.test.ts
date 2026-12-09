@@ -18,34 +18,9 @@ describe("SettingsManager", () => {
         setDataAttributes: true,
       })
     })
-
-    it("applies initial overrides with clamping and normalization", () => {
-      const settings = createSettings({
-        trajectoryPredictionTime: 999,
-        scrollMargin: 0,
-        tabOffset: -5,
-        defaultHitSlop: 25,
-        enableMousePrediction: false,
-        touchDeviceStrategy: "viewport",
-      })
-
-      expect(settings).toMatchObject({
-        trajectoryPredictionTime: 200,
-        scrollMargin: 30,
-        tabOffset: 0,
-        defaultHitSlop: { top: 25, left: 25, right: 25, bottom: 25 },
-        enableMousePrediction: false,
-        touchDeviceStrategy: "viewport",
-      })
-    })
   })
 
   describe("applySettingsChanges", () => {
-    it("returns an empty array when props is undefined", () => {
-      const settings = createSettings()
-      expect(applySettingsChanges(settings, undefined)).toEqual([])
-    })
-
     it("ignores undefined values and unchanged values", () => {
       const settings = createSettings()
       const changes = applySettingsChanges(settings, {
@@ -59,7 +34,8 @@ describe("SettingsManager", () => {
     })
 
     it("clamps numeric settings and skips changes that clamp to the current value", () => {
-      const settings = createSettings({ trajectoryPredictionTime: 200, tabOffset: 0 })
+      const settings = createSettings()
+      applySettingsChanges(settings, { trajectoryPredictionTime: 200, tabOffset: 0 })
       const changes = applySettingsChanges(settings, {
         trajectoryPredictionTime: 500,
         tabOffset: -10,
@@ -71,7 +47,8 @@ describe("SettingsManager", () => {
     })
 
     it("compares defaultHitSlop by value after normalization", () => {
-      const settings = createSettings({ defaultHitSlop: 40 })
+      const settings = createSettings()
+      applySettingsChanges(settings, { defaultHitSlop: 40 })
       expect(
         applySettingsChanges(settings, {
           defaultHitSlop: { top: 40, left: 40, right: 40, bottom: 40 },

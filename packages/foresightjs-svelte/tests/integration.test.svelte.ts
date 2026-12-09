@@ -15,7 +15,8 @@ let manager: ForesightManager
 const apps: ReturnType<typeof mount>[] = []
 
 beforeEach(async () => {
-  manager = ForesightManager.initialize({
+  manager = ForesightManager.instance
+  manager.setSettings({
     enableTabPrediction: false,
     enableScrollPrediction: false,
   })
@@ -88,7 +89,7 @@ for (const mode of ["hook", "attachment"] as const) {
       if (mode === "hook") {
         expect(snapshot().isEnabled).toBe(true)
         expect(snapshot().reactivateAfter).toBe(null) // JSON serializes Infinity as null.
-        expect(snapshot().hitSlop).toEqual(manager.getManagerData.globalSettings.defaultHitSlop)
+        expect(snapshot().hitSlop).toEqual(manager.getSnapshot().settings.defaultHitSlop)
       }
     })
 

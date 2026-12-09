@@ -5,7 +5,7 @@ import { Nav } from "./components/Nav"
 import { ForesightManager } from "@foresightjs/react"
 import { ForesightDevtools } from "js.foresight-devtools"
 
-ForesightManager.initialize({
+ForesightManager.instance.setSettings({
   enableMousePrediction: true,
   enableTabPrediction: true,
   enableScrollPrediction: true,

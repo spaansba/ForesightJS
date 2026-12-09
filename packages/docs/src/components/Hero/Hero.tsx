@@ -34,7 +34,7 @@ export const Hero = () => {
     void fetchStats()
   }, [])
 
-  ForesightManager.initialize({
+  ForesightManager.instance.setSettings({
     enableMousePrediction: true,
     trajectoryPredictionTime: 110,
     defaultHitSlop: 0,

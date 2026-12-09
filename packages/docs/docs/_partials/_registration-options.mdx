@@ -239,5 +239,5 @@ The `ForesightElementState` fields, also passed to your [`callback`](#callback):
 | `reactivateAfter`            | `number`                                         | Time in ms after which the callback can be fired again (`Infinity` = never), set via the [`reactivateAfter`](#reactivateafter) option.                                                                                                                                  |
 
 :::note
-Limited connection detection (`ForesightManager.instance.getManagerData.isLimitedConnection`) relies on the [Network Information API](https://developer.mozilla.org/en-US/docs/Web/API/NetworkInformation) which is not supported in all major browsers. When the API is not available, ForesightJS treats the connection as unlimited.
+Limited connection detection (`ForesightManager.instance.getSnapshot().isLimitedConnection`) relies on the [Network Information API](https://developer.mozilla.org/en-US/docs/Web/API/NetworkInformation) which is not supported in all major browsers. When the API is not available, ForesightJS treats the connection as unlimited.
 :::

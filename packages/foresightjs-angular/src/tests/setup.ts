@@ -27,10 +27,10 @@ export const registerSpy = vi.fn<(opts: ForesightRegisterOptions) => void>()
 export const setOptionsSpy = vi.fn<(element: unknown, opts: Partial<ForesightOptions>) => void>()
 export const unregisterSpy = vi.fn<() => void>()
 /* oxlint-disable @typescript-eslint/no-explicit-any */
-export const addEventListenerSpy =
-  vi.fn<
-    (type: string, listener: (...args: any[]) => void, options?: { signal?: AbortSignal }) => void
-  >()
+export const offSpy = vi.fn<() => void>()
+export const onSpy = vi.fn<(type: string, listener: (...args: any[]) => void) => () => void>(
+  () => offSpy
+)
 /* oxlint-enable @typescript-eslint/no-explicit-any */
 
 vi.mock("js.foresight", async importOriginal => {
@@ -68,7 +68,7 @@ vi.mock("js.foresight", async importOriginal => {
         getSnapshot: () => mockState.currentSnapshot ?? registeredSnapshot,
       }
     },
-    addEventListener: addEventListenerSpy,
+    on: onSpy,
     registeredElements: mockState.registeredElements,
   }
 

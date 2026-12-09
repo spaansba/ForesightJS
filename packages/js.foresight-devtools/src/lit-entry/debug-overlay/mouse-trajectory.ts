@@ -53,7 +53,7 @@ export class MouseTrajectory extends LitElement {
   private _abortController: AbortController | null = null
   @query(".trajectory-line", true) private _lineEl!: HTMLElement
   private _mousePredictionIsEnabled =
-    ForesightManager.instance.getManagerData.globalSettings.enableMousePrediction
+    ForesightManager.instance.getSnapshot().settings.enableMousePrediction
   private _isVisible = false
 
   connectedCallback(): void {
@@ -61,21 +61,17 @@ export class MouseTrajectory extends LitElement {
     this._abortController = new AbortController()
     const { signal } = this._abortController
 
-    ForesightManager.instance.addEventListener("callbackCompleted", this.handleTrajectoryReset, {
+    ForesightManager.instance.on("callbackCompleted", this.handleTrajectoryReset, {
       signal,
     })
 
-    ForesightManager.instance.addEventListener("elementUnregistered", this.handleTrajectoryReset, {
+    ForesightManager.instance.on("elementUnregistered", this.handleTrajectoryReset, {
       signal,
     })
 
-    ForesightManager.instance.addEventListener(
-      "mouseTrajectoryUpdate",
-      this.handleTrajectoryUpdate,
-      { signal }
-    )
+    ForesightManager.instance.on("mouseTrajectoryUpdate", this.handleTrajectoryUpdate, { signal })
 
-    ForesightManager.instance.addEventListener(
+    ForesightManager.instance.on(
       "scrollTrajectoryUpdate",
       () => {
         this._setVisible(false)
@@ -83,11 +79,7 @@ export class MouseTrajectory extends LitElement {
       { signal }
     )
 
-    ForesightManager.instance.addEventListener(
-      "managerSettingsChanged",
-      this.handleSettingsChange,
-      { signal }
-    )
+    ForesightManager.instance.on("managerSettingsChanged", this.handleSettingsChange, { signal })
   }
 
   disconnectedCallback(): void {
@@ -116,7 +108,7 @@ export class MouseTrajectory extends LitElement {
   }
 
   private handleSettingsChange = (e: ManagerSettingsChangedEvent) => {
-    const isEnabled = e.managerData.globalSettings.enableMousePrediction
+    const isEnabled = e.managerData.settings.enableMousePrediction
     this._mousePredictionIsEnabled = isEnabled
     if (!isEnabled) {
       this._setVisible(false)

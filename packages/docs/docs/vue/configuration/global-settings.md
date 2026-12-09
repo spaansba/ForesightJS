@@ -18,6 +18,6 @@ import GlobalSettings from "../../\_partials/\_global-settings.mdx"
 
 # Global Settings
 
-Global settings apply to all registered elements and are configured once via `ForesightManager.initialize()` in your `main.ts`. Import `ForesightManager` from `@foresightjs/vue`.
+Global settings apply to all registered elements and are configured once via `ForesightManager.instance.setSettings()` in your `main.ts`. Import `ForesightManager` from `@foresightjs/vue`.
 
 <GlobalSettings />
