@@ -11,7 +11,7 @@ export type {
   ElementStatus,
   ForesightRegistration,
   BindableForesightRegistration,
-  UpdateForsightManagerSettings,
+  ForesightManagerSettingsInput,
   ForesightManagerSettings,
   ForesightCallback,
   ForesightCallbackContext,
