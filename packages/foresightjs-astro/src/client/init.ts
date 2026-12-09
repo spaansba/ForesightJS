@@ -16,25 +16,27 @@ export const initForesight = (options: ForesightClientOptions = {}): void => {
 
   const registrations = new Map<HTMLAnchorElement, ForesightRegistration>()
 
+  const isEligible = (anchor: HTMLAnchorElement): boolean =>
+    anchor.origin === location.origin &&
+    !anchor.hasAttribute("download") &&
+    !(anchor.pathname === location.pathname && anchor.search === location.search) &&
+    shouldRegister(anchor, options)
+
   const syncLinks = () => {
     // The manager parks disconnected elements waiting for a reconnect, but
     // view transitions swap the whole document, so anchors from the previous
-    // page never come back. Drop them instead of letting them pile up.
+    // page never come back. Drop them instead of letting them pile up. Also
+    // drop persisted anchors (e.g. transition:persist nav links) that are no
+    // longer eligible, such as a link pointing to the page we just navigated to.
     for (const [anchor, registration] of registrations) {
-      if (!anchor.isConnected) {
+      if (!anchor.isConnected || !isEligible(anchor)) {
         registration.unregister()
         registrations.delete(anchor)
       }
     }
 
     for (const anchor of document.querySelectorAll<HTMLAnchorElement>("a[href]")) {
-      if (
-        manager.registeredElements.has(anchor) ||
-        anchor.origin !== location.origin ||
-        anchor.hasAttribute("download") ||
-        (anchor.pathname === location.pathname && anchor.search === location.search) ||
-        !shouldRegister(anchor, options)
-      ) {
+      if (manager.registeredElements.has(anchor) || !isEligible(anchor)) {
         continue
       }
 
