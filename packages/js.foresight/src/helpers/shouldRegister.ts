@@ -23,9 +23,20 @@ export const userUsesTouchDevice = (): boolean => {
  *   prefetchResource('/api/data');
  * }
  */
+type NetworkInformation = EventTarget & { effectiveType: string; saveData: boolean }
+
+const getConnection = (): NetworkInformation | undefined =>
+  typeof navigator === "undefined"
+    ? undefined
+    : (navigator as Navigator & { connection?: NetworkInformation }).connection
+
+/** Calls `listener` whenever the browser reports a connection type or data saver change. */
+export const onConnectionChange = (listener: () => void): void => {
+  getConnection()?.addEventListener("change", listener)
+}
+
 export const hasConnectionLimitations = (minimumConnectionType: MinimumConnectionType): boolean => {
-  // oxlint-disable-next-line @typescript-eslint/no-explicit-any
-  const connection = (navigator as any).connection
+  const connection = getConnection()
   if (!connection) {
     return false
   }
