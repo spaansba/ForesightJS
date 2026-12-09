@@ -10,8 +10,6 @@ import {
 } from "js.foresight"
 import type { ForesightOptions, ForesightRegistration } from "../types"
 
-export const UNREGISTERED_STATE: Readonly<ForesightElementState> = UNREGISTERED_SNAPSHOT
-
 @Injectable({ providedIn: "root" })
 export class ForesightService {
   private readonly zone = inject(NgZone)
@@ -20,10 +18,9 @@ export class ForesightService {
   register(element: Element, options: ForesightOptions): ForesightRegistration {
     if (!this.isBrowser) {
       return {
-        state: signal(UNREGISTERED_STATE).asReadonly(),
-        update: () => {},
+        state: signal(UNREGISTERED_SNAPSHOT).asReadonly(),
+        setOptions: () => {},
         unregister: () => {},
-        getSnapshot: () => UNREGISTERED_STATE,
       }
     }
 
@@ -52,7 +49,7 @@ export class ForesightService {
     return {
       state: state.asReadonly(),
 
-      update: nextOptions => {
+      setOptions: nextOptions => {
         this.zone.runOutsideAngular(() => handle.setOptions(withZonedCallback(nextOptions)))
       },
 
@@ -60,8 +57,6 @@ export class ForesightService {
         this.zone.runOutsideAngular(() => handle.detach())
         unsubscribe()
       },
-
-      getSnapshot: handle.getSnapshot,
     }
   }
 

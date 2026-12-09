@@ -91,7 +91,7 @@ describe("ForesightService", () => {
     })
     const element = document.createElement("button")
     const registration = service.register(element, { callback: vi.fn() })
-    registration.update({ callback: vi.fn(), name: "updated" })
+    registration.setOptions({ callback: vi.fn(), name: "updated" })
     registration.unregister()
     service.listen("callbackCompleted", vi.fn())
 
