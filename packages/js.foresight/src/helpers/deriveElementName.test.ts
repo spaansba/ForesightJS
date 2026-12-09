@@ -9,12 +9,12 @@ const el = (html: string) => {
 
 describe("deriveElementName", () => {
   it.each([
-    [`<a href="/pricing">  Pricing\n </a>`, `a "Pricing"`],
-    [`<button aria-label="Close" id="x">×</button>`, `button "Close"`],
-    [`<button id="checkout"></button>`, "button#checkout"],
-    [`<a href="/shoe"><img alt="Shoe"></a>`, `a[href="/shoe"]`],
+    [`<a href="/pricing">  Pricing\n </a>`, "Pricing"],
+    [`<button aria-label="Close" id="x">×</button>`, "Close"],
+    [`<button id="checkout"></button>`, "#checkout"],
+    [`<a href="/shoe"><img alt="Shoe"></a>`, "/shoe"],
     [`<div></div>`, "unnamed"],
-    [`<a>${"a".repeat(40)}</a>`, `a "${"a".repeat(30)}"`],
+    [`<a>${"a".repeat(40)}</a>`, "a".repeat(30)],
   ])("%s -> %s", (html, expected) => {
     expect(deriveElementName(el(html))).toBe(expected)
   })
