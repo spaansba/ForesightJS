@@ -101,8 +101,6 @@ export type ForesightDevtoolsData = {
   settings: Readonly<DevtoolsSettings>
 }
 
-export type DebuggerBooleanSettingKeys = ShowKey
-
 export type ElementOverlays = {
   expandedOverlay: HTMLElement
   nameLabel: HTMLElement

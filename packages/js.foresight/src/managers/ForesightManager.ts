@@ -777,10 +777,14 @@ export class ForesightManager {
   }
 
   public setSettings(props: Partial<ForesightManagerSettingsInput>): void {
-    const changedSettings = applySettingsChanges(this._settings, props)
+    const settings = { ...this._settings }
+    const changedSettings = applySettingsChanges(settings, props)
     if (changedSettings.length === 0) {
       return
     }
+
+    this._settings = settings
+    this.predictorContext.settings = settings
 
     for (const change of changedSettings) {
       switch (change.setting) {

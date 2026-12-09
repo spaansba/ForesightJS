@@ -53,7 +53,7 @@ export const Hero = () => {
   })
 
   const turnOffDebugMode = () => {
-    ForesightDevtools.instance.alterDevtoolsSettings({
+    ForesightDevtools.instance.setSettings({
       show: { controlPanel: false },
     })
   }

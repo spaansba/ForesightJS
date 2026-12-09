@@ -281,8 +281,8 @@ type BaseForesightManagerSettings = {
    * onto `data-*` attributes via direct DOM mutation, so plain CSS can style
    * predictions without any framework re-render. Toggling this applies or
    * removes the attributes on all currently-registered elements.
-   *  - `data-status` — the element's `status`: `"idle"`, `"running"`, `"succeeded"` or `"failed"`
-   *  - `data-active` — present while `isActive` is `true`
+   *  - `data-foresight-status` — the element's `status`: `"idle"`, `"running"`, `"succeeded"` or `"failed"`
+   *  - `data-foresight-active` — present while `isActive` is `true`
    *
    * @link https://foresightjs.com/docs/getting_started/config#available-global-settings
    * @default true

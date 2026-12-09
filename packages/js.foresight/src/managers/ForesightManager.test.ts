@@ -309,14 +309,14 @@ describe("ForesightManager", () => {
     it("mirrors state onto data-* attributes by default", async () => {
       const { element } = setup()
 
-      expect(element.hasAttribute("data-active")).toBe(true)
-      expect(element.getAttribute("data-status")).toBe("idle")
+      expect(element.hasAttribute("data-foresight-active")).toBe(true)
+      expect(element.getAttribute("data-foresight-status")).toBe("idle")
 
       await hover(element)
       await settle()
 
-      expect(element.getAttribute("data-status")).toBe("succeeded")
-      expect(element.hasAttribute("data-active")).toBe(false)
+      expect(element.getAttribute("data-foresight-status")).toBe("succeeded")
+      expect(element.hasAttribute("data-foresight-active")).toBe(false)
     })
 
     it("removes all data-* attributes on unregister", async () => {
@@ -335,10 +335,10 @@ describe("ForesightManager", () => {
       await settle()
 
       manager.setSettings({ setDataAttributes: false })
-      expect(element.hasAttribute("data-status")).toBe(false)
+      expect(element.hasAttribute("data-foresight-status")).toBe(false)
 
       manager.setSettings({ setDataAttributes: true })
-      expect(element.getAttribute("data-status")).toBe("succeeded")
+      expect(element.getAttribute("data-foresight-status")).toBe("succeeded")
     })
   })
 
@@ -681,6 +681,15 @@ describe("ForesightManager", () => {
         right: 50,
         bottom: 50,
       })
+    })
+    it("leaves earlier snapshots untouched when settings change", () => {
+      const manager = ForesightManager.instance
+      const before = manager.getSnapshot()
+
+      manager.setSettings({ tabOffset: 5 })
+
+      expect(before.settings.tabOffset).not.toBe(5)
+      expect(manager.getSnapshot().settings.tabOffset).toBe(5)
     })
   })
 
@@ -1277,6 +1286,17 @@ describe("ForesightManager", () => {
         isEnabled: true,
         isActive: true,
       })
+    })
+
+    it("derives an omitted name once instead of on every setOptions", () => {
+      const { result, state } = setup()
+      const textContent = vi.spyOn(Node.prototype, "textContent", "get")
+
+      result.setOptions({ callback: vi.fn() })
+      result.setOptions({ callback: vi.fn() })
+
+      expect(textContent).not.toHaveBeenCalled()
+      expect(state().name).toBe("#test-element")
     })
 
     it("replaces options when the element is registered again, returning the same handle", () => {

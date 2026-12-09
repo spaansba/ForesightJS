@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 const useDebugMode = () => {
   const [debugMode, setDebugMode] = useState(true)
   useEffect(() => {
-    ForesightDevtools.instance.alterDevtoolsSettings({
+    ForesightDevtools.instance.setSettings({
       show: {
         controlPanel: debugMode,
         mouseTrajectory: debugMode,

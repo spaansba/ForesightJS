@@ -126,7 +126,7 @@ export class SettingsTab extends LitElement {
   constructor() {
     super()
     const devtools = ForesightDevtools.instance
-    const currentDevtoolsSettings = devtools.devtoolsSettings
+    const currentDevtoolsSettings = devtools.getSnapshot().settings
     const currentManagerSettings = ForesightManager.instance.getSnapshot().settings
 
     // Shallow copy is sufficient except for `show`, which we deep-copy so
@@ -236,7 +236,7 @@ export class SettingsTab extends LitElement {
       ...this.devtoolsSettings,
       show: { ...this.devtoolsSettings.show, [key]: value },
     }
-    ForesightDevtools.instance.alterDevtoolsSettings({ show: { [key]: value } })
+    ForesightDevtools.instance.setSettings({ show: { [key]: value } })
     this._updateChangedSettings()
   }
 
@@ -296,7 +296,7 @@ export class SettingsTab extends LitElement {
       ...this.devtoolsSettings,
       show: initialShow,
     }
-    ForesightDevtools.instance.alterDevtoolsSettings({ show: initialShow })
+    ForesightDevtools.instance.setSettings({ show: initialShow })
     this._updateChangedSettings()
   }
 
