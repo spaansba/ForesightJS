@@ -682,6 +682,15 @@ describe("ForesightManager", () => {
         bottom: 50,
       })
     })
+    it("leaves earlier snapshots untouched when settings change", () => {
+      const manager = ForesightManager.instance
+      const before = manager.getSnapshot()
+
+      manager.setSettings({ tabOffset: 5 })
+
+      expect(before.settings.tabOffset).not.toBe(5)
+      expect(manager.getSnapshot().settings.tabOffset).toBe(5)
+    })
   })
 
   describe("Predictor lifecycle", () => {
