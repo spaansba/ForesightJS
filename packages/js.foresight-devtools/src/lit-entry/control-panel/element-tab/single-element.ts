@@ -228,9 +228,7 @@ export class SingleElement extends LitElement {
 
   private handleToggleEnabled = (e: MouseEvent) => {
     e.stopPropagation()
-    ForesightManager.instance.updateElementOptions(this.element, {
-      enabled: !this.state.isEnabled,
-    })
+    ForesightManager.instance.setElementEnabled(this.element, !this.state.isEnabled)
   }
 
   render() {

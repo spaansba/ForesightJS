@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useInsertionEffect, useRef, useState } from "react"
-import { createForesightHandle, type ForesightHandle } from "js.foresight"
+import { createForesightRegistration, type ForesightRegistration } from "js.foresight"
 import type { ForesightOptions } from "../types"
 
 // Registers and patches without subscribing to per-element state, for consumers that never read the state
@@ -9,9 +9,9 @@ export const useForesightRegistration = <T extends HTMLElement = HTMLElement>(
   options: ForesightOptions
 ): {
   elementRef: (node: T | null) => void
-  handle: ForesightHandle
+  handle: ForesightRegistration
 } => {
-  const [handle] = useState(() => createForesightHandle(options))
+  const [handle] = useState(() => createForesightRegistration(options))
   const latestOptionsRef = useRef(options)
 
   useInsertionEffect(() => {
@@ -22,9 +22,9 @@ export const useForesightRegistration = <T extends HTMLElement = HTMLElement>(
     handle.setOptions(options)
   })
 
-  useEffect(() => () => handle.detach(), [handle])
+  useEffect(() => () => handle.unregister(), [handle])
 
-  // Sync latest options right before attaching so a conditionally-mounted
+  // Sync latest options right before registering so a conditionally-mounted
   // element never registers with stale options from an earlier render.
   const elementRef = useCallback(
     (node: T | null) => {
@@ -32,7 +32,7 @@ export const useForesightRegistration = <T extends HTMLElement = HTMLElement>(
         handle.setOptions(latestOptionsRef.current)
       }
 
-      handle.attach(node)
+      handle.register(node)
     },
     [handle]
   )

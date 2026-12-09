@@ -1,11 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { mount, unmount, flushSync } from "svelte"
-import {
-  ForesightManager,
-  type ForesightCallback,
-  type ForesightElementState,
-  type ForesightRegisterResult,
-} from "js.foresight"
+import { ForesightManager, type ForesightCallback, type ForesightElementState } from "js.foresight"
 import Harness from "./Harness.svelte"
 import Shared from "./Shared.svelte"
 import EventsOnMount from "./EventsOnMount.svelte"
@@ -75,16 +70,20 @@ for (const mode of ["hook", "attachment"] as const) {
         options: { enabled: false, hitSlop: 30, reactivateAfter: 2000 },
         mode,
       })
-      const register = vi.spyOn(manager, "register")
+      const registered = vi.fn()
+      const off = manager.on("elementRegistered", registered)
       render(props)
-      const registration = register.mock.results[0]?.value as ForesightRegisterResult
-      const setOptions = vi.spyOn(registration, "setOptions")
       flushSync(() => {
         props.options = { enabled: true }
       })
-      const latest = setOptions.mock.calls.at(-1)?.[0]
-      expect(latest).toEqual({ callback: expect.any(Function), enabled: true })
-      expect(register).toHaveBeenCalledTimes(1)
+      expect(registered).toHaveBeenCalledTimes(1)
+      const element = document.querySelector("a")!
+      expect(manager.registeredElements.get(element)).toMatchObject({
+        isEnabled: true,
+        reactivateAfter: Infinity,
+        hitSlop: manager.getSnapshot().settings.defaultHitSlop,
+      })
+      off()
       if (mode === "hook") {
         expect(snapshot().isEnabled).toBe(true)
         expect(snapshot().reactivateAfter).toBe(null) // JSON serializes Infinity as null.
@@ -142,11 +141,13 @@ it("stops manager event subscriptions on component destruction", async () => {
 })
 
 it("receives registrations from its own first render without re-registering", () => {
-  const register = vi.spyOn(manager, "register")
+  const registered = vi.fn()
+  const off = manager.on("elementRegistered", registered)
   apps.push(mount(EventsOnMount, { target: document.body }))
   flushSync()
   expect(document.querySelector("output")!.textContent).toBe("2")
-  expect(register).toHaveBeenCalledTimes(2)
+  expect(registered).toHaveBeenCalledTimes(2)
+  off()
 })
 
 it("suppresses disabled callbacks and reacts when enabled", async () => {

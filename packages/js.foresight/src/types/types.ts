@@ -103,70 +103,55 @@ export type ForesightElementState = {
  */
 export type ElementStatus = "idle" | "running" | "succeeded" | "failed"
 
-export type ForesightRegisterResult = {
-  /** Unregisters the element. No-op once it is unregistered. */
+/**
+ * Registration returned by {@link ForesightManager.register}. Provides control
+ * methods and a subscribable state snapshot for the registered element.
+ */
+export type ForesightRegistration = {
+  /**
+   * Unregisters the current element from ForesightManager and resets the
+   * snapshot to unregistered. No-op when already unregistered.
+   */
   unregister: () => void
   /**
-   * Replaces all options of the registration. Omitted options reset to their
-   * registration defaults. No-op once the element is unregistered.
-   */
-  setOptions: (options: ForesightOptions) => void
-  /**
-   * Subscribe to logical state changes for this element. Never fires for
-   * geometry-only changes (scroll/resize), use `ForesightManager.subscribeToElementBounds` for those.
-   * Returns an unsubscribe function.
-   */
-  subscribe: (listener: () => void) => () => void
-  /**
-   * Returns the current immutable state snapshot for this element.
-   * The reference only changes when logical state changes - never on scroll.
-   */
-  getSnapshot: () => ForesightElementState
-}
-
-/**
- * Detachable registration handle created by {@link createForesightHandle}.
- * Can be constructed before a DOM element exists, attached/detached across
- * element swaps, and subscribed to for its entire lifetime.
- */
-export type ForesightHandle = {
-  /**
-   * Attaches the handle to a DOM element (registering it with ForesightManager).
-   * Passing `null` or `undefined` detaches the current element.
-   * Swapping to a different element detaches the previous one first.
-   * Calling with the already-attached element is a no-op.
-   */
-  attach: (element: ForesightElement | null | undefined) => void
-  /**
-   * Detaches from the current element (unregistering it from ForesightManager)
-   * and resets the snapshot to unregistered. No-op when already detached.
-   * When `element` is provided, only detaches if currently attached to that element.
-   */
-  detach: (element?: ForesightElement) => void
-  /**
    * Replaces all options, or derives the next options from the current ones via
-   * a functional updater. When attached, patches the active registration
+   * a functional updater. When registered, patches the active registration
    * (content-deduping `meta` and `hitSlop`, and swapping `callback` without
-   * emitting a state update). When detached, stores the options for the next
-   * `attach()`.
+   * emitting a state update). When unregistered, stores the options for the
+   * next `register()`.
    */
   setOptions: (options: ForesightOptions | ((prev: ForesightOptions) => ForesightOptions)) => void
   /**
    * Re-arms a settled (`succeeded` / `failed`) element so prediction can fire
-   * again without waiting for `reactivateAfter`. No-op while detached.
+   * again without waiting for `reactivateAfter`. No-op while unregistered.
    */
   reactivate: () => void
   /**
-   * Subscribes to logical state changes across the handle's lifetime, including
-   * `attach()` / `detach()` transitions and element swaps.
+   * Subscribes to logical state changes across the registration's lifetime.
+   * Never fires for geometry-only changes (scroll/resize), use
+   * `ForesightManager.subscribeToElementBounds` for those.
    * Returns an unsubscribe function.
    */
   subscribe: (listener: () => void) => () => void
   /**
    * Returns the current immutable state snapshot, or a stable unregistered
-   * snapshot while detached. Safe to call during SSR.
+   * snapshot while unregistered. Safe to call during SSR.
    */
   getSnapshot: () => ForesightElementState
+}
+
+/**
+ * Registration created by {@link createForesightRegistration} before a DOM
+ * element mounts. Adds `register(element)` to bind or swap elements.
+ */
+export type BindableForesightRegistration = ForesightRegistration & {
+  /**
+   * Registers this instance on a DOM element with ForesightManager.
+   * Passing `null` or `undefined` unregisters the current element.
+   * Swapping to a different element unregisters the previous one first.
+   * Calling with the already-registered element is a no-op.
+   */
+  register: (element: ForesightElement | null | undefined) => void
 }
 
 /**
@@ -188,8 +173,10 @@ export type ForesightElementInternal = {
   subscribers: Set<() => void> | undefined
   /** Listeners notified whenever `bounds` is replaced. Created on first subscribe. */
   boundsSubscribers: Set<() => void> | undefined
-  /** The stable handle returned by every `register()` call for this entry. */
-  handle: ForesightRegisterResult | undefined
+  /** Active binding token that currently owns this entry. */
+  owner: object | undefined
+  /** Cleanup hook invoked when another registration displaces {@link owner}. */
+  onDisplace: (() => void) | undefined
 }
 
 export type callbackStatus = Extract<ElementStatus, "succeeded" | "failed">
@@ -333,9 +320,9 @@ export type ForesightRegisterNodeListOptions = ForesightOptions & {
 }
 
 /**
- * Registration options without the DOM `element`. Used by {@link createForesightHandle},
- * `setOptions()`, `updateElementOptions()`, and all framework bindings (`useForesight`,
- * `<Foresight>`, `foresight`, `[fsForesight]`).
+ * Registration options without the DOM `element`. Used by {@link createForesightRegistration},
+ * `setOptions()`, and all framework bindings (`useForesight`, `<Foresight>`, `foresight`,
+ * `[fsForesight]`).
  *
  * @link https://foresightjs.com/docs/getting_started/typescript#foresightoptions
  */

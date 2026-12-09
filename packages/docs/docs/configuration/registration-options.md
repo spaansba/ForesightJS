@@ -42,26 +42,24 @@ const { unregister, setOptions, getSnapshot } = ForesightManager.instance.regist
 
 ## Updating Options After Registration
 
-Use `updateElementOptions` to change the options of an already-registered element without unregistering it. Only the fields you pass are updated; omitted fields keep their current values. It returns the updated `ForesightElementState` and throws if the element is not registered.
-
-```javascript
-ForesightManager.instance.updateElementOptions(myElement, {
-  callback: () => console.log("new callback"),
-  hitSlop: 100,
-  enabled: false,
-})
-```
-
-To replace all options instead, call `setOptions` on the registration. It takes the same options as `register` and resets every omitted field to its default. Calling `register` again for the same element does the same and returns the same registration.
+Call `setOptions` on the returned registration to update options without unregistering. Pass a function to patch specific fields, or a plain object to replace all options (omitted fields reset to defaults).
 
 ```javascript
 const registration = ForesightManager.instance.register({ element: myElement, callback })
 
+// Patch specific fields
+registration.setOptions(prev => ({
+  ...prev,
+  hitSlop: 100,
+  enabled: false,
+}))
+
+// Replace all options
 registration.setOptions({
   callback: () => console.log("new callback"),
 })
 ```
 
-The framework integrations use `setOptions` under the hood: the React hooks, Vue composables/directive, Svelte attachments and Angular directive/service/component update the registration in place whenever your options change, and removing an option resets it to its default.
+Calling `register` again for the same element also replaces its options and returns the same registration.
 
 <ElementSettings />

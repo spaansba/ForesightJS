@@ -9,11 +9,7 @@ import {
   type AfterViewInit,
   type OnDestroy,
 } from "@angular/core"
-import {
-  ForesightComponent,
-  ForesightService,
-  type ForesightRegistration,
-} from "@foresightjs/angular"
+import { ForesightComponent, ForesightService, type ForesightResult } from "@foresightjs/angular"
 import { createUnregisteredSnapshot } from "js.foresight"
 import { demoState, sleep, statsRows } from "../../shared/demo"
 import { RowsComponent, injectStore } from "../ui"
@@ -67,7 +63,7 @@ export class ExtrasPage implements AfterViewInit, OnDestroy {
 
   private readonly foresight = inject(ForesightService)
   private readonly manual = viewChild.required<ElementRef<HTMLButtonElement>>("manual")
-  private readonly registration = signal<ForesightRegistration | null>(null)
+  private readonly registration = signal<ForesightResult | null>(null)
   protected readonly serviceState = computed(
     () => this.registration()?.state() ?? createUnregisteredSnapshot()
   )

@@ -1,9 +1,5 @@
 import type { ObjectDirective } from "vue"
-import {
-  ForesightManager,
-  type ForesightCallback,
-  type ForesightRegisterResult,
-} from "js.foresight"
+import { ForesightManager, type ForesightCallback, type ForesightRegistration } from "js.foresight"
 import type { ForesightOptions } from "../types"
 
 /** Shorthand: pass just the callback instead of a full options object. */
@@ -13,7 +9,7 @@ type ForesightDirectiveValue = ForesightOptions | CallbackShorthand
 
 type ForesightDirectiveElement = HTMLElement | SVGElement
 
-const resultMap = new WeakMap<ForesightDirectiveElement, ForesightRegisterResult>()
+const resultMap = new WeakMap<ForesightDirectiveElement, ForesightRegistration>()
 
 const isCallbackShorthand = (value: ForesightDirectiveValue): value is CallbackShorthand =>
   typeof value === "function"

@@ -3,19 +3,19 @@ import { isPlatformBrowser } from "@angular/common"
 import {
   ForesightManager,
   UNREGISTERED_SNAPSHOT,
-  createForesightHandle,
+  createForesightRegistration,
   type ForesightElementState,
   type ForesightEvent,
   type ForesightEventMap,
 } from "js.foresight"
-import type { ForesightOptions, ForesightRegistration } from "../types"
+import type { ForesightOptions, ForesightResult } from "../types"
 
 @Injectable({ providedIn: "root" })
 export class ForesightService {
   private readonly zone = inject(NgZone)
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID))
 
-  register(element: Element, options: ForesightOptions): ForesightRegistration {
+  register(element: Element, options: ForesightOptions): ForesightResult {
     if (!this.isBrowser) {
       return {
         state: signal(UNREGISTERED_SNAPSHOT).asReadonly(),
@@ -37,14 +37,14 @@ export class ForesightService {
       callback: (...args) => this.zone.run(() => opts.callback(...args)),
     })
 
-    const handle = createForesightHandle(withZonedCallback(options))
+    const handle = createForesightRegistration(withZonedCallback(options))
     const state = signal<Readonly<ForesightElementState>>(handle.getSnapshot())
 
     const unsubscribe = handle.subscribe(() => {
       this.zone.run(() => state.set(handle.getSnapshot()))
     })
 
-    this.zone.runOutsideAngular(() => handle.attach(element))
+    this.zone.runOutsideAngular(() => handle.register(element))
 
     return {
       state: state.asReadonly(),
@@ -54,7 +54,7 @@ export class ForesightService {
       },
 
       unregister: () => {
-        this.zone.runOutsideAngular(() => handle.detach())
+        this.zone.runOutsideAngular(() => handle.unregister())
         unsubscribe()
       },
     }

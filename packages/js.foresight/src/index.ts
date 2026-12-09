@@ -1,5 +1,5 @@
 export { ForesightManager } from "./managers/ForesightManager"
-export { createForesightHandle } from "./core/createForesightHandle"
+export { createForesightRegistration } from "./core/createForesightRegistration"
 export { UNREGISTERED_SNAPSHOT, createUnregisteredSnapshot } from "./helpers/createInitialState"
 export type {
   ForesightRegister,
@@ -9,8 +9,8 @@ export type {
   ForesightElementState,
   ElementBounds,
   ElementStatus,
-  ForesightHandle,
-  ForesightRegisterResult,
+  ForesightRegistration,
+  BindableForesightRegistration,
   UpdateForsightManagerSettings,
   ForesightManagerSettings,
   ForesightCallback,

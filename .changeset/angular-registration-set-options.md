@@ -2,4 +2,4 @@
 "@foresightjs/angular": major
 ---
 
-`ForesightRegistration.update` is renamed to `setOptions` to match core. `getSnapshot` is removed, read `registration.state()` instead.
+`ForesightRegistration` is renamed to `ForesightResult` (matching React, Vue, and Svelte), `update` is renamed to `setOptions` to match core, and `getSnapshot` is removed (read `result.state()` instead).

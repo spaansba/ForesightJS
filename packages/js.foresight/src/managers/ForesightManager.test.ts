@@ -1116,7 +1116,7 @@ describe("ForesightManager", () => {
         expandedTop = manager.getElementBounds(element)?.expandedRect.top
       })
 
-      manager.updateElementOptions(element, { hitSlop: 50 })
+      result.setOptions(prev => ({ ...prev, hitSlop: 50 }))
 
       expect(order).toEqual(["bounds", "state"])
       expect(expandedTop).toBe(50)
@@ -1139,9 +1139,9 @@ describe("ForesightManager", () => {
     })
   })
 
-  describe("updateElementOptions", () => {
-    it("updates name, meta and reactivateAfter and notifies subscribers", () => {
-      const { manager, element, result, state } = setup({
+  describe("setOptions", () => {
+    it("updates name, meta and reactivateAfter via functional updater and notifies subscribers", () => {
+      const { result, state } = setup({
         name: "old",
         meta: { route: "/a" },
         reactivateAfter: 5000,
@@ -1149,39 +1149,22 @@ describe("ForesightManager", () => {
       const listener = vi.fn()
       result.subscribe(listener)
 
-      manager.updateElementOptions(element, {
+      result.setOptions(prev => ({
+        ...prev,
         name: "new",
         meta: { route: "/b" },
         reactivateAfter: 1000,
-      })
+      }))
 
       expect(state()).toMatchObject({ name: "new", meta: { route: "/b" }, reactivateAfter: 1000 })
       expect(listener).toHaveBeenCalled()
     })
 
-    it("keeps omitted options", () => {
-      const { manager, element, state } = setup({
-        name: "my-name",
-        reactivateAfter: 3000,
-        meta: { x: 1 },
-        enabled: false,
-      })
-
-      manager.updateElementOptions(element, {})
-
-      expect(state()).toMatchObject({
-        name: "my-name",
-        reactivateAfter: 3000,
-        meta: { x: 1 },
-        isEnabled: false,
-      })
-    })
-
     it("swaps the callback", async () => {
-      const { manager, element, callback } = setup()
+      const { element, callback, result } = setup()
       const next = vi.fn()
 
-      manager.updateElementOptions(element, { callback: next })
+      result.setOptions(prev => ({ ...prev, callback: next }))
       await hover(element)
 
       expect(callback).not.toHaveBeenCalled()
@@ -1195,9 +1178,9 @@ describe("ForesightManager", () => {
         { top: 100, left: 80, right: 230, bottom: 240 },
       ],
     ])("updates hitSlop %o and recomputes expanded bounds", (hitSlop, expandedRect) => {
-      const { manager, element } = setup({ hitSlop: 10 })
+      const { manager, element, result } = setup({ hitSlop: 10 })
 
-      manager.updateElementOptions(element, { hitSlop })
+      result.setOptions(prev => ({ ...prev, hitSlop }))
 
       expect(manager.getElementBounds(element)?.expandedRect).toEqual(expandedRect)
     })
@@ -1211,9 +1194,10 @@ describe("ForesightManager", () => {
       const hitSlopBefore = state().hitSlop
       const boundsBefore = manager.getElementBounds(element)
 
-      manager.updateElementOptions(element, {
+      result.setOptions(prev => ({
+        ...prev,
         hitSlop: { top: 10, left: 10, right: 10, bottom: 10 },
-      })
+      }))
 
       expect(state().hitSlop).toBe(hitSlopBefore)
       expect(manager.getElementBounds(element)).toBe(boundsBefore)
@@ -1222,68 +1206,58 @@ describe("ForesightManager", () => {
     })
 
     it("reschedules a pending reactivation when reactivateAfter changes", async () => {
-      const { manager, element, state } = setup({ reactivateAfter: 5000 })
+      const { element, result, state } = setup({ reactivateAfter: 5000 })
       await hover(element)
       await settle()
 
-      manager.updateElementOptions(element, { reactivateAfter: 500 })
+      result.setOptions(prev => ({ ...prev, reactivateAfter: 500 }))
       await vi.advanceTimersByTimeAsync(500)
 
       expect(state().isActive).toBe(true)
     })
 
     it("cancels a pending reactivation when updated to Infinity", async () => {
-      const { manager, element, state } = setup({ reactivateAfter: 2000 })
+      const { element, result, state } = setup({ reactivateAfter: 2000 })
       await hover(element)
       await settle()
 
-      manager.updateElementOptions(element, { reactivateAfter: Infinity })
+      result.setOptions(prev => ({ ...prev, reactivateAfter: Infinity }))
       await vi.advanceTimersByTimeAsync(10_000)
 
       expect(state().isActive).toBe(false)
     })
 
     it("does not deactivate an element that has not fired", async () => {
-      const { manager, element, state } = setup({ reactivateAfter: 5000 })
+      const { result, state } = setup({ reactivateAfter: 5000 })
 
-      manager.updateElementOptions(element, { reactivateAfter: 100 })
+      result.setOptions(prev => ({ ...prev, reactivateAfter: 100 }))
       await vi.advanceTimersByTimeAsync(200)
 
       expect(state().isActive).toBe(true)
     })
 
     it("schedules reactivation when updated from Infinity while predicted", async () => {
-      const { manager, element, state } = setup()
+      const { element, result, state } = setup()
       await hover(element)
       await settle()
 
-      manager.updateElementOptions(element, { reactivateAfter: 1000 })
+      result.setOptions(prev => ({ ...prev, reactivateAfter: 1000 }))
       await vi.advanceTimersByTimeAsync(1000)
 
       expectStatus(state(), "idle", true)
     })
 
     it("keeps a pending reactivation when reactivateAfter is unchanged", async () => {
-      const { manager, element, state } = setup({ reactivateAfter: 2000 })
+      const { element, result, state } = setup({ reactivateAfter: 2000 })
       await hover(element)
       await settle()
 
-      manager.updateElementOptions(element, { name: "updated-name" })
+      result.setOptions(prev => ({ ...prev, name: "updated-name" }))
       await vi.advanceTimersByTimeAsync(2000)
 
       expectStatus(state(), "idle", true)
     })
 
-    it("throws when the element is not registered", () => {
-      const manager = ForesightManager.instance
-
-      expect(() => manager.updateElementOptions(createElement(), { name: "test" })).toThrow(
-        "Cannot update options: element is not registered."
-      )
-    })
-  })
-
-  describe("setOptions", () => {
     it("resets omitted options to their registration defaults", () => {
       const { manager, result, state } = setup({
         name: "custom",
@@ -1339,18 +1313,24 @@ describe("ForesightManager", () => {
     it("toggles activity without re-registering", () => {
       const { manager, element, state } = setup({ enabled: false })
 
-      manager.updateElementOptions(element, { enabled: true })
+      manager.setElementEnabled(element, true)
       expect(state()).toMatchObject({ isEnabled: true, isActive: true })
 
-      manager.updateElementOptions(element, { enabled: false })
+      manager.setElementEnabled(element, false)
       expect(state()).toMatchObject({ isRegistered: true, isEnabled: false, isActive: false })
+    })
+
+    it("is a no-op when calling setElementEnabled on an unregistered element", () => {
+      const manager = ForesightManager.instance
+
+      expect(() => manager.setElementEnabled(createElement(), false)).not.toThrow()
     })
 
     it("tears down global listeners when the last active element is disabled", async () => {
       const { manager, element } = setup()
       expect(await isListening(manager)).toBe(true)
 
-      manager.updateElementOptions(element, { enabled: false })
+      manager.setElementEnabled(element, false)
 
       expect(await isListening(manager)).toBe(false)
     })
@@ -1360,8 +1340,8 @@ describe("ForesightManager", () => {
       await hover(element)
       await settle()
 
-      manager.updateElementOptions(element, { enabled: false })
-      manager.updateElementOptions(element, { enabled: true })
+      manager.setElementEnabled(element, false)
+      manager.setElementEnabled(element, true)
 
       expectStatus(state(), "succeeded", false)
       expect(await isListening(manager)).toBe(false)
@@ -1371,7 +1351,7 @@ describe("ForesightManager", () => {
       const { manager, element, state } = setup({ enabled: false })
       expect(await isListening(manager)).toBe(false)
 
-      manager.updateElementOptions(element, { enabled: true })
+      manager.setElementEnabled(element, true)
 
       expectStatus(state(), "idle", true)
       expect(await isListening(manager)).toBe(true)
@@ -1382,7 +1362,7 @@ describe("ForesightManager", () => {
       const { manager, element, state } = setup({ callback, reactivateAfter: 1000 })
       await hover(element)
 
-      manager.updateElementOptions(element, { enabled: false })
+      manager.setElementEnabled(element, false)
       expectStatus(state(), "running", false)
 
       resolve()
@@ -1392,7 +1372,7 @@ describe("ForesightManager", () => {
       await vi.advanceTimersByTimeAsync(1000)
       expectStatus(state(), "idle", false)
 
-      manager.updateElementOptions(element, { enabled: true })
+      manager.setElementEnabled(element, true)
       expectStatus(state(), "idle", true)
     })
   })
@@ -1418,9 +1398,9 @@ describe("ForesightManager", () => {
     })
 
     it("stays inactive when enabled or reactivated", () => {
-      const { manager, element, state } = setup({ enabled: false })
+      const { manager, element, result, state } = setup({ enabled: false })
 
-      manager.updateElementOptions(element, { enabled: true, name: "renamed" })
+      result.setOptions(prev => ({ ...prev, enabled: true, name: "renamed" }))
       manager.reactivate(element)
 
       expect(state()).toMatchObject({ name: "renamed", isEnabled: true, isActive: false })

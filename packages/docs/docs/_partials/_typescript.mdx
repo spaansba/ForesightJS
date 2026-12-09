@@ -32,54 +32,57 @@ ForesightManager.instance.register({
 
 Without augmentation, `ForesightMeta` defaults to `Record<string, unknown>`. Metadata remains optional and defaults to `{}`. Unregistered framework snapshots also contain `{}`, so use optional fields such as `href?: string` if you read them before registration or register elements without metadata. Augmentation only changes types, it does not validate metadata at runtime.
 
-## Most Used Internal types
+## Core Types
 
 ### ForesightElementState
 
-This is the main type used in ForesightJS: the flat, immutable state snapshot of a registered element. Your [callback](#foresightcallback) receives it, most [events](../events.md) carry it as `state`, and `register()` returns it (plus a few functions, see [ForesightRegisterResult](#foresightregisterresult)). The reference is replaced on every logical change, never mutated. Geometry-only changes use [ElementBounds](#elementbounds), on their own subscription channel. Scrolling can still change logical state, such as viewport visibility or prediction status.
+Immutable state snapshot for a registered element, passed to your [callback](#foresightcallback), carried on [events](../events.md), and returned by `registration.getSnapshot()`. See [State Fields](../configuration/registration-options.md#state-fields) for details.
 
 ```TS
 type ForesightElementState = {
-  id: string // unique id assigned during registration
-  name: string // name visible in the devtools
+  id: string
+  name: string
   meta: ForesightMeta
-  hitSlop: Exclude<HitSlop, number> // normalized hit slop applied to this element
+  hitSlop: Exclude<HitSlop, number>
   isIntersectingWithViewport: boolean
   isRegistered: boolean
   isActive: boolean
-  isParked: boolean // detached from the DOM, kept registered but inactive until it reconnects
+  isParked: boolean
   isEnabled: boolean
-  status: "idle" | "running" | "succeeded" | "failed" // prediction lifecycle
+  status: "idle" | "running" | "succeeded" | "failed"
   hitCount: number
-  durationMs: number | undefined // duration of the most recent callback run
-  error: string | null // error of the most recent callback run
+  durationMs: number | undefined
+  error: string | null
   reactivateAfter: number
 }
 ```
 
-See the [registration return value](../configuration/registration-options.md#registration-return-value) for what each field means.
+### ForesightRegistration
 
-### ElementBounds
-
-The element's geometry: its measured rect and the [hitSlop](../configuration/global-settings.md)-expanded rect used for interaction detection. Visible elements' position and size changes are published on a separate channel (`ForesightManager.instance.getElementBounds`/`subscribeToElementBounds`) and kept out of `ForesightElementState`, so geometry-only updates do not notify state subscribers.
+Returned by `ForesightManager.instance.register()`.
 
 ```TS
-type ElementBounds = {
-  originalRect: DOMRectReadOnly // as returned by getBoundingClientRect()
-  expandedRect: Readonly<Rect> // originalRect + hitSlop
+type ForesightRegistration = {
+  unregister: () => void
+  setOptions: (
+    options:
+      | ForesightOptions
+      | ((prev: ForesightOptions) => ForesightOptions)
+  ) => void
+  reactivate: () => void
+  subscribe: (listener: () => void) => () => void
+  getSnapshot: () => ForesightElementState
 }
 ```
 
-### ForesightRegisterResult
+### ElementBounds
 
-What `ForesightManager.instance.register()` returns: control functions and snapshot accessors for the registered element.
+Measured geometry for a registered element, available via `ForesightManager.instance.getElementBounds(element)` and `subscribeToElementBounds(element, listener)`.
 
 ```TS
-type ForesightRegisterResult = {
-  unregister: () => void
-  setOptions: (options: ForesightOptions) => void
-  subscribe: (listener: () => void) => () => void // logical state changes; returns an unsubscribe function
-  getSnapshot: () => ForesightElementState // current state snapshot, stable reference across scrolls
+type ElementBounds = {
+  originalRect: DOMRectReadOnly
+  expandedRect: Readonly<Rect>
 }
 ```
 
@@ -96,22 +99,18 @@ type CallbackHitType =
 
 ### CurrentDeviceStrategy
 
-Represents the current input method being used. ForesightJS automatically detects and switches between strategies.
-
 ```typescript
 type CurrentDeviceStrategy = "mouse" | "touch" | "pen"
 ```
 
 ### ForesightManagerData
 
-Snapshot of the current ForesightManager state: registered elements, [global settings](../configuration/global-settings.md) and the current device strategy. This is primarily used for debugging, monitoring, and development purposes.
-
-This data is returned in the [`managerSettingsChanged`](../events.md) event or by calling [`ForesightManager.instance.getSnapshot()`](../debugging/static-properties.md#foresightmanagerinstancegetsnapshot) manually.
+Returned by [`ForesightManager.instance.getSnapshot()`](../debugging/static-properties.md#foresightmanagerinstancegetsnapshot) and [`managerSettingsChanged`](../events.md).
 
 ```TS
 type ForesightManagerData = {
-  registeredElements: ReadonlyMap<ForesightElement, ForesightElementState> // See above for ForesightElementState
-  settings: Readonly<ForesightManagerSettings> // See configuration for settings
+  registeredElements: ReadonlyMap<ForesightElement, ForesightElementState>
+  settings: Readonly<ForesightManagerSettings>
   currentDeviceStrategy: CurrentDeviceStrategy
   isLimitedConnection: boolean
 }
@@ -121,29 +120,17 @@ type ForesightManagerData = {
 
 ### ForesightCallback
 
-The callback function type used when registering elements. Receives the [`ForesightElementState`](#foresightelementstate) of the element that triggered the callback and a `ForesightCallbackContext`.
-
 ```typescript
 type ForesightCallback = (state: ForesightElementState, context: ForesightCallbackContext) => void
 
 type ForesightCallbackContext = {
-  hitType: CallbackHitType // which prediction fired the callback
-}
-```
-
-This is useful when registering multiple elements with a shared callback, as you can identify which element triggered it:
-
-```typescript
-const myCallback: ForesightCallback = state => {
-  console.log(`Triggered by: ${state.name}`)
+  hitType: CallbackHitType
 }
 ```
 
 ### ForesightOptions
 
-Useful for if you want to create a custom button component in a modern framework. And you want to have the `ForesightRegisterOptions` used in `ForesightManager.instance.register({})` without the element as the element will be the ref of the component.
-
-This type is the options object you pass to the [`useForesight`](../react/useForesight.md) hook in React, the [`useForesight`](../vue/useForesight.md) composable in Vue, the [`foresight`](../svelte/foresight.md) attachment and [`useForesight`](../svelte/useForesight.md) in Svelte, and Angular's [`[fsForesight]`](../angular/directive.md) / [`ForesightService`](../angular/foresight-service.md) APIs.
+Registration options without `element`, used by all framework wrappers and custom wrapper components.
 
 ```typescript
 type ForesightButtonProps = {
@@ -151,25 +138,6 @@ type ForesightButtonProps = {
 }
 ```
 
-## Framework Wrapper Primitives
+## Building a Framework Wrapper
 
-Low-level APIs exported from `js.foresight` for building framework wrappers (such as `@foresightjs/react`, `@foresightjs/vue`, `@foresightjs/svelte`, `@foresightjs/angular`, or custom bindings for Solid/Preact/Web Components). In application code, use your framework package or `ForesightManager.instance.register()` instead.
-
-### ForesightHandle
-
-What `createForesightHandle(options, manager?)` returns: a detachable, SSR-safe registration handle that can be created before a DOM element mounts and survive element swaps. While detached, `getSnapshot()` returns the shared frozen `UNREGISTERED_SNAPSHOT`.
-
-```TS
-type ForesightHandle = {
-  attach: (element: ForesightElement | null | undefined) => void
-  detach: (element?: ForesightElement) => void
-  setOptions: (
-    options:
-      | ForesightOptions
-      | ((prev: ForesightOptions) => ForesightOptions)
-  ) => void
-  reactivate: () => void
-  subscribe: (listener: () => void) => () => void
-  getSnapshot: () => ForesightElementState
-}
-```
+`createForesightRegistration(options)` creates an SSR-safe `BindableForesightRegistration` (`ForesightRegistration` + `register(element)`) before a DOM element mounts, and `UNREGISTERED_SNAPSHOT` provides the shared snapshot while unregistered. Most apps should use a framework package or `ForesightManager.instance.register()` directly.

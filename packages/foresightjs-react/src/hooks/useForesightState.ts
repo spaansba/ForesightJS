@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react"
 import {
   UNREGISTERED_SNAPSHOT,
   type ForesightElementState,
-  type ForesightHandle,
+  type ForesightRegistration,
 } from "js.foresight"
 
 type StateKey = keyof ForesightElementState
@@ -19,7 +19,7 @@ type TrackedStore = {
   getServerSnapshot: () => ForesightElementState
 }
 
-const createTrackedStore = (handle: ForesightHandle): TrackedStore => {
+const createTrackedStore = (handle: ForesightRegistration): TrackedStore => {
   const tracked = new Set<StateKey>()
   let committed: ForesightElementState = handle.getSnapshot()
   let onStoreChange: (() => void) | null = null
@@ -85,7 +85,7 @@ const createTrackedStore = (handle: ForesightHandle): TrackedStore => {
  * and only triggers a re-render when a read field changes.
  */
 export const useForesightState = <T extends object = Record<string, never>>(
-  handle: ForesightHandle,
+  handle: ForesightRegistration,
   extra?: T
 ): T & ForesightElementState => {
   const [store] = useState(() => createTrackedStore(handle))
