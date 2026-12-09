@@ -1,4 +1,4 @@
-import { Injectable, NgZone, PLATFORM_ID, inject, signal } from "@angular/core"
+import { Injectable, NgZone, PLATFORM_ID, VERSION, inject, signal } from "@angular/core"
 import { isPlatformBrowser } from "@angular/common"
 import {
   ForesightManager,
@@ -9,6 +9,12 @@ import {
   type ForesightEventMap,
 } from "js.foresight"
 import type { ForesightOptions, ForesightResult } from "../types"
+
+const needsZoneForSignals = (): boolean => {
+  const major = Number(VERSION.major)
+
+  return major > 0 && major < 18
+}
 
 @Injectable({ providedIn: "root" })
 export class ForesightService {
@@ -27,11 +33,11 @@ export class ForesightService {
     // Run ForesightManager calls outside Angular's zone so its global
     // pointermove listener, rAF loop, MutationObserver, and reactivation
     // timers do not trigger 60 Hz change detection or keep NgZone.isStable
-    // false in Zone.js apps. Re-enter via zone.run at every boundary where
-    // the manager calls back into Angular (user callback, state writes,
-    // event listeners); Angular 17 does not schedule change detection for
-    // signal writes made outside the zone (18+ does via the hybrid
-    // scheduler). Both methods are passthroughs in zoneless apps.
+    // false in Zone.js apps. Re-enter via zone.run for user callbacks and
+    // event listeners. On Angular 18+, signal writes made outside the zone
+    // notify the hybrid change-detection scheduler directly without a full
+    // zone.run() tick; only Angular 17 still needs zone.run() for signal
+    // writes. Both methods are passthroughs in zoneless apps.
     const withZonedCallback = (opts: ForesightOptions): ForesightOptions => ({
       ...opts,
       callback: (...args) => this.zone.run(() => opts.callback(...args)),
@@ -40,9 +46,11 @@ export class ForesightService {
     const handle = createForesightRegistration(withZonedCallback(options))
     const state = signal<Readonly<ForesightElementState>>(handle.getSnapshot())
 
-    const unsubscribe = handle.subscribe(() => {
-      this.zone.run(() => state.set(handle.getSnapshot()))
-    })
+    const syncState = needsZoneForSignals()
+      ? () => this.zone.run(() => state.set(handle.getSnapshot()))
+      : () => state.set(handle.getSnapshot())
+
+    const unsubscribe = handle.subscribe(syncState)
 
     this.zone.runOutsideAngular(() => handle.register(element))
 
