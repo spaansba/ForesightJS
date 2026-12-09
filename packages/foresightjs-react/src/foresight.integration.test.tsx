@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
-import { StrictMode, useLayoutEffect, useRef, useState } from "react"
+import { StrictMode, useLayoutEffect, useRef } from "react"
 import { render } from "@testing-library/react"
 import { ForesightManager } from "js.foresight"
 import { Foresight, useForesight } from "./index"
@@ -21,12 +21,10 @@ const Link = ({ name }: { name: string }) => {
 
 describe("against the real ForesightManager", () => {
   it("stays registered when StrictMode remounts effects without re-attaching the ref", () => {
-    let node: HTMLButtonElement | undefined
+    const element = document.createElement("button")
     const AttachOnce = () => {
       const { elementRef } = useForesight<HTMLButtonElement>({ callback: () => {} })
-      const [element] = useState(() => document.createElement("button"))
       const attached = useRef(false)
-      node = element
 
       useLayoutEffect(() => {
         if (!attached.current) {
@@ -43,10 +41,10 @@ describe("against the real ForesightManager", () => {
         <AttachOnce />
       </StrictMode>
     )
-    expect(registeredElements.has(node!)).toBe(true)
+    expect(registeredElements.has(element)).toBe(true)
 
     unmount()
-    expect(registeredElements.has(node!)).toBe(false)
+    expect(registeredElements.has(element)).toBe(false)
   })
 
   it("useForesight registers, mirrors core state, patches options and unregisters", () => {
