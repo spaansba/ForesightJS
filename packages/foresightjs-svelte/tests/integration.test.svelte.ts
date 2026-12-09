@@ -4,6 +4,7 @@ import { ForesightManager, type ForesightCallback, type ForesightElementState } 
 import Harness from "./Harness.svelte"
 import Shared from "./Shared.svelte"
 import EventsOnMount from "./EventsOnMount.svelte"
+import PlainOptions from "./PlainOptions.svelte"
 import type { ComponentProps } from "svelte"
 
 let manager: ForesightManager
@@ -230,4 +231,28 @@ it("follows the latest attached element and ignores the detached one", () => {
     props.second = false
   })
   expect(snapshot().isRegistered).toBe(false)
+})
+
+it("warns once in dev mode when plain object options re-attach to the same element", () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+
+  try {
+    const props = $state<ComponentProps<typeof PlainOptions>>({ callback: vi.fn(), hitSlop: 10 })
+    apps.push(mount(PlainOptions, { target: document.body, props }))
+    flushSync()
+    expect(warn).not.toHaveBeenCalled()
+
+    flushSync(() => {
+      props.hitSlop = 20
+    })
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0][0]).toContain("foresight(() => options)")
+
+    flushSync(() => {
+      props.hitSlop = 30
+    })
+    expect(warn).toHaveBeenCalledTimes(1)
+  } finally {
+    warn.mockRestore()
+  }
 })
