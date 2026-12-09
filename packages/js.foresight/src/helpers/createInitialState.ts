@@ -4,7 +4,7 @@ import type {
   ForesightElementState,
   ForesightMeta,
   ForesightRegisterOptions,
-  ForesightRegisterOptionsWithoutElement,
+  ForesightOptions,
   HitSlop,
 } from "../types/types"
 import { normalizeHitSlop } from "./rectAndHitSlop"
@@ -47,7 +47,7 @@ export const resolveElementOptions = (
     hitSlop: options.hitSlop !== undefined ? normalizeHitSlop(options.hitSlop) : defaultHitSlop,
     reactivateAfter: options.reactivateAfter ?? DEFAULT_REACTIVATE_AFTER,
     enabled: options.enabled !== false,
-  }) satisfies Required<ForesightRegisterOptionsWithoutElement>
+  }) satisfies Required<ForesightOptions>
 
 /**
  * Creates the internal record for a newly registered element, including the
@@ -108,3 +108,17 @@ export const createElementInternal = (
  */
 export const createUnregisteredSnapshot = (): ForesightElementState =>
   deriveState(createBaseInputs(), false)
+
+/**
+ * Shared, deeply-immutable snapshot for an unregistered element. Safe to share
+ * across handles, SSR, and `useSyncExternalStore` without allocating per call.
+ */
+export const UNREGISTERED_SNAPSHOT: Readonly<ForesightElementState> = Object.freeze(
+  deriveState(
+    {
+      ...createBaseInputs(),
+      hitSlop: Object.freeze({ top: 0, left: 0, right: 0, bottom: 0 }),
+    },
+    false
+  )
+)

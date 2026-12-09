@@ -83,7 +83,7 @@ for (const mode of ["hook", "attachment"] as const) {
         props.options = { enabled: true }
       })
       const latest = setOptions.mock.calls.at(-1)?.[0]
-      expect(latest).toEqual({ callback, enabled: true })
+      expect(latest).toEqual({ callback: expect.any(Function), enabled: true })
       expect(register).toHaveBeenCalledTimes(1)
       if (mode === "hook") {
         expect(snapshot().isEnabled).toBe(true)

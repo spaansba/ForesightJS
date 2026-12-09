@@ -1,6 +1,6 @@
 ## Registration Parameters
 
-**TypeScript Type:** `ForesightRegisterOptions` or `ForesightRegisterOptionsWithoutElement` if you want to omit the `element`
+**TypeScript Type:** `ForesightRegisterOptions` (or `ForesightOptions` without `element`)
 
 ### Required Parameters
 
@@ -175,7 +175,7 @@ ForesightManager.instance.register({
 
 ## Registration Return Value
 
-The `register()` method returns the element's registration: `unregister()`, `setOptions(options)`, `subscribe(listener)`, `getSnapshot()`, `subscribeToBounds(listener)`, and `getBounds()`. Registering the same element again returns the same registration. When a single element is passed, it returns a `ForesightRegisterResult`. When a `NodeList` is passed, it returns `ForesightRegisterResult[]`.
+The `register()` method returns the element's registration: `unregister()`, `setOptions(options)`, `subscribe(listener)`, and `getSnapshot()`. Registering the same element again returns the same registration. When a single element is passed, it returns a `ForesightRegisterResult`. When a `NodeList` is passed, it returns `ForesightRegisterResult[]`.
 
 **TypeScript Type:** `ForesightRegisterResult` or `ForesightRegisterResult[]`
 
@@ -207,21 +207,13 @@ Replaces all options of the registration. Omitted options reset to their registr
 
 #### `subscribe(listener)`
 
-Subscribes to logical state changes for this element. The listener is called every time the state snapshot is replaced - never for geometry-only changes during scroll/resize, which live on the separate bounds channel (`subscribeToBounds`). Returns an unsubscribe function. Together with `getSnapshot` this makes the state usable as an external store without any scroll-induced re-renders.
+Subscribes to logical state changes for this element. The listener is called every time the state snapshot is replaced - never for geometry-only changes during scroll/resize, which are published separately via `ForesightManager.instance.subscribeToElementBounds(element, listener)`. Returns an unsubscribe function. Together with `getSnapshot` this makes the state usable as an external store without any scroll-induced re-renders.
 
 #### `getSnapshot()`
 
 Returns the current immutable `ForesightElementState` snapshot for this element. The snapshot reference is replaced (never mutated) on every logical change.
 
-#### `subscribeToBounds(listener)`
-
-Subscribes to geometry changes for this element. The listener is called every time the element's position or size changes, which is every scroll/resize tick while the element is visible. Returns an unsubscribe function.
-
-#### `getBounds()`
-
-Returns the current immutable `ElementBounds` snapshot for this element: its measured `originalRect` and the hitSlop-expanded `expandedRect` used for interaction detection.
-
-Elements are measured right after the task that registered them, in one batch, so `getBounds()` returns empty rects (and `isIntersectingWithViewport` is `false`) if read synchronously after `register()`. Use `subscribeToBounds` or `subscribe` to get the first measurement.
+Elements are measured right after the task that registered them, in one batch, so `isIntersectingWithViewport` is `false` if read synchronously after `register()`. Use `subscribe` to get the first measurement.
 
 ---
 
@@ -234,7 +226,7 @@ The `ForesightElementState` fields, also passed to your [`callback`](#callback):
 | `id`                         | `string`                                         | Unique identifier assigned during registration.                                                                                                                                                                                                                         |
 | `name`                       | `string`                                         | Human-readable name for debugging, set via the [`name`](#name) option.                                                                                                                                                                                                  |
 | `meta`                       | `ForesightMeta`                                  | Arbitrary user-supplied metadata, set via the [`meta`](#meta) option.                                                                                                                                                                                                   |
-| `hitSlop`                    | `Exclude<HitSlop, number>`                       | The normalized hit slop applied to this element, set via the [`hitSlop`](#hitslop) option. The element's rects are not part of the state, read them via `getBounds()`.                                                                                                  |
+| `hitSlop`                    | `Exclude<HitSlop, number>`                       | The normalized hit slop applied to this element, set via the [`hitSlop`](#hitslop) option. The element's rects are not part of the state, read them via `ForesightManager.instance.getElementBounds(element)`.                                                          |
 | `isRegistered`               | `boolean`                                        | Whether the element is currently tracked by the manager. Stays `true` from registration until it is explicitly unregistered. Detaching the element from the DOM does **not** unregister it: it is parked (kept registered but inactive) and resumes when it reconnects. |
 | `isActive`                   | `boolean`                                        | `true` when a prediction hit fires the callback right now: `status` is `"idle"`, the element is registered, enabled and not parked, and the connection is not limited.                                                                                                  |
 | `isParked`                   | `boolean`                                        | `true` while the element is detached from the DOM and parked: kept registered but inactive. Becomes `false` again when the element reconnects and resumes.                                                                                                              |

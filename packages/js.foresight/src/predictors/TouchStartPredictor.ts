@@ -1,32 +1,24 @@
 import type { ForesightElement } from "../types/types"
-import { BaseForesightModule } from "../core/BaseForesightModule"
+import type { Predictor, PredictorContext } from "./types"
 
-export class TouchStartPredictor extends BaseForesightModule {
-  // Change to touchstart ones it is baseline https://developer.mozilla.org/en-US/docs/Web/API/Element/touchstart_event
-  public observeElement(element: ForesightElement): void {
-    if (element instanceof HTMLElement) {
-      element.addEventListener("pointerdown", this.handleTouchStart, {
-        signal: this.abortController.signal,
-      })
-    }
-  }
+// Change pointerdown to touchstart once it is baseline https://developer.mozilla.org/en-US/docs/Web/API/Element/touchstart_event
+export const startTouchStartPredictor = (ctx: PredictorContext): Predictor => {
+  const abortController = new AbortController()
 
-  // Change to touchstart ones it is baseline https://developer.mozilla.org/en-US/docs/Web/API/Element/touchstart_event
-  public unobserveElement(element: ForesightElement): void {
-    if (element instanceof HTMLElement) {
-      element.removeEventListener("pointerdown", this.handleTouchStart)
-    }
-  }
-
-  protected handleTouchStart = (e: PointerEvent): void => {
-    const currentTarget = e.currentTarget as ForesightElement
-    const data = this.deps.elements.get(currentTarget)
-
+  const handleTouchStart = (e: Event) => {
+    const data = ctx.elements.get(e.currentTarget as ForesightElement)
     if (data) {
-      this.deps.callCallback(data, {
-        kind: "touch",
-      })
-      this.unobserveElement(currentTarget)
+      ctx.callCallback(data, { kind: "touch" })
     }
+  }
+
+  return {
+    observe: element =>
+      element.addEventListener("pointerdown", handleTouchStart, {
+        signal: abortController.signal,
+        once: true,
+      }),
+    unobserve: element => element.removeEventListener("pointerdown", handleTouchStart),
+    stop: () => abortController.abort(),
   }
 }

@@ -5,7 +5,11 @@ import { mockState } from "./setup"
 // Pushes a new snapshot through the mocked manager and notifies every
 // subscriber, like the real manager does on a state change.
 export const emitSnapshot = async (partial: Partial<ForesightElementState>) => {
-  mockState.currentSnapshot = { ...createUnregisteredSnapshot(), ...partial }
+  mockState.currentSnapshot = {
+    ...createUnregisteredSnapshot(),
+    isRegistered: true,
+    ...partial,
+  }
   mockState.listeners.forEach(l => l())
   await nextTick()
 }

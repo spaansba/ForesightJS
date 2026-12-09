@@ -1,44 +1,43 @@
-import {
-  createUnregisteredSnapshot,
-  type ForesightElementState,
-  type ForesightRegisterResult,
-} from "js.foresight"
+import { untrack } from "svelte"
+import { createForesightHandle, type ForesightElementState } from "js.foresight"
 import { attachForesight } from "./attachForesight.svelte.js"
 import type { ForesightOptionsInput, ForesightResult } from "./types.js"
-
-const UNREGISTERED = createUnregisteredSnapshot()
 
 /**
  * Registers one element and exposes its reactive state. Call during component
  * initialization, then `{@attach result.attach}` and read `result.state`.
  */
 export const useForesight = (options: ForesightOptionsInput): ForesightResult => {
-  let state = $state.raw<ForesightElementState>(UNREGISTERED)
-  let current: ForesightRegisterResult | null = null
+  const handle = createForesightHandle(
+    untrack(() => (typeof options === "function" ? options() : options))
+  )
+  let state = $state.raw<ForesightElementState>(handle.getSnapshot())
+  let activeAttachments = 0
+  let unsubscribe: (() => void) | null = null
 
   return {
     get state() {
       return state
     },
+
     attach: element => {
-      const registration = attachForesight(element, options)
-      const sync = () => {
-        if (current === registration) {
-          state = registration.getSnapshot()
-        }
+      if (activeAttachments === 0) {
+        unsubscribe = handle.subscribe(() => {
+          state = handle.getSnapshot()
+        })
       }
 
-      current = registration
-      sync()
-      const unsubscribe = registration.subscribe(sync)
+      activeAttachments++
+
+      attachForesight(handle, element, options)
 
       return () => {
-        unsubscribe()
-        registration.unregister()
+        handle.detach(element)
+        activeAttachments--
 
-        if (current === registration) {
-          current = null
-          state = UNREGISTERED
+        if (activeAttachments === 0) {
+          unsubscribe?.()
+          unsubscribe = null
         }
       }
     },

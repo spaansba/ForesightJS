@@ -6,7 +6,7 @@ import type {
   ForesightCallback,
   ForesightElement,
   ForesightElementState,
-  ForesightRegisterOptionsWithoutElement,
+  ForesightOptions,
 } from "../types/types"
 
 const device = vi.hoisted(() => ({
@@ -57,7 +57,7 @@ const createNodeList = (count: number) => {
   return container.querySelectorAll<ForesightElement>(".foresight-item")
 }
 
-const setup = (options: Partial<ForesightRegisterOptionsWithoutElement> = {}) => {
+const setup = (options: Partial<ForesightOptions> = {}) => {
   const manager = ForesightManager.initialize()
   const element = createElement()
   const callback = vi.fn<ForesightCallback>()
@@ -686,19 +686,8 @@ describe("ForesightManager", () => {
     })
   })
 
-  describe("Lazy loading", () => {
-    it("loads the desktop handler on first registration", async () => {
-      const manager = ForesightManager.initialize()
-      expect(manager["desktopHandler"]).toBeNull()
-      expect(manager["touchDeviceHandler"]).toBeNull()
-
-      manager.register({ element: createElement(), callback: vi.fn() })
-      await settle()
-
-      expect(manager["desktopHandler"]).not.toBeNull()
-    })
-
-    it("does not connect a handler that finished loading after teardown", async () => {
+  describe("Predictor lifecycle", () => {
+    it("stops observing positions after teardown", async () => {
       const { manager, element } = setup()
 
       manager.unregister(element)
@@ -707,20 +696,66 @@ describe("ForesightManager", () => {
       expect(positionObservers.size).toBe(0)
     })
 
-    it("only connects the latest device strategy when switching mid-load", async () => {
-      const { manager, element, callback } = setup()
+    it("only keeps the latest device strategy predictor", async () => {
+      const { element, callback } = setup()
       await settle()
 
       pointerMove(-999, -999, "touch")
       pointerMove(-999, -999, "mouse")
       await settle()
-      expect(manager["touchDeviceHandler"]).not.toBeNull()
 
       element.dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch" }))
       expect(callback).not.toHaveBeenCalled()
     })
 
-    it("does not load the tab predictor until the user presses Tab", async () => {
+    it("keeps the desktop predictor alive when switching between mouse and pen", async () => {
+      const { manager } = setup()
+      await settle()
+
+      const initialObserver = [...positionObservers][0]
+      const strategyListener = vi.fn()
+      manager.addEventListener("deviceStrategyChanged", strategyListener)
+
+      pointerMove(10, 10, "pen")
+      await settle()
+
+      expect(strategyListener).toHaveBeenCalledWith(
+        expect.objectContaining({ oldStrategy: "mouse", newStrategy: "pen" })
+      )
+      expect([...positionObservers][0]).toBe(initialObserver)
+    })
+
+    it("does not schedule animation frames for pointermove on touch devices", async () => {
+      const manager = ForesightManager.initialize({ touchDeviceStrategy: "onTouchStart" })
+      manager.register({ element: createElement(), callback: vi.fn() })
+      await settle()
+
+      pointerMove(10, 10, "touch")
+      await settle()
+
+      const rafSpy = vi.spyOn(globalThis, "requestAnimationFrame")
+      pointerMove(20, 20, "touch")
+
+      expect(rafSpy).not.toHaveBeenCalled()
+      rafSpy.mockRestore()
+    })
+
+    it("triggers onTouchStart for SVG elements", async () => {
+      const manager = ForesightManager.initialize({ touchDeviceStrategy: "onTouchStart" })
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
+      document.body.appendChild(svg)
+      const callback = vi.fn<ForesightCallback>()
+      manager.register({ element: svg, callback })
+      await settle()
+
+      pointerMove(0, 0, "touch")
+      svg.dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch" }))
+
+      expect(callback).toHaveBeenCalledTimes(1)
+      expect(callback.mock.calls[0]?.[1].hitType).toEqual({ kind: "touch" })
+    })
+
+    it("does not predict tab focus before the user presses Tab", async () => {
       const manager = ForesightManager.initialize({ enableTabPrediction: true })
       const first = createElement("first")
       const second = createElement("second")
@@ -733,12 +768,10 @@ describe("ForesightManager", () => {
       pointerMove(0, 0)
       await settle()
 
-      expect(manager["desktopHandler"]?.["tabPredictor"]).toBeNull()
       expect(callback).not.toHaveBeenCalled()
 
       await tabTo(second)
 
-      expect(manager["desktopHandler"]?.["tabPredictor"]).not.toBeNull()
       expect(callback).toHaveBeenCalledTimes(1)
       expect(callback.mock.calls[0]?.[1].hitType).toEqual({ kind: "tab", subType: "forwards" })
     })
@@ -787,7 +820,7 @@ describe("ForesightManager", () => {
       expect(callback).not.toHaveBeenCalled()
     })
 
-    it("does not connect tab predictor when desktop handler disconnects mid-load", async () => {
+    it("does not predict tab focus when the desktop predictor stops mid-load", async () => {
       const manager = ForesightManager.initialize({ enableTabPrediction: true })
       const element = createElement("target")
       const callback = vi.fn<ForesightCallback>()
@@ -800,7 +833,6 @@ describe("ForesightManager", () => {
       await settle()
 
       expect(callback).not.toHaveBeenCalled()
-      expect(manager["desktopHandler"]?.["tabPredictor"]?.isConnected).not.toBe(true)
     })
 
     it("disconnects the previous touch predictor when the strategy changes", async () => {
@@ -1005,14 +1037,14 @@ describe("ForesightManager", () => {
     })
   })
 
-  describe("Bounds channel (getBounds / subscribeToBounds)", () => {
+  describe("Bounds channel (getElementBounds / subscribeToElementBounds)", () => {
     it("notifies only bounds subscribers on a rect-only update", async () => {
-      const { element, result } = setup()
+      const { manager, element, result } = setup()
       await settle()
       const stateListener = vi.fn()
       const boundsListener = vi.fn()
       result.subscribe(stateListener)
-      result.subscribeToBounds(boundsListener)
+      manager.subscribeToElementBounds(element, boundsListener)
       const snapshotBefore = result.getSnapshot()
 
       reportPosition(element, rectAt(300, 300))
@@ -1020,37 +1052,37 @@ describe("ForesightManager", () => {
       expect(boundsListener).toHaveBeenCalledTimes(1)
       expect(stateListener).not.toHaveBeenCalled()
       expect(result.getSnapshot()).toBe(snapshotBefore)
-      expect(result.getBounds().originalRect.top).toBe(300)
+      expect(manager.getElementBounds(element)?.originalRect.top).toBe(300)
     })
 
     it("notifies only state subscribers on a logical change", async () => {
-      const { element, result } = setup()
+      const { manager, element, result } = setup()
       await settle()
       const stateListener = vi.fn()
       const boundsListener = vi.fn()
       result.subscribe(stateListener)
-      result.subscribeToBounds(boundsListener)
-      const boundsBefore = result.getBounds()
+      manager.subscribeToElementBounds(element, boundsListener)
+      const boundsBefore = manager.getElementBounds(element)
 
       await hover(element)
       await settle()
 
       expect(stateListener).toHaveBeenCalled()
       expect(boundsListener).not.toHaveBeenCalled()
-      expect(result.getBounds()).toBe(boundsBefore)
+      expect(manager.getElementBounds(element)).toBe(boundsBefore)
     })
 
     it("does not notify when the rect is unchanged", async () => {
-      const { element, result } = setup()
+      const { manager, element } = setup()
       await settle()
       const boundsListener = vi.fn()
-      result.subscribeToBounds(boundsListener)
-      const boundsBefore = result.getBounds()
+      manager.subscribeToElementBounds(element, boundsListener)
+      const boundsBefore = manager.getElementBounds(element)
 
       reportPosition(element, rectAt())
 
       expect(boundsListener).not.toHaveBeenCalled()
-      expect(result.getBounds()).toBe(boundsBefore)
+      expect(manager.getElementBounds(element)).toBe(boundsBefore)
     })
 
     it("defers measuring until after the registering task", async () => {
@@ -1066,17 +1098,17 @@ describe("ForesightManager", () => {
 
       expect(reads.every(read => read.mock.calls.length === 1)).toBe(true)
       expect(results[0].getSnapshot().isIntersectingWithViewport).toBe(true)
-      expect(results[0].getBounds().originalRect.top).toBe(100)
+      expect(manager.getElementBounds(elements[0])?.originalRect.top).toBe(100)
     })
 
     it("updates bounds before state on a hitSlop change", () => {
       const { manager, element, result } = setup({ hitSlop: 10 })
       const order: string[] = []
       let expandedTop: number | undefined
-      result.subscribeToBounds(() => order.push("bounds"))
+      manager.subscribeToElementBounds(element, () => order.push("bounds"))
       result.subscribe(() => {
         order.push("state")
-        expandedTop = result.getBounds().expandedRect.top
+        expandedTop = manager.getElementBounds(element)?.expandedRect.top
       })
 
       manager.updateElementOptions(element, { hitSlop: 50 })
@@ -1099,19 +1131,6 @@ describe("ForesightManager", () => {
       expect(boundsListener).toHaveBeenCalledTimes(1)
       expect(manager.subscribeToElementBounds(element, vi.fn())).toBeUndefined()
       expect(manager.getElementBounds(element)).toBeUndefined()
-    })
-
-    it("binds results of re-registrations to the same bounds", async () => {
-      const { manager, element, result: first } = setup()
-      const second = manager.register({ element, callback: vi.fn() })
-      await settle()
-      const boundsListener = vi.fn()
-      first.subscribeToBounds(boundsListener)
-
-      reportPosition(element, rectAt(300, 300))
-
-      expect(boundsListener).toHaveBeenCalledTimes(1)
-      expect(second.getBounds()).toBe(first.getBounds())
     })
   })
 
@@ -1183,16 +1202,16 @@ describe("ForesightManager", () => {
       const listener = vi.fn()
       const boundsListener = vi.fn()
       result.subscribe(listener)
-      result.subscribeToBounds(boundsListener)
+      manager.subscribeToElementBounds(element, boundsListener)
       const hitSlopBefore = state().hitSlop
-      const boundsBefore = result.getBounds()
+      const boundsBefore = manager.getElementBounds(element)
 
       manager.updateElementOptions(element, {
         hitSlop: { top: 10, left: 10, right: 10, bottom: 10 },
       })
 
       expect(state().hitSlop).toBe(hitSlopBefore)
-      expect(result.getBounds()).toBe(boundsBefore)
+      expect(manager.getElementBounds(element)).toBe(boundsBefore)
       expect(listener).not.toHaveBeenCalled()
       expect(boundsListener).not.toHaveBeenCalled()
     })

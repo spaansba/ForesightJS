@@ -72,12 +72,9 @@ const ForesightRenderProp = <T extends HTMLElement>({
   children,
   ...options
 }: ForesightProps<T>): ReactNode => {
-  const { elementRef, registerResults } = useForesightRegistration<T>(
-    toRegistrationOptions(options)
-  )
-  const state = useForesightState(registerResults)
+  const { elementRef, handle } = useForesightRegistration<T>(toRegistrationOptions(options))
 
-  return children({ elementRef, ...state })
+  return children(useForesightState(handle, { elementRef }))
 }
 
 const ForesightElement = ({
@@ -111,16 +108,13 @@ const ForesightElement = ({
     enabled,
   } satisfies Record<keyof ForesightOptions, unknown>
 
-  const { elementRef, registerResults } = useForesightRegistration(options)
+  const { elementRef, handle } = useForesightRegistration(options)
 
   const mergedRef = useMergedRef(elementRef, forwardedRef)
 
-  // Subscribe only when something actually reads the state, so a fully static
-  // element does not re-render on state changes
-  const readsState =
-    typeof children === "function" || typeof className === "function" || typeof style === "function"
-
-  const state = useForesightState(readsState ? registerResults : null)
+  // Tracked state: static children/className/style never read any property, so
+  // no subscription is attached and the element never re-renders on state changes.
+  const state = useForesightState(handle)
 
   return (
     <Tag

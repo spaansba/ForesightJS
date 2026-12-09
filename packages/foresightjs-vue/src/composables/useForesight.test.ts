@@ -174,7 +174,11 @@ describe("useForesight", () => {
 
     expect(wrapper.get("[data-testid=el]").attributes("data-status")).toBe("idle")
 
-    mockState.currentSnapshot = { ...createUnregisteredSnapshot(), status: "succeeded" }
+    mockState.currentSnapshot = {
+      ...createUnregisteredSnapshot(),
+      isRegistered: true,
+      status: "succeeded",
+    }
     mockState.listeners.forEach(l => l())
     await nextTick()
 

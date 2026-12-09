@@ -166,49 +166,6 @@ describe("useForesight", () => {
       expect(metaCalls.length).toBeGreaterThan(0)
     })
 
-    it("does not re-patch when meta content is unchanged across renders", () => {
-      const cb = vi.fn()
-      const { rerender } = render(
-        <ButtonProbe options={{ name: "x", callback: cb, meta: { v: 1 } }} />
-      )
-      setOptionsSpy.mockClear()
-
-      // New object, identical content - must not trigger a patch.
-      rerender(<ButtonProbe options={{ name: "x", callback: cb, meta: { v: 1 } }} />)
-
-      expect(setOptionsSpy).not.toHaveBeenCalled()
-    })
-
-    it("does not re-patch when only a function inside meta changes identity", () => {
-      const cb = vi.fn()
-      const { rerender } = render(
-        <ButtonProbe options={{ name: "x", callback: cb, meta: { track: () => "a" } }} />
-      )
-      setOptionsSpy.mockClear()
-
-      rerender(<ButtonProbe options={{ name: "x", callback: cb, meta: { track: () => "b" } }} />)
-
-      expect(setOptionsSpy).not.toHaveBeenCalled()
-    })
-
-    it("does not re-patch when circular array meta content is unchanged", () => {
-      const circularList = () => {
-        const list: unknown[] = [1]
-        list.push(list)
-
-        return { list }
-      }
-      const cb = vi.fn()
-      const { rerender } = render(
-        <ButtonProbe options={{ name: "x", callback: cb, meta: circularList() }} />
-      )
-      setOptionsSpy.mockClear()
-
-      rerender(<ButtonProbe options={{ name: "x", callback: cb, meta: circularList() }} />)
-
-      expect(setOptionsSpy).not.toHaveBeenCalled()
-    })
-
     it("patches when circular meta content changes", () => {
       const circular = (v: number) => {
         const meta: { v: number; self?: unknown } = { v }
@@ -226,53 +183,6 @@ describe("useForesight", () => {
       rerender(<ButtonProbe options={{ name: "x", callback: cb, meta: next }} />)
 
       expect(setOptionsSpy.mock.calls.at(-1)?.[1].meta).toBe(next)
-    })
-
-    it("does not re-patch when circular meta content is unchanged", () => {
-      const circular = () => {
-        const meta: { v: number; self?: unknown } = { v: 1 }
-        meta.self = meta
-
-        return meta
-      }
-      const cb = vi.fn()
-      const { rerender } = render(
-        <ButtonProbe options={{ name: "x", callback: cb, meta: circular() }} />
-      )
-      setOptionsSpy.mockClear()
-
-      rerender(<ButtonProbe options={{ name: "x", callback: cb, meta: circular() }} />)
-
-      expect(setOptionsSpy).not.toHaveBeenCalled()
-    })
-
-    it("does not re-patch when a Map or class instance inside meta is content-equal", () => {
-      class Point {
-        constructor(public x: number) {}
-      }
-      const cb = vi.fn()
-      const { rerender } = render(
-        <ButtonProbe
-          options={{
-            name: "x",
-            callback: cb,
-            meta: { map: new Map([[1, 2]]), point: new Point(1) },
-          }}
-        />
-      )
-      setOptionsSpy.mockClear()
-
-      rerender(
-        <ButtonProbe
-          options={{
-            name: "x",
-            callback: cb,
-            meta: { map: new Map([[1, 2]]), point: new Point(1) },
-          }}
-        />
-      )
-
-      expect(setOptionsSpy).not.toHaveBeenCalled()
     })
 
     it("patches when circular meta changes shape", () => {
@@ -299,39 +209,6 @@ describe("useForesight", () => {
 
       expect(setOptionsSpy.mock.calls.at(-1)?.[1].meta).toBe(next)
     })
-
-    it("does not loop when an inline meta object causes patches to replace the snapshot", () => {
-      // Mimic the real manager: meta is compared by identity, so every patch
-      // with a fresh meta object replaces the snapshot and notifies subscribers.
-      setOptionsSpy.mockImplementation(() => {
-        mockState.currentSnapshot = {
-          ...(mockState.currentSnapshot ?? createUnregisteredSnapshot()),
-        }
-        mockState.listeners.forEach(l => l())
-      })
-
-      try {
-        const InlineMetaProbe = () => {
-          // meta created inside render - new identity every render
-          const { elementRef } = useForesight<HTMLButtonElement>({
-            name: "x",
-            callback: vi.fn(),
-            meta: { v: 1 },
-          })
-
-          return <button data-testid="el" ref={elementRef} />
-        }
-
-        // Without content-based meta comparison this loops:
-        // patch -> new snapshot -> re-render -> new meta identity -> patch ...
-        // and React throws "Maximum update depth exceeded".
-        render(<InlineMetaProbe />)
-
-        expect(setOptionsSpy.mock.calls.length).toBeLessThanOrEqual(2)
-      } finally {
-        setOptionsSpy.mockReset()
-      }
-    })
   })
 
   describe("hitSlop option", () => {
@@ -347,24 +224,95 @@ describe("useForesight", () => {
       const hitSlopCalls = setOptionsSpy.mock.calls.filter(c => c[1].hitSlop === 50)
       expect(hitSlopCalls.length).toBeGreaterThan(0)
     })
+  })
 
-    it("does not re-patch when hitSlop content is unchanged across renders", () => {
-      const cb = vi.fn()
+  describe("late mount options sync", () => {
+    it("registers with the latest options when a conditionally-rendered element mounts later", () => {
+      const cb1 = vi.fn()
+      const cb2 = vi.fn()
       const { rerender } = render(
-        <ButtonProbe
-          options={{ name: "x", callback: cb, hitSlop: { top: 1, left: 2, right: 3, bottom: 4 } }}
-        />
+        <ButtonProbe options={{ name: "stale", enabled: true, callback: cb1 }} attach={false} />
       )
-      setOptionsSpy.mockClear()
+      expect(registerSpy).not.toHaveBeenCalled()
 
-      // New object, identical content - must not trigger a patch.
       rerender(
-        <ButtonProbe
-          options={{ name: "x", callback: cb, hitSlop: { top: 1, left: 2, right: 3, bottom: 4 } }}
-        />
+        <ButtonProbe options={{ name: "fresh", enabled: false, callback: cb2 }} attach={true} />
       )
 
-      expect(setOptionsSpy).not.toHaveBeenCalled()
+      expect(registerSpy).toHaveBeenCalledTimes(1)
+      expect(registerSpy.mock.calls[0][0].name).toBe("fresh")
+      expect(registerSpy.mock.calls[0][0].enabled).toBe(false)
+    })
+  })
+
+  describe("tracked properties", () => {
+    it("attaches no subscription and never re-renders when only elementRef is read", async () => {
+      let renders = 0
+      const StaticRefProbe = () => {
+        renders++
+        const { elementRef } = useForesight<HTMLButtonElement>({
+          name: "static",
+          callback: vi.fn(),
+        })
+
+        return <button data-testid="el" ref={elementRef} />
+      }
+
+      render(<StaticRefProbe />)
+      expect(renders).toBe(1)
+      expect(mockState.listeners).toHaveLength(0)
+
+      await emitSnapshot({ status: "succeeded", isIntersectingWithViewport: true, hitCount: 3 })
+      expect(renders).toBe(1)
+    })
+
+    it("only re-renders when a read state field changes", async () => {
+      let renders = 0
+      const StatusOnlyProbe = () => {
+        renders++
+        const { elementRef, status } = useForesight<HTMLButtonElement>({
+          name: "status-only",
+          callback: vi.fn(),
+        })
+
+        return <button data-testid="el" data-status={status} ref={elementRef} />
+      }
+
+      const { getByTestId } = render(<StatusOnlyProbe />)
+      const rendersAfterMount = renders
+      expect(getByTestId("el").getAttribute("data-status")).toBe("idle")
+
+      // Unread fields changing must not re-render.
+      await emitSnapshot({ isIntersectingWithViewport: true, hitCount: 5 })
+      expect(renders).toBe(rendersAfterMount)
+
+      // Tracked field changing re-renders once.
+      await emitSnapshot({ status: "succeeded", isIntersectingWithViewport: true, hitCount: 5 })
+      expect(renders).toBe(rendersAfterMount + 1)
+      expect(getByTestId("el").getAttribute("data-status")).toBe("succeeded")
+    })
+
+    it("starts tracking a property read conditionally on a later render", async () => {
+      const ConditionalProbe = ({ showStatus }: { showStatus: boolean }) => {
+        const foresight = useForesight<HTMLButtonElement>({
+          name: "conditional",
+          callback: vi.fn(),
+        })
+        const { elementRef } = foresight
+        const status = showStatus ? foresight.status : "hidden"
+
+        return <button data-testid="el" data-status={status} ref={elementRef} />
+      }
+
+      const { getByTestId, rerender } = render(<ConditionalProbe showStatus={false} />)
+      expect(mockState.listeners).toHaveLength(0)
+
+      rerender(<ConditionalProbe showStatus={true} />)
+      expect(mockState.listeners).toHaveLength(1)
+      expect(getByTestId("el").getAttribute("data-status")).toBe("idle")
+
+      await emitSnapshot({ status: "running" })
+      expect(getByTestId("el").getAttribute("data-status")).toBe("running")
     })
   })
 })

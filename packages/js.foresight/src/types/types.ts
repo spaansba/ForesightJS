@@ -66,7 +66,7 @@ export type ForesightElementState = {
   /** Arbitrary user-supplied metadata. */
   meta: ForesightMeta
   /** The normalized hit slop applied to this element. The element's rects live in
-   * {@link ElementBounds} (see `getBounds`/`subscribeToBounds`), not in this snapshot. */
+   * {@link ElementBounds} (see `ForesightManager.getElementBounds`/`subscribeToElementBounds`), not in this snapshot. */
   hitSlop: Exclude<HitSlop, number>
   /** Time in ms after which a finished element goes back to `idle` (Infinity = never). */
   reactivateAfter: number
@@ -110,10 +110,10 @@ export type ForesightRegisterResult = {
    * Replaces all options of the registration. Omitted options reset to their
    * registration defaults. No-op once the element is unregistered.
    */
-  setOptions: (options: ForesightRegisterOptionsWithoutElement) => void
+  setOptions: (options: ForesightOptions) => void
   /**
    * Subscribe to logical state changes for this element. Never fires for
-   * geometry-only changes (scroll/resize), use `subscribeToBounds` for those.
+   * geometry-only changes (scroll/resize), use `ForesightManager.subscribeToElementBounds` for those.
    * Returns an unsubscribe function.
    */
   subscribe: (listener: () => void) => () => void
@@ -122,15 +122,51 @@ export type ForesightRegisterResult = {
    * The reference only changes when logical state changes - never on scroll.
    */
   getSnapshot: () => ForesightElementState
+}
+
+/**
+ * Detachable registration handle created by {@link createForesightHandle}.
+ * Can be constructed before a DOM element exists, attached/detached across
+ * element swaps, and subscribed to for its entire lifetime.
+ */
+export type ForesightHandle = {
   /**
-   * Subscribe to geometry changes for this element (position/size, fired on
-   * every scroll/resize tick while visible). Returns an unsubscribe function.
+   * Attaches the handle to a DOM element (registering it with ForesightManager).
+   * Passing `null` or `undefined` detaches the current element.
+   * Swapping to a different element detaches the previous one first.
+   * Calling with the already-attached element is a no-op.
    */
-  subscribeToBounds: (listener: () => void) => () => void
+  attach: (element: ForesightElement | null | undefined) => void
   /**
-   * Returns the current immutable geometry snapshot for this element.
+   * Detaches from the current element (unregistering it from ForesightManager)
+   * and resets the snapshot to unregistered. No-op when already detached.
+   * When `element` is provided, only detaches if currently attached to that element.
    */
-  getBounds: () => ElementBounds
+  detach: (element?: ForesightElement) => void
+  /**
+   * Replaces all options, or derives the next options from the current ones via
+   * a functional updater. When attached, patches the active registration
+   * (content-deduping `meta` and `hitSlop`, and swapping `callback` without
+   * emitting a state update). When detached, stores the options for the next
+   * `attach()`.
+   */
+  setOptions: (options: ForesightOptions | ((prev: ForesightOptions) => ForesightOptions)) => void
+  /**
+   * Re-arms a settled (`succeeded` / `failed`) element so prediction can fire
+   * again without waiting for `reactivateAfter`. No-op while detached.
+   */
+  reactivate: () => void
+  /**
+   * Subscribes to logical state changes across the handle's lifetime, including
+   * `attach()` / `detach()` transitions and element swaps.
+   * Returns an unsubscribe function.
+   */
+  subscribe: (listener: () => void) => () => void
+  /**
+   * Returns the current immutable state snapshot, or a stable unregistered
+   * snapshot while detached. Safe to call during SSR.
+   */
+  getSnapshot: () => ForesightElementState
 }
 
 /**
@@ -288,22 +324,22 @@ export type UpdateForsightManagerSettings = BaseForesightManagerSettings & {
 /**
  * Type used to register elements to the foresight manager
  */
-export type ForesightRegisterOptions = ForesightRegisterOptionsWithoutElement & {
+export type ForesightRegisterOptions = ForesightOptions & {
   element: ForesightElement
 }
 
-export type ForesightRegisterNodeListOptions = ForesightRegisterOptionsWithoutElement & {
+export type ForesightRegisterNodeListOptions = ForesightOptions & {
   element: NodeListOf<ForesightElement>
 }
 
 /**
- * Use full for if you want to create a custom button component in a modern framework (for example React).
- * And you want to have the ForesightRegisterOptions used in ForesightManager.instance.register({})
- * without the element as the element will be the ref of the component.
+ * Registration options without the DOM `element`. Used by {@link createForesightHandle},
+ * `setOptions()`, `updateElementOptions()`, and all framework bindings (`useForesight`,
+ * `<Foresight>`, `foresight`, `[fsForesight]`).
  *
- * @link https://foresightjs.com/docs/getting_started/typescript#foresightregisteroptionswithoutelement
+ * @link https://foresightjs.com/docs/getting_started/typescript#foresightoptions
  */
-export type ForesightRegisterOptionsWithoutElement = {
+export type ForesightOptions = {
   callback: ForesightCallback
   hitSlop?: HitSlop
   name?: string

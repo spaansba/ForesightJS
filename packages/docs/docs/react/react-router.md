@@ -29,12 +29,12 @@ This example requires React Router v7 in [Framework Mode](https://reactrouter.co
 Below is a wrapper around the React Router `Link` that prefetches with ForesightJS using the [`useForesight`](./useForesight.md) hook. The callback flips a flag that renders `PrefetchPageLinks` for the target route. On mobile devices ForesightJS falls back to the configured [`touchDeviceStrategy`](../configuration/global-settings.md#touch-device-settings).
 
 ```tsx
-import { useForesight, type ForesightRegisterOptionsWithoutElement } from "@foresightjs/react"
+import { useForesight, type ForesightOptions } from "@foresightjs/react"
 import { useState } from "react"
 import { createPath, Link, PrefetchPageLinks, useResolvedPath, type LinkProps } from "react-router"
 
 interface ForesightLinkProps
-  extends Omit<LinkProps, "prefetch">, Omit<ForesightRegisterOptionsWithoutElement, "callback"> {
+  extends Omit<LinkProps, "prefetch">, Omit<ForesightOptions, "callback"> {
   children: React.ReactNode
   className?: string
 }

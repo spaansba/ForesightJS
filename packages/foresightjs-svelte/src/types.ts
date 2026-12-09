@@ -1,7 +1,7 @@
 import type { Attachment } from "svelte/attachments"
-import type { ForesightElementState, ForesightRegisterOptionsWithoutElement } from "js.foresight"
+import type { ForesightElementState, ForesightOptions } from "js.foresight"
 
-export type ForesightOptions = ForesightRegisterOptionsWithoutElement
+export type { ForesightOptions }
 
 /** Options, or a getter so reactive options update the registration in place. */
 export type ForesightOptionsInput = ForesightOptions | (() => ForesightOptions)

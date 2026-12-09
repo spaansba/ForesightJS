@@ -1,5 +1,6 @@
 export { ForesightManager } from "./managers/ForesightManager"
-export { createUnregisteredSnapshot } from "./helpers/createInitialState"
+export { createForesightHandle } from "./core/createForesightHandle"
+export { UNREGISTERED_SNAPSHOT, createUnregisteredSnapshot } from "./helpers/createInitialState"
 export type {
   ForesightRegister,
   ForesightMeta,
@@ -8,6 +9,7 @@ export type {
   ForesightElementState,
   ElementBounds,
   ElementStatus,
+  ForesightHandle,
   ForesightRegisterResult,
   UpdateForsightManagerSettings,
   ForesightManagerSettings,
@@ -15,7 +17,7 @@ export type {
   ForesightCallbackContext,
   ForesightRegisterOptions,
   ForesightRegisterNodeListOptions,
-  ForesightRegisterOptionsWithoutElement,
+  ForesightOptions,
   ForesightEvent,
   ForesightEventMap,
   ElementRegisteredEvent,
