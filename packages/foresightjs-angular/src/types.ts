@@ -1,10 +1,4 @@
-import type {
-  ForesightCallback,
-  ForesightElementState,
-  ForesightMeta,
-  ForesightOptions,
-  HitSlop,
-} from "js.foresight"
+import type { ForesightCallback, ForesightElementState, ForesightOptions } from "js.foresight"
 import type { Signal } from "@angular/core"
 
 export type { ForesightOptions }
@@ -22,9 +16,6 @@ export type ForesightRegistration = {
 
 export type ForesightDirectiveInputs = {
   value: ForesightDirectiveValue
-  name?: string
-  hitSlop?: HitSlop
-  meta?: ForesightMeta
-  reactivateAfter?: number
-  enabled?: boolean
+} & {
+  [K in Exclude<keyof ForesightOptions, "callback">]-?: ForesightOptions[K] | undefined
 }

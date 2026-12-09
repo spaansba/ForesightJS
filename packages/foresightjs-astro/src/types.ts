@@ -1,5 +1,5 @@
 import type { AstroConfig } from "astro"
-import type { HitSlop, UpdateForsightManagerSettings } from "js.foresight"
+import type { ForesightOptions, UpdateForsightManagerSettings } from "js.foresight"
 
 export const FORESIGHT_STRATEGY = "foresight"
 
@@ -7,12 +7,8 @@ export type AstroPrefetchStrategy = NonNullable<
   Extract<AstroConfig["prefetch"], object>["defaultStrategy"]
 >
 
-export type ForesightLinkOptions = {
-  hitSlop?: HitSlop
-  name?: string
-  reactivateAfter?: number
-  enabled?: boolean
-}
+/** `callback` is the prefetch and `meta` can't be a data attribute, use `registerForesight` for those. */
+export type ForesightLinkOptions = Omit<ForesightOptions, "callback" | "meta">
 
 /**
  * Applies {@link ForesightLinkOptions} to every registered link matching
