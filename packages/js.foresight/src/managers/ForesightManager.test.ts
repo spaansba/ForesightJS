@@ -151,6 +151,14 @@ describe("ForesightManager", () => {
     it("returns the same instance on every access", () => {
       expect(ForesightManager.instance).toBe(ForesightManager.instance)
     })
+
+    it("applies settings from every initialize call", () => {
+      const manager = ForesightManager.initialize({ trajectoryPredictionTime: 150 })
+      ForesightManager.initialize({ trajectoryPredictionTime: 50 })
+
+      expect(manager).toBe(ForesightManager.instance)
+      expect(manager.getSnapshot().settings.trajectoryPredictionTime).toBe(50)
+    })
   })
 
   describe("Registration", () => {

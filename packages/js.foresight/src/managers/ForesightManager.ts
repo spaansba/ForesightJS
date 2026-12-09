@@ -130,6 +130,18 @@ export class ForesightManager {
     return ForesightManager.manager
   }
 
+  /**
+   * @deprecated Use `ForesightManager.instance.setSettings(settings)` instead.
+   */
+  public static initialize(settings?: Partial<UpdateForsightManagerSettings>): ForesightManager {
+    const manager = ForesightManager.instance
+    if (settings) {
+      manager.setSettings(settings)
+    }
+
+    return manager
+  }
+
   private generateId(): string {
     return `foresight-${++this.idCounter}`
   }

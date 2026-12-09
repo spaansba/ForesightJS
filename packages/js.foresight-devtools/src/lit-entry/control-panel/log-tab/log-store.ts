@@ -35,7 +35,7 @@ export class EventLogStore {
   eventsEnabled: LogEvents
   private logIdCounter: number = 0
   private changeListeners: Set<() => void> = new Set()
-  private managerListeners: Map<ForesightEvent, () => void> = new Map()
+  private managerUnsubscribers: Map<ForesightEvent, () => void> = new Map()
   private isAttached: boolean = false
 
   constructor() {
@@ -62,8 +62,8 @@ export class EventLogStore {
 
   /** Stop listening to manager events; the collected logs are kept. */
   detach(): void {
-    this.managerListeners.forEach(off => off())
-    this.managerListeners.clear()
+    this.managerUnsubscribers.forEach(off => off())
+    this.managerUnsubscribers.clear()
     this.isAttached = false
   }
 
@@ -120,19 +120,19 @@ export class EventLogStore {
   }
 
   private addManagerListener(eventType: ForesightEvent): void {
-    if (this.managerListeners.has(eventType)) {
+    if (this.managerUnsubscribers.has(eventType)) {
       return
     }
 
-    this.managerListeners.set(
+    this.managerUnsubscribers.set(
       eventType,
       ForesightManager.instance.on(eventType, event => this.handleEvent(eventType, event))
     )
   }
 
   private removeManagerListener(eventType: ForesightEvent): void {
-    this.managerListeners.get(eventType)?.()
-    this.managerListeners.delete(eventType)
+    this.managerUnsubscribers.get(eventType)?.()
+    this.managerUnsubscribers.delete(eventType)
   }
 
   private handleEvent<K extends ForesightEvent>(eventType: K, event: ForesightEventMap[K]): void {

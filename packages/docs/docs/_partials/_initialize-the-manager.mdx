@@ -26,3 +26,5 @@ ForesightManager.instance.setSettings({
 ## Good to know
 
 The `ForesightManager` is a singleton. `ForesightManager.instance` creates it with default settings on first access and returns the same instance afterwards. `setSettings()` only changes the settings you pass, so you can call it again at any time.
+
+`ForesightManager.initialize(settings)` still works but is deprecated. It does the same as `ForesightManager.instance.setSettings(settings)`.
