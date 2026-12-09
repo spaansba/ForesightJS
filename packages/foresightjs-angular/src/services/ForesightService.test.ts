@@ -1,4 +1,4 @@
-import type { NgZone } from "@angular/core"
+import { VERSION, type NgZone } from "@angular/core"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createUnregisteredSnapshot } from "js.foresight"
 import {
@@ -121,7 +121,7 @@ describe("ForesightService", () => {
     expect(callback).toHaveBeenCalledWith(fired, HOVER_CONTEXT)
   })
 
-  it("runs state writes inside the Angular zone", () => {
+  it("skips zone.run for state writes on Angular 18+", () => {
     const run = vi.fn((fn: () => unknown) => fn())
     const service = createServiceWithZone({ run: run as NgZone["run"] })
     const registration = service.register(document.createElement("button"), { callback: vi.fn() })
@@ -134,14 +134,44 @@ describe("ForesightService", () => {
     }
     mockState.listeners.forEach(listener => listener())
 
-    expect(run).toHaveBeenCalledTimes(1)
+    expect(run).not.toHaveBeenCalled()
     expect(registration.state().status).toBe("succeeded")
 
     run.mockClear()
     registration.unregister()
 
-    expect(run).toHaveBeenCalledTimes(1)
+    expect(run).not.toHaveBeenCalled()
     expect(registration.state().isRegistered).toBe(false)
+  })
+
+  it("runs state writes inside the Angular zone on Angular 17", () => {
+    const originalMajor = VERSION.major
+    Object.defineProperty(VERSION, "major", { value: "17", configurable: true })
+
+    try {
+      const run = vi.fn((fn: () => unknown) => fn())
+      const service = createServiceWithZone({ run: run as NgZone["run"] })
+      const registration = service.register(document.createElement("button"), { callback: vi.fn() })
+
+      run.mockClear()
+      mockState.currentSnapshot = {
+        ...createUnregisteredSnapshot(),
+        isRegistered: true,
+        status: "succeeded",
+      }
+      mockState.listeners.forEach(listener => listener())
+
+      expect(run).toHaveBeenCalledTimes(1)
+      expect(registration.state().status).toBe("succeeded")
+
+      run.mockClear()
+      registration.unregister()
+
+      expect(run).toHaveBeenCalledTimes(1)
+      expect(registration.state().isRegistered).toBe(false)
+    } finally {
+      Object.defineProperty(VERSION, "major", { value: originalMajor, configurable: true })
+    }
   })
 
   it("resets the state signal on unregister", () => {
