@@ -173,6 +173,28 @@ describe("initForesight", () => {
     expect(registeredElements.has(link)).toBe(false)
   })
 
+  it("unregisters persisted links pointing to the current page after navigation and re-registers when leaving", async () => {
+    const originalUrl = location.pathname + location.search + location.hash
+    const aboutLink = addLink("/about", { "data-astro-prefetch": "foresight" })
+
+    try {
+      const { initForesight } = await importInit()
+
+      initForesight({})
+      expect(registeredElements.has(aboutLink)).toBe(true)
+
+      history.replaceState({}, "", "/about")
+      document.dispatchEvent(new Event("astro:page-load"))
+      expect(registeredElements.has(aboutLink)).toBe(false)
+
+      history.replaceState({}, "", "/contact")
+      document.dispatchEvent(new Event("astro:page-load"))
+      expect(registeredElements.has(aboutLink)).toBe(true)
+    } finally {
+      history.replaceState({}, "", originalUrl)
+    }
+  })
+
   it("applies data attribute options to the registration", async () => {
     addLink("/a", {
       "data-astro-prefetch": "foresight",
