@@ -1,7 +1,11 @@
 import { DerivedMapView } from "../helpers/DerivedMapView"
 import { areRectsEqual, getExpandedRect } from "../helpers/rectAndHitSlop"
 import { isDeepEqual } from "../helpers/isDeepEqual"
-import { hasConnectionLimitations, userUsesTouchDevice } from "../helpers/shouldRegister"
+import {
+  hasConnectionLimitations,
+  onConnectionChange,
+  userUsesTouchDevice,
+} from "../helpers/shouldRegister"
 import {
   UNREGISTERED_SNAPSHOT,
   createElementInternal,
@@ -126,6 +130,7 @@ export class ForesightManager {
   private constructor() {
     this._settings = createSettings()
     this.isLimitedConnection = hasConnectionLimitations(this._settings.minimumConnectionType)
+    onConnectionChange(() => this.refreshConnection())
 
     this.predictorContext = {
       elements: this.elementEntries,
@@ -266,8 +271,6 @@ export class ForesightManager {
 
       return binding
     }
-
-    this.refreshConnection()
 
     const entry = createElementInternal(
       options,

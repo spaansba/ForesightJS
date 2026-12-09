@@ -12,6 +12,10 @@ import type {
 const device = vi.hoisted(() => ({
   hasConnectionLimitations: vi.fn(() => false),
   userUsesTouchDevice: vi.fn(() => false),
+  connectionListeners: new Set<() => void>(),
+  onConnectionChange(listener: () => void) {
+    device.connectionListeners.add(listener)
+  },
 }))
 vi.mock("../helpers/shouldRegister", () => device)
 
@@ -142,6 +146,7 @@ describe("ForesightManager", () => {
       manager.unregister(element)
     }
     document.body.innerHTML = ""
+    device.connectionListeners.clear()
     vi.useRealTimers()
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
@@ -1457,6 +1462,15 @@ describe("ForesightManager", () => {
       expect(manager.getSnapshot().isLimitedConnection).toBe(true)
       expect(state()).toMatchObject({ status: "idle", isActive: false })
       expect(await isListening(manager)).toBe(false)
+    })
+    it("re-evaluates registered elements when the connection changes", () => {
+      const { manager, state } = setup()
+
+      device.hasConnectionLimitations.mockReturnValue(false)
+      device.connectionListeners.forEach(listener => listener())
+
+      expect(manager.getSnapshot().isLimitedConnection).toBe(false)
+      expect(state().isActive).toBe(true)
     })
   })
 
