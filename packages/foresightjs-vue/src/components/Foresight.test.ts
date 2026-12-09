@@ -1,4 +1,4 @@
-import { defineComponent, h, nextTick, type PropType } from "vue"
+import { defineComponent, h, nextTick, ref, type PropType } from "vue"
 import { mount } from "@vue/test-utils"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { mockState, registerSpy, setOptionsSpy, unregisterSpy } from "../tests/setup"
@@ -254,6 +254,94 @@ describe("Foresight", () => {
       expect(registerSpy.mock.calls[0][0].element).toBe(
         wrapper.get('[data-testid="child-btn"]').element
       )
+    })
+
+    it("re-registers when an as child component swaps its own root element", async () => {
+      const useLink = ref(false)
+      const SwappingChild = defineComponent({
+        render() {
+          return useLink.value
+            ? h("a", { "data-testid": "child-link", href: "/next" }, "link")
+            : h("button", { "data-testid": "child-btn" }, "button")
+        },
+      })
+
+      const wrapper = mount(Foresight, {
+        props: { as: SwappingChild, callback: vi.fn() },
+        attachTo: document.body,
+      })
+      await nextTick()
+
+      const firstEl = wrapper.get('[data-testid="child-btn"]').element
+      expect(registerSpy).toHaveBeenCalledTimes(1)
+      expect(registerSpy.mock.calls[0][0].element).toBe(firstEl)
+
+      registerSpy.mockClear()
+      unregisterSpy.mockClear()
+
+      useLink.value = true
+      await nextTick()
+      await nextTick()
+
+      const nextEl = wrapper.get('[data-testid="child-link"]').element
+      expect(unregisterSpy).toHaveBeenCalledTimes(1)
+      expect(registerSpy).toHaveBeenCalledTimes(1)
+      expect(registerSpy.mock.calls[0][0].element).toBe(nextEl)
+    })
+
+    it("registers when an as child component transitions from empty to an element and unregisters back to empty", async () => {
+      const show = ref(false)
+      const ToggleChild = defineComponent({
+        render() {
+          return show.value ? h("button", { "data-testid": "child-btn" }, "ready") : null
+        },
+      })
+
+      const wrapper = mount(Foresight, {
+        props: { as: ToggleChild, callback: vi.fn() },
+        attachTo: document.body,
+      })
+      await nextTick()
+      expect(registerSpy).not.toHaveBeenCalled()
+
+      show.value = true
+      await nextTick()
+      await nextTick()
+
+      expect(registerSpy).toHaveBeenCalledTimes(1)
+      expect(registerSpy.mock.calls[0][0].element).toBe(
+        wrapper.get('[data-testid="child-btn"]').element
+      )
+
+      show.value = false
+      await nextTick()
+      await nextTick()
+
+      expect(unregisterSpy).toHaveBeenCalledTimes(1)
+    })
+
+    it("warns in dev mode and registers nothing for a multi-root as component", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+
+      try {
+        const MultiRoot = defineComponent({
+          render() {
+            return [h("span", "one"), h("span", "two")]
+          },
+        })
+
+        mount(Foresight, {
+          props: { as: MultiRoot, callback: vi.fn() },
+          attachTo: document.body,
+        })
+        await nextTick()
+
+        expect(registerSpy).not.toHaveBeenCalled()
+        expect(warn).toHaveBeenCalledTimes(1)
+        expect(warn.mock.calls[0][0]).toContain("multiple root nodes")
+      } finally {
+        warn.mockRestore()
+      }
     })
   })
 })
