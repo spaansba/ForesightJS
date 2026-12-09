@@ -66,7 +66,7 @@ export type ForesightElementState = {
   /** Arbitrary user-supplied metadata. */
   meta: ForesightMeta
   /** The normalized hit slop applied to this element. The element's rects live in
-   * {@link ElementBounds} (see `getBounds`/`subscribeToBounds`), not in this snapshot. */
+   * {@link ElementBounds} (see `ForesightManager.getElementBounds`/`subscribeToElementBounds`), not in this snapshot. */
   hitSlop: Exclude<HitSlop, number>
   /** Time in ms after which a finished element goes back to `idle` (Infinity = never). */
   reactivateAfter: number
@@ -113,7 +113,7 @@ export type ForesightRegisterResult = {
   setOptions: (options: ForesightOptions) => void
   /**
    * Subscribe to logical state changes for this element. Never fires for
-   * geometry-only changes (scroll/resize), use `subscribeToBounds` for those.
+   * geometry-only changes (scroll/resize), use `ForesightManager.subscribeToElementBounds` for those.
    * Returns an unsubscribe function.
    */
   subscribe: (listener: () => void) => () => void
@@ -122,15 +122,6 @@ export type ForesightRegisterResult = {
    * The reference only changes when logical state changes - never on scroll.
    */
   getSnapshot: () => ForesightElementState
-  /**
-   * Subscribe to geometry changes for this element (position/size, fired on
-   * every scroll/resize tick while visible). Returns an unsubscribe function.
-   */
-  subscribeToBounds: (listener: () => void) => () => void
-  /**
-   * Returns the current immutable geometry snapshot for this element.
-   */
-  getBounds: () => ElementBounds
 }
 
 /**
