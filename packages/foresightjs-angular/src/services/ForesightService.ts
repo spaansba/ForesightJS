@@ -68,15 +68,8 @@ export class ForesightService {
       return () => {}
     }
 
-    const controller = new AbortController()
-    const stableListener = (event: ForesightEventMap[K]) => this.zone.run(() => listener(event))
-
-    this.zone.runOutsideAngular(() => {
-      ForesightManager.instance.addEventListener(eventType, stableListener, {
-        signal: controller.signal,
-      })
-    })
-
-    return () => controller.abort()
+    return this.zone.runOutsideAngular(() =>
+      ForesightManager.instance.on(eventType, event => this.zone.run(() => listener(event)))
+    )
   }
 }

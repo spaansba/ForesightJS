@@ -68,7 +68,7 @@ if (typeof window !== "undefined") {
 }
 ```
 
-`initialize()` uses settings only on its first call. A parent effect may run after child registrations, so configure before mounting instead. Later changes go through `ForesightManager.instance.alterGlobalSettings()`.
+Configure before mounting, since a parent effect may run after child registrations.
 
 ## Contributing
 

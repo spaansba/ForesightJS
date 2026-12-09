@@ -105,12 +105,12 @@ type CurrentDeviceStrategy = "mouse" | "touch" | "pen"
 
 ### ForesightManagerData
 
-Returned by [`ForesightManager.instance.getManagerData`](../debugging/static-properties.md#foresightmanagerinstancegetmanagerdata) and [`managerSettingsChanged`](../events.md).
+Returned by [`ForesightManager.instance.getSnapshot()`](../debugging/static-properties.md#foresightmanagerinstancegetsnapshot) and [`managerSettingsChanged`](../events.md).
 
 ```TS
 type ForesightManagerData = {
   registeredElements: ReadonlyMap<ForesightElement, ForesightElementState>
-  globalSettings: Readonly<ForesightManagerSettings>
+  settings: Readonly<ForesightManagerSettings>
   currentDeviceStrategy: CurrentDeviceStrategy
   isLimitedConnection: boolean
 }

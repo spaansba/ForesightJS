@@ -88,14 +88,14 @@ const navLinks = document.querySelectorAll("nav a")
 ForesightManager.instance.unregister(navLinks)
 ```
 
-## ForesightManager.instance.getManagerData {#foresightmanagerinstancegetmanagerdata}
+## ForesightManager.instance.getSnapshot() {#foresightmanagerinstancegetsnapshot}
 
-Snapshot of the current `ForesightManager` state: registered elements, global settings, the current device strategy and the connection state. This is primarily used for debugging, monitoring, and development purposes.
+Returns a snapshot of the current `ForesightManager` state: registered elements, settings, the current device strategy and the connection state. This is primarily used for debugging, monitoring, and development purposes.
 
 **Properties:**
 
 - `registeredElements` - `Map` of all currently registered elements and their associated [`ForesightElementState`](../getting-started/typescript.md#foresightelementstate)
-- `globalSettings` - Current global configuration settings
+- `settings` - Current manager settings
 - `currentDeviceStrategy` - Which strategy is being used: `mouse`, `touch`, or `pen`. This changes dynamically as the input method changes
 - `isLimitedConnection` - `true` when the connection is below `minimumConnectionType` or data saver is on. While `true` no element is active
 
@@ -111,7 +111,7 @@ The return will look something like this:
   },
   "currentDeviceStrategy": "mouse",
   "isLimitedConnection": false,
-  "globalSettings": {
+  "settings": {
     "defaultHitSlop": {
       "bottom": 0,
       "left": 0,

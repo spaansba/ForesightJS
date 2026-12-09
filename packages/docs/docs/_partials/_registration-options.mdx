@@ -222,5 +222,5 @@ const registrations = ForesightManager.instance.register({
 | `reactivateAfter`            | `number`                                         | Cooldown in ms before re-arming (`Infinity` = never).                       |
 
 :::note
-Limited connection detection (`ForesightManager.instance.getManagerData.isLimitedConnection`) relies on the [Network Information API](https://developer.mozilla.org/en-US/docs/Web/API/NetworkInformation) which is not supported in all major browsers. When the API is not available, ForesightJS treats the connection as unlimited.
+Limited connection detection (`ForesightManager.instance.getSnapshot().isLimitedConnection`) relies on the [Network Information API](https://developer.mozilla.org/en-US/docs/Web/API/NetworkInformation) which is not supported in all major browsers. When the API is not available, ForesightJS treats the connection as unlimited.
 :::

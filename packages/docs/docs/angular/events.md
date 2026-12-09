@@ -42,6 +42,6 @@ export class PrefetchCounterComponent {
 }
 ```
 
-The standard `ForesightManager.instance.addEventListener` / `removeEventListener` pattern is also available if you want to listen outside Angular.
+The standard `ForesightManager.instance.on()` is also available if you want to listen outside Angular.
 
 <Events />

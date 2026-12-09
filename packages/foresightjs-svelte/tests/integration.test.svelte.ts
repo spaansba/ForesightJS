@@ -71,7 +71,7 @@ for (const mode of ["hook", "attachment"] as const) {
         mode,
       })
       const registered = vi.fn()
-      manager.addEventListener("elementRegistered", registered)
+      const off = manager.on("elementRegistered", registered)
       render(props)
       flushSync(() => {
         props.options = { enabled: true }
@@ -81,13 +81,13 @@ for (const mode of ["hook", "attachment"] as const) {
       expect(manager.registeredElements.get(element)).toMatchObject({
         isEnabled: true,
         reactivateAfter: Infinity,
-        hitSlop: manager.getManagerData.globalSettings.defaultHitSlop,
+        hitSlop: manager.getSnapshot().settings.defaultHitSlop,
       })
-      manager.removeEventListener("elementRegistered", registered)
+      off()
       if (mode === "hook") {
         expect(snapshot().isEnabled).toBe(true)
         expect(snapshot().reactivateAfter).toBe(null) // JSON serializes Infinity as null.
-        expect(snapshot().hitSlop).toEqual(manager.getManagerData.globalSettings.defaultHitSlop)
+        expect(snapshot().hitSlop).toEqual(manager.getSnapshot().settings.defaultHitSlop)
       }
     })
 
@@ -142,12 +142,12 @@ it("stops manager event subscriptions on component destruction", async () => {
 
 it("receives registrations from its own first render without re-registering", () => {
   const registered = vi.fn()
-  manager.addEventListener("elementRegistered", registered)
+  const off = manager.on("elementRegistered", registered)
   apps.push(mount(EventsOnMount, { target: document.body }))
   flushSync()
   expect(document.querySelector("output")!.textContent).toBe("2")
   expect(registered).toHaveBeenCalledTimes(2)
-  manager.removeEventListener("elementRegistered", registered)
+  off()
 })
 
 it("suppresses disabled callbacks and reacts when enabled", async () => {

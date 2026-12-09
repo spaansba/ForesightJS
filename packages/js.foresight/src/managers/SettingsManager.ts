@@ -29,25 +29,18 @@ const NUMERIC_RANGES = {
   tabOffset: [MIN_TAB_OFFSET, MAX_TAB_OFFSET],
 } satisfies Record<NumericSettingKeys, readonly [min: number, max: number]>
 
-export const createSettings = (
-  initial?: Partial<UpdateForsightManagerSettings>
-): ForesightManagerSettings => {
-  const settings: ForesightManagerSettings = {
-    enableMousePrediction: DEFAULT_ENABLE_MOUSE_PREDICTION,
-    enableScrollPrediction: DEFAULT_ENABLE_SCROLL_PREDICTION,
-    enableTabPrediction: DEFAULT_ENABLE_TAB_PREDICTION,
-    trajectoryPredictionTime: DEFAULT_TRAJECTORY_PREDICTION_TIME,
-    scrollMargin: DEFAULT_SCROLL_MARGIN,
-    tabOffset: DEFAULT_TAB_OFFSET,
-    defaultHitSlop: normalizeHitSlop(DEFAULT_HITSLOP),
-    touchDeviceStrategy: "onTouchStart",
-    minimumConnectionType: "3g",
-    setDataAttributes: true,
-  }
-
-  applySettingsChanges(settings, initial)
-  return settings
-}
+export const createSettings = (): ForesightManagerSettings => ({
+  enableMousePrediction: DEFAULT_ENABLE_MOUSE_PREDICTION,
+  enableScrollPrediction: DEFAULT_ENABLE_SCROLL_PREDICTION,
+  enableTabPrediction: DEFAULT_ENABLE_TAB_PREDICTION,
+  trajectoryPredictionTime: DEFAULT_TRAJECTORY_PREDICTION_TIME,
+  scrollMargin: DEFAULT_SCROLL_MARGIN,
+  tabOffset: DEFAULT_TAB_OFFSET,
+  defaultHitSlop: normalizeHitSlop(DEFAULT_HITSLOP),
+  touchDeviceStrategy: "onTouchStart",
+  minimumConnectionType: "3g",
+  setDataAttributes: true,
+})
 
 const applySetting = <K extends keyof ForesightManagerSettings>(
   settings: ForesightManagerSettings,
@@ -88,12 +81,9 @@ const applySetting = <K extends keyof ForesightManagerSettings>(
  */
 export const applySettingsChanges = (
   settings: ForesightManagerSettings,
-  props?: Partial<UpdateForsightManagerSettings>
+  props: Partial<UpdateForsightManagerSettings>
 ): UpdatedManagerSetting[] => {
   const changes: UpdatedManagerSetting[] = []
-  if (!props) {
-    return changes
-  }
 
   for (const key in props) {
     if (!Object.hasOwn(settings, key)) {
