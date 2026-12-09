@@ -126,11 +126,11 @@ export class SingleElement extends LitElement {
     this._abortController = new AbortController()
     const { signal } = this._abortController
 
-    const managerData = ForesightManager.instance.getManagerData
+    const managerData = ForesightManager.instance.getSnapshot()
     this.currentDeviceStrategy = managerData.currentDeviceStrategy
     this.isLimitedConnection = managerData.isLimitedConnection
 
-    ForesightManager.instance.addEventListener(
+    ForesightManager.instance.on(
       "deviceStrategyChanged",
       (e: DeviceStrategyChangedEvent) => {
         this.currentDeviceStrategy = e.newStrategy
@@ -138,7 +138,7 @@ export class SingleElement extends LitElement {
       { signal }
     )
 
-    ForesightManager.instance.addEventListener(
+    ForesightManager.instance.on(
       "managerSettingsChanged",
       (e: ManagerSettingsChangedEvent) => {
         this.isLimitedConnection = e.managerData.isLimitedConnection

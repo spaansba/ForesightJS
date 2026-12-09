@@ -15,7 +15,7 @@ export const useForesightEvent = <K extends ForesightEvent>(
   eventType: MaybeRefOrGetter<K>,
   listener: ListenerArg<K>
 ): void => {
-  let controller: AbortController | null = null
+  let off: (() => void) | undefined
 
   const resolveListener = isRef(listener) ? () => listener.value : () => listener
 
@@ -24,14 +24,8 @@ export const useForesightEvent = <K extends ForesightEvent>(
       return
     }
 
-    controller?.abort()
-    controller = new AbortController()
-
-    const stableListener = (event: ForesightEventMap[K]) => resolveListener()(event)
-
-    ForesightManager.instance.addEventListener(type, stableListener, {
-      signal: controller.signal,
-    })
+    off?.()
+    off = ForesightManager.instance.on(type, event => resolveListener()(event))
   }
 
   watch(
@@ -41,7 +35,7 @@ export const useForesightEvent = <K extends ForesightEvent>(
   )
 
   onScopeDispose(() => {
-    controller?.abort()
-    controller = null
+    off?.()
+    off = undefined
   })
 }

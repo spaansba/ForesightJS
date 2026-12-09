@@ -88,7 +88,7 @@ for (const mode of ["hook", "attachment"] as const) {
       if (mode === "hook") {
         expect(snapshot().isEnabled).toBe(true)
         expect(snapshot().reactivateAfter).toBe(null) // JSON serializes Infinity as null.
-        expect(snapshot().hitSlop).toEqual(manager.getManagerData.globalSettings.defaultHitSlop)
+        expect(snapshot().hitSlop).toEqual(manager.getSnapshot().settings.defaultHitSlop)
       }
     })
 

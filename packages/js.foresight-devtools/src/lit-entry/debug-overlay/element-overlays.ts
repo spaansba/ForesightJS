@@ -148,7 +148,7 @@ export class ElementOverlays extends LitElement {
     super.connectedCallback()
     this._abortController = new AbortController()
     const { signal } = this._abortController
-    ForesightManager.instance.addEventListener(
+    ForesightManager.instance.on(
       "elementRegistered",
       (e: ElementRegisteredEvent) => {
         this._subscribeToElement(e.element)
@@ -156,7 +156,7 @@ export class ElementOverlays extends LitElement {
       },
       { signal }
     )
-    ForesightManager.instance.addEventListener(
+    ForesightManager.instance.on(
       "elementUnregistered",
       (e: ElementUnregisteredEvent) => {
         this._unsubscribeFromElement(e.element)
@@ -172,14 +172,14 @@ export class ElementOverlays extends LitElement {
       this._syncAlreadyRegisteredElements()
     }
 
-    ForesightManager.instance.addEventListener(
+    ForesightManager.instance.on(
       "callbackInvoked",
       (e: CallbackInvokedEvent) => {
         this.highlightElementCallback(e.element, e.hitType)
       },
       { signal }
     )
-    ForesightManager.instance.addEventListener(
+    ForesightManager.instance.on(
       "callbackCompleted",
       (e: CallbackCompletedEvent) => {
         this.removeElementOverlay(e.element)

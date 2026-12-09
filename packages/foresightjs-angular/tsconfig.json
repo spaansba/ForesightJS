@@ -1,8 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "rootDir": "src",
-    "outDir": "dist",
     "emitDecoratorMetadata": false,
     "experimentalDecorators": true,
     "importHelpers": true,

@@ -122,7 +122,7 @@ export class SettingsTab extends LitElement {
   constructor() {
     super()
     const currentDevtoolsSettings = ForesightDevtools.instance.devtoolsSettings
-    const currentManagerSettings = ForesightManager.instance.getManagerData.globalSettings
+    const currentManagerSettings = ForesightManager.instance.getSnapshot().settings
 
     // Shallow copy is sufficient except for `show`, which we deep-copy so
     // the live and initial snapshots can diverge as the user toggles flags.
@@ -146,10 +146,10 @@ export class SettingsTab extends LitElement {
     super.connectedCallback()
     this._abortController = new AbortController()
     const { signal } = this._abortController
-    ForesightManager.instance.addEventListener(
+    ForesightManager.instance.on(
       "managerSettingsChanged",
       e => {
-        this.managerSettings = e.managerData.globalSettings
+        this.managerSettings = e.managerData.settings
         this._updateChangedSettings()
       },
       { signal }
@@ -235,13 +235,13 @@ export class SettingsTab extends LitElement {
   }
 
   private _handleTouchDeviceStrategyChange = (value: string): void => {
-    ForesightManager.instance.alterGlobalSettings({
+    ForesightManager.instance.setSettings({
       touchDeviceStrategy: value as TouchDeviceStrategy,
     })
   }
 
   private _handleMinimumConnectionTypeChange = (value: string): void => {
-    ForesightManager.instance.alterGlobalSettings({
+    ForesightManager.instance.setSettings({
       minimumConnectionType: value as MinimumConnectionType,
     })
   }

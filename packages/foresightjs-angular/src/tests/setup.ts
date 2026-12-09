@@ -1,85 +1,9 @@
 import "@angular/compiler"
-import { beforeEach, vi } from "vite-plus/test"
-import type {
-  ForesightCallback,
-  ForesightElementState,
-  ForesightRegisterOptions,
-  ForesightOptions,
-  ForesightCallbackContext,
-} from "js.foresight"
+import { vi } from "vite-plus/test"
 
-export const HOVER_CONTEXT: ForesightCallbackContext = {
-  hitType: { kind: "mouse", subType: "hover" },
-}
-
-export const mockState = {
-  listeners: [] as Array<() => void>,
-  currentSnapshot: null as ForesightElementState | null,
-  lastCallbackWrapper: null as ForesightCallback | null,
-  registeredElements: new Set<Element>(),
-}
-
-beforeEach(() => {
-  mockState.registeredElements.clear()
-})
-
-export const registerSpy = vi.fn<(opts: ForesightRegisterOptions) => void>()
-export const setOptionsSpy = vi.fn<(element: unknown, opts: Partial<ForesightOptions>) => void>()
-export const unregisterSpy = vi.fn<() => void>()
-/* oxlint-disable @typescript-eslint/no-explicit-any */
-export const addEventListenerSpy =
-  vi.fn<
-    (type: string, listener: (...args: any[]) => void, options?: { signal?: AbortSignal }) => void
-  >()
-/* oxlint-enable @typescript-eslint/no-explicit-any */
+export * from "../../../js.foresight/test-wrapper-mock"
 
 vi.mock("js.foresight", async importOriginal => {
-  const actual = await importOriginal<typeof import("js.foresight")>()
-  const registeredSnapshot = { ...actual.createUnregisteredSnapshot(), isRegistered: true }
-
-  const mockInstance = {
-    register: (opts: ForesightRegisterOptions) => {
-      registerSpy(opts)
-      mockState.lastCallbackWrapper = opts.callback
-      mockState.registeredElements.add(opts.element)
-
-      return {
-        unregister: () => {
-          mockState.registeredElements.delete(opts.element)
-          unregisterSpy()
-        },
-        setOptions: (next: ForesightOptions) => {
-          if (!mockState.registeredElements.has(opts.element)) {
-            return
-          }
-
-          setOptionsSpy(opts.element, next)
-          if (next.callback) {
-            mockState.lastCallbackWrapper = next.callback
-          }
-        },
-        subscribe: (fn: () => void) => {
-          mockState.listeners.push(fn)
-
-          return () => {
-            mockState.listeners = mockState.listeners.filter(l => l !== fn)
-          }
-        },
-        getSnapshot: () => mockState.currentSnapshot ?? registeredSnapshot,
-      }
-    },
-    addEventListener: addEventListenerSpy,
-    registeredElements: mockState.registeredElements,
-  }
-
-  vi.spyOn(actual.ForesightManager, "instance", "get").mockReturnValue(
-    mockInstance as unknown as (typeof actual.ForesightManager)["instance"]
-  )
-
-  return {
-    ...actual,
-    ForesightManager: {
-      instance: mockInstance,
-    },
-  }
+  const { mockForesight } = await import("../../../js.foresight/test-wrapper-mock")
+  return mockForesight(await importOriginal())
 })

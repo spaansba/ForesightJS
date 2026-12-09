@@ -69,16 +69,16 @@ const startPredictor = (
  * - Detecting when a predicted trajectory intersects with a registered element's bounds.
  * - Invoking callbacks associated with elements upon predicted or actual interaction.
  * - Deactivating elements after their callback completes, with optional reactivation via `reactivateAfter`.
- * - Handling global settings for prediction behavior (e.g., prediction time, tab offset).
+ * - Handling manager settings for prediction behavior (e.g., prediction time, tab offset).
  * - Delegating element observation to the predictor for the current device strategy.
  * - Automatically unregistering elements removed from the DOM using {@link MutationObserver}.
  * - Detecting broader layout shifts via {@link MutationObserver} to update element positions.
  *
- * It should be initialized once using {@link ForesightManager.initialize} and then
- * accessed via the static getter {@link ForesightManager.instance}.
+ * Configure it with {@link ForesightManager.initialize} and access it via the static
+ * getter {@link ForesightManager.instance}.
  */
 export class ForesightManager {
-  private static manager: ForesightManager
+  private static manager: ForesightManager | undefined
 
   /** Internal entries containing full element data, callbacks, and subscribers. */
   private elementEntries: Map<ForesightElement, ForesightElementInternal> = new Map()
@@ -108,11 +108,11 @@ export class ForesightManager {
   private currentDeviceStrategy: CurrentDeviceStrategy = userUsesTouchDevice() ? "touch" : "mouse"
 
   private eventEmitter = new ForesightEventEmitter()
-  private _globalSettings: ForesightManagerSettings
+  private _settings: ForesightManagerSettings
 
-  private constructor(initialSettings?: Partial<UpdateForsightManagerSettings>) {
-    this._globalSettings = createSettings(initialSettings)
-    this.isLimitedConnection = hasConnectionLimitations(this._globalSettings.minimumConnectionType)
+  private constructor() {
+    this._settings = createSettings()
+    this.isLimitedConnection = hasConnectionLimitations(this._settings.minimumConnectionType)
 
     this.predictorContext = {
       elements: this.elementEntries,
@@ -121,47 +121,43 @@ export class ForesightManager {
       emit: this.eventEmitter.emit.bind(this.eventEmitter),
       updateElementState: this.updateElementState.bind(this),
       updateElementBounds: this.updateElementBounds.bind(this),
-      settings: this._globalSettings,
+      settings: this._settings,
     }
   }
 
-  public static initialize(props?: Partial<UpdateForsightManagerSettings>): ForesightManager {
-    if (!this.isInitiated) {
-      ForesightManager.manager = new ForesightManager(props)
-    }
-
-    return ForesightManager.manager
-  }
-
-  public static get isInitiated(): Readonly<boolean> {
-    return !!ForesightManager.manager
+  public static get isInitiated(): boolean {
+    return ForesightManager.manager !== undefined
   }
 
   public static get instance(): ForesightManager {
-    return this.initialize()
+    ForesightManager.manager ??= new ForesightManager()
+    return ForesightManager.manager
+  }
+
+  public static initialize(settings?: Partial<UpdateForsightManagerSettings>): ForesightManager {
+    const manager = ForesightManager.instance
+    if (settings) {
+      manager.setSettings(settings)
+    }
+
+    return manager
   }
 
   private generateId(): string {
     return `foresight-${++this.idCounter}`
   }
 
-  public addEventListener<K extends ForesightEvent>(
+  /**
+   * Listen to a manager event.
+   *
+   * @returns A function that removes the listener.
+   */
+  public on<K extends ForesightEvent>(
     eventType: K,
     listener: ForesightEventListener<K>,
     options?: { signal?: AbortSignal }
-  ): void {
-    this.eventEmitter.addEventListener(eventType, listener, options)
-  }
-
-  public removeEventListener<K extends ForesightEvent>(
-    eventType: K,
-    listener: ForesightEventListener<K>
-  ): void {
-    this.eventEmitter.removeEventListener(eventType, listener)
-  }
-
-  public hasListeners<K extends ForesightEvent>(eventType: K): boolean {
-    return this.eventEmitter.hasListeners(eventType)
+  ): () => void {
+    return this.eventEmitter.on(eventType, listener, options)
   }
 
   /**
@@ -204,10 +200,10 @@ export class ForesightManager {
     return this.elementEntries.get(element)?.bounds
   }
 
-  public get getManagerData(): Readonly<ForesightManagerData> {
+  public getSnapshot(): Readonly<ForesightManagerData> {
     return {
       registeredElements: this.registeredElements,
-      globalSettings: this._globalSettings,
+      settings: this._settings,
       currentDeviceStrategy: this.currentDeviceStrategy,
       isLimitedConnection: this.isLimitedConnection,
     }
@@ -241,7 +237,7 @@ export class ForesightManager {
     const entry = createElementInternal(
       options,
       this.generateId(),
-      this._globalSettings.defaultHitSlop,
+      this._settings.defaultHitSlop,
       this.isLimitedConnection
     )
 
@@ -335,10 +331,7 @@ export class ForesightManager {
   private setElementOptions(entry: ForesightElementInternal, options: ForesightOptions): void {
     this.patchElementOptions(
       entry,
-      resolveElementOptions(
-        { ...options, element: entry.element },
-        this._globalSettings.defaultHitSlop
-      )
+      resolveElementOptions({ ...options, element: entry.element }, this._settings.defaultHitSlop)
     )
   }
 
@@ -459,7 +452,7 @@ export class ForesightManager {
       this.scannableElements.delete(entry)
     }
 
-    if (this._globalSettings.setDataAttributes) {
+    if (this._settings.setDataAttributes) {
       if (next.isRegistered) {
         applyDataAttributes(entry.element, next)
       } else {
@@ -727,7 +720,7 @@ export class ForesightManager {
   }
 
   private refreshConnection(): void {
-    const isLimitedConnection = hasConnectionLimitations(this._globalSettings.minimumConnectionType)
+    const isLimitedConnection = hasConnectionLimitations(this._settings.minimumConnectionType)
     if (isLimitedConnection === this.isLimitedConnection) {
       return
     }
@@ -758,8 +751,8 @@ export class ForesightManager {
     }
   }
 
-  public alterGlobalSettings(props?: Partial<UpdateForsightManagerSettings>): void {
-    const changedSettings = applySettingsChanges(this._globalSettings, props)
+  public setSettings(props: Partial<UpdateForsightManagerSettings>): void {
+    const changedSettings = applySettingsChanges(this._settings, props)
     if (changedSettings.length === 0) {
       return
     }
@@ -790,7 +783,7 @@ export class ForesightManager {
     this.eventEmitter.emit({
       type: "managerSettingsChanged",
       timestamp: Date.now(),
-      managerData: this.getManagerData,
+      managerData: this.getSnapshot(),
       updatedSettings: changedSettings,
     })
   }

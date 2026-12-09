@@ -245,7 +245,7 @@ export class ElementTab extends LitElement {
       this._subscribeToElement(element)
     }
 
-    ForesightManager.instance.addEventListener(
+    ForesightManager.instance.on(
       "elementRegistered",
       (e: ElementRegisteredEvent) => {
         this.elementListItems.set(e.element, e.state)
@@ -257,7 +257,7 @@ export class ElementTab extends LitElement {
       { signal }
     )
 
-    ForesightManager.instance.addEventListener(
+    ForesightManager.instance.on(
       "elementUnregistered",
       (e: ElementUnregisteredEvent) => {
         this._unsubscribeFromElement(e.element)
@@ -271,7 +271,7 @@ export class ElementTab extends LitElement {
       { signal }
     )
 
-    ForesightManager.instance.addEventListener(
+    ForesightManager.instance.on(
       "callbackInvoked",
       (e: CallbackInvokedEvent) => {
         this._pendingElementUpdates.set(e.element, e.state)

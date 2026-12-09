@@ -212,11 +212,10 @@ ForesightManager.initialize({
 
 ## Runtime Configuration Changes
 
-You can update global settings at runtime using `alterGlobalSettings()`. This is mainly for developers building tools on top of `Foresight`. For regular use, set your global settings once during initialization with `ForesightManager.initialize()`.
+You can update settings at runtime using `ForesightManager.instance.setSettings()`. Only the settings you pass change, the rest keep their current value.
 
 ```javascript
-// Change settings after initialization
-ForesightManager.instance.alterGlobalSettings({
+ForesightManager.instance.setSettings({
   trajectoryPredictionTime: 100,
   enableScrollPrediction: false,
 })

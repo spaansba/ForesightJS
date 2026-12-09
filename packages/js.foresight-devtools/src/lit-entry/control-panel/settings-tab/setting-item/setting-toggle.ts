@@ -55,7 +55,7 @@ export class SettingToggle extends LitElement {
           })
         )
       } else {
-        ForesightManager.instance.alterGlobalSettings({
+        ForesightManager.instance.setSettings({
           [this.setting]: targetIsChecked,
         })
       }

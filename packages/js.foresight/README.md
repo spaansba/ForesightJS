@@ -62,8 +62,6 @@ if (typeof window !== "undefined") {
 }
 ```
 
-`initialize()` uses settings only on its first call. Later changes go through `ForesightManager.instance.alterGlobalSettings()`.
-
 ## Integrations
 
 Since ForesightJS is framework agnostic, it can be integrated with any JavaScript framework. There are official packages for React, Vue, Angular, Astro, and Svelte:
