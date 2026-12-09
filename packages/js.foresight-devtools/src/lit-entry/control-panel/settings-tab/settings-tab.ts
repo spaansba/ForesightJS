@@ -29,6 +29,7 @@ import {
 import "../base-tab/tab-content"
 import "../base-tab/tab-header"
 import "../copy-button"
+import { buttonStyles } from "../shared-styles"
 import "./setting-item/setting-toggle"
 import "./setting-item/setting-range"
 import "./setting-item/setting-item"
@@ -47,52 +48,55 @@ type UpdatedDevtoolsSetting = {
 
 @customElement("settings-tab")
 export class SettingsTab extends LitElement {
-  static styles = css`
-    :host {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-    }
+  static styles = [
+    buttonStyles,
+    css`
+      :host {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
 
-    .group {
-      padding-bottom: 6px;
-    }
+      .group {
+        padding-bottom: 6px;
+      }
 
-    .group-head {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      height: 24px;
-      padding: 0 10px;
-    }
+      .group-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 24px;
+        padding: 0 10px;
+      }
 
-    h4 {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: 1;
-      margin: 0;
-      color: var(--tint, var(--fs-muted));
-      font-size: inherit;
-      font-weight: 500;
-      cursor: default;
-    }
+      h4 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+        margin: 0;
+        color: var(--tint, var(--fs-muted));
+        font-size: inherit;
+        font-weight: 500;
+        cursor: default;
+      }
 
-    single-select-dropdown {
-      margin-right: -5px;
-    }
+      single-select-dropdown {
+        margin-right: -5px;
+      }
 
-    h4::after {
-      content: "";
-      flex: 1;
-      border-top: 1px dashed var(--fs-line);
-    }
-  `
+      h4::after {
+        content: "";
+        flex: 1;
+        border-top: 1px dashed var(--fs-line);
+      }
+    `,
+  ]
 
   @state() private managerSettings: ForesightManagerSettings
   @state() private initialSettings: Readonly<{
     manager: ForesightManagerSettings
-    devtools: DevtoolsSettings
+    show: ShowSettings
   }>
   @state() private devtoolsSettings: DevtoolsSettings
   @state() private changedSettings: (UpdatedManagerSetting | UpdatedDevtoolsSetting)[] = []
@@ -121,7 +125,8 @@ export class SettingsTab extends LitElement {
 
   constructor() {
     super()
-    const currentDevtoolsSettings = ForesightDevtools.instance.devtoolsSettings
+    const devtools = ForesightDevtools.instance
+    const currentDevtoolsSettings = devtools.devtoolsSettings
     const currentManagerSettings = ForesightManager.instance.getSnapshot().settings
 
     // Shallow copy is sufficient except for `show`, which we deep-copy so
@@ -130,16 +135,17 @@ export class SettingsTab extends LitElement {
       ...currentDevtoolsSettings,
       show: { ...currentDevtoolsSettings.show },
     }
-    this.managerSettings = Object.assign({}, currentManagerSettings)
+    this.managerSettings = { ...currentManagerSettings }
     this.currentCorner = this.getCurrentCorner()
 
-    this.initialSettings = {
-      devtools: {
-        ...currentDevtoolsSettings,
+    if (!devtools.initialSettings) {
+      devtools.initialSettings = {
+        manager: { ...currentManagerSettings },
         show: { ...currentDevtoolsSettings.show },
-      },
-      manager: Object.assign({}, currentManagerSettings),
+      }
     }
+
+    this.initialSettings = devtools.initialSettings
   }
 
   connectedCallback(): void {
@@ -202,7 +208,7 @@ export class SettingsTab extends LitElement {
     changes: (UpdatedManagerSetting | UpdatedDevtoolsSetting)[]
   ): void {
     for (const key of SHOW_KEYS) {
-      const oldValue = this.initialSettings.devtools.show[key]
+      const oldValue = this.initialSettings.show[key]
       const newValue = this.devtoolsSettings.show[key]
       if (oldValue !== newValue) {
         changes.push({
@@ -272,6 +278,28 @@ export class SettingsTab extends LitElement {
     return "bottom-right"
   }
 
+  private handleResetSettings = (): void => {
+    const initialManager = this.initialSettings.manager
+    ForesightManager.instance.setSettings({
+      enableMousePrediction: initialManager.enableMousePrediction,
+      enableTabPrediction: initialManager.enableTabPrediction,
+      enableScrollPrediction: initialManager.enableScrollPrediction,
+      trajectoryPredictionTime: initialManager.trajectoryPredictionTime,
+      tabOffset: initialManager.tabOffset,
+      scrollMargin: initialManager.scrollMargin,
+      touchDeviceStrategy: initialManager.touchDeviceStrategy,
+      minimumConnectionType: initialManager.minimumConnectionType,
+    })
+
+    const initialShow = { ...this.initialSettings.show }
+    this.devtoolsSettings = {
+      ...this.devtoolsSettings,
+      show: initialShow,
+    }
+    ForesightDevtools.instance.alterDevtoolsSettings({ show: initialShow })
+    this._updateChangedSettings()
+  }
+
   private async handleCopySettings(): Promise<void> {
     if (!this.managerSettings) {
       return
@@ -324,6 +352,17 @@ export class SettingsTab extends LitElement {
             : ""
         }
         <div slot="actions">
+          ${
+            changes.length
+              ? html`<button
+                  class="btn"
+                  title="Reset changed settings back to their initial values"
+                  @click=${this.handleResetSettings}
+                >
+                  reset
+                </button>`
+              : ""
+          }
           <copy-button
             label="copy config"
             title="Copy as ForesightManager.initialize({...})"

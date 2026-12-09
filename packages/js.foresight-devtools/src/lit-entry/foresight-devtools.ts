@@ -1,6 +1,10 @@
 import { LitElement, css, html } from "lit"
 import { customElement, state } from "lit/decorators.js"
-import { ForesightManager, type ForesightElement } from "js.foresight"
+import {
+  ForesightManager,
+  type ForesightElement,
+  type ForesightManagerSettings,
+} from "js.foresight"
 import { countCallbackHit, createCallbackHits } from "../helpers/callbackHits"
 import {
   SHOW_KEYS,
@@ -31,6 +35,10 @@ export class ForesightDevtools extends LitElement {
 
   public readonly callbackHits = createCallbackHits()
   public readonly callbackCompletedAt = new WeakMap<ForesightElement, number>()
+  public initialSettings: Readonly<{
+    manager: ForesightManagerSettings
+    show: ShowSettings
+  }> | null = null
 
   public devtoolsSettings: Required<DevtoolsSettings> = {
     show: {
