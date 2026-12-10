@@ -173,10 +173,18 @@ export type ForesightElementInternal = {
   subscribers: Set<() => void> | undefined
   /** Listeners notified whenever `bounds` is replaced. Created on first subscribe. */
   boundsSubscribers: Set<() => void> | undefined
-  /** Active binding token that currently owns this entry. */
-  owner: object | undefined
-  /** Cleanup hook invoked when another registration displaces {@link owner}. */
-  onDisplace: (() => void) | undefined
+  /** Registration that currently owns this entry. */
+  owner: ElementOwner | undefined
+}
+
+/**
+ * @internal Hooks a registration hands to the manager when binding an element.
+ * `onRelease` fires once when ownership ends: displaced by another registration
+ * or unregistered by anyone.
+ */
+export type ElementOwner = {
+  onChange: () => void
+  onRelease: () => void
 }
 
 export type callbackStatus = Extract<ElementStatus, "succeeded" | "failed">

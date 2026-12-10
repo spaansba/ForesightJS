@@ -31,6 +31,7 @@ import type {
   ElementUnregisteredReason,
   ForesightElement,
   ForesightElementInternal,
+  ElementOwner,
   ForesightElementState,
   ForesightEvent,
   ForesightEventListener,
@@ -69,7 +70,6 @@ const startPredictor = (
 export type ElementBinding = {
   unregister: () => void
   setOptions: (options: ForesightOptions) => void
-  subscribe: (listener: () => void) => () => void
   getSnapshot: () => ForesightElementState
 }
 
@@ -263,14 +263,14 @@ export class ForesightManager {
   }
 
   /** @internal Called by {@link createForesightRegistration} to bind an element. */
-  public bindElement(options: ForesightRegisterOptions, onDisplace?: () => void): ElementBinding {
+  public bindElement(options: ForesightRegisterOptions, owner: ElementOwner): ElementBinding {
     const previousEntry = this.elementEntries.get(options.element)
 
     if (previousEntry) {
-      const binding = this.createBinding(previousEntry, onDisplace)
+      this.releaseOwner(previousEntry)
       this.setElementOptions(previousEntry, options)
 
-      return binding
+      return this.attachOwner(previousEntry, owner)
     }
 
     const entry = createElementInternal(
@@ -299,7 +299,7 @@ export class ForesightManager {
       state: entry.state,
     })
 
-    return this.createBinding(entry, onDisplace)
+    return this.attachOwner(entry, owner)
   }
 
   /**
@@ -328,35 +328,35 @@ export class ForesightManager {
     }
   }
 
-  private isOwner(entry: ForesightElementInternal, owner: object): boolean {
-    return this.elementEntries.get(entry.element) === entry && entry.owner === owner
-  }
+  private attachOwner(entry: ForesightElementInternal, owner: ElementOwner): ElementBinding {
+    entry.owner = owner
+    entry.subscribers ??= new Set()
+    entry.subscribers.add(owner.onChange)
 
-  private createBinding(entry: ForesightElementInternal, onDisplace?: () => void): ElementBinding {
-    const prevOnDisplace = entry.onDisplace
-    const binding: ElementBinding = {
+    return {
       unregister: () => {
-        if (this.isOwner(entry, binding)) {
+        if (entry.owner === owner) {
           this.unregisterElement(entry.element)
         }
       },
       setOptions: options => {
-        if (this.isOwner(entry, binding)) {
+        if (entry.owner === owner) {
           this.setElementOptions(entry, options)
         }
       },
-      subscribe: listener =>
-        this.isOwner(entry, binding)
-          ? this.makeSubscribe(entry, "subscribers")(listener)
-          : () => {},
-      getSnapshot: () => (this.isOwner(entry, binding) ? entry.state : UNREGISTERED_SNAPSHOT),
+      getSnapshot: () => (entry.owner === owner ? entry.state : UNREGISTERED_SNAPSHOT),
+    }
+  }
+
+  private releaseOwner(entry: ForesightElementInternal): void {
+    const { owner } = entry
+    if (!owner) {
+      return
     }
 
-    entry.owner = binding
-    entry.onDisplace = onDisplace
-    prevOnDisplace?.()
-
-    return binding
+    entry.owner = undefined
+    entry.subscribers?.delete(owner.onChange)
+    owner.onRelease()
   }
 
   /**
@@ -571,13 +571,14 @@ export class ForesightManager {
       this.stopDomObserver()
     }
 
+    this.releaseOwner(entry)
+
     const finalState = this.updateElementState(entry, {
       isRegistered: false,
       isParked: false,
       status: "idle",
     })
 
-    entry.onDisplace = undefined
     entry.subscribers?.clear()
     entry.boundsSubscribers?.clear()
 
