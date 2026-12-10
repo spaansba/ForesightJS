@@ -1,6 +1,11 @@
 name: Setup
 description: Install Vite+, Node and dependencies
 
+inputs:
+  install-args:
+    description: YAML/JSON array of arguments passed to vp install
+    default: "['--frozen-lockfile']"
+
 runs:
   using: composite
   steps:
@@ -9,4 +14,4 @@ runs:
         node-version-file: .node-version
         cache: true
         run-install: |
-          args: ['--frozen-lockfile']
+          args: ${{ inputs.install-args }}
