@@ -76,7 +76,7 @@ const projectClip = (
 export const createPositionObserver = (
   callback: (entries: PositionEntry[]) => void
 ): PositionObserver => {
-  const states = new Map<Element, ElementState>()
+  const inView = new Map<Element, ElementState>()
   const lastEntries = new WeakMap<Element, PositionEntry>()
   const pending = new Map<Element, PositionEntry>()
   const abortController = new AbortController()
@@ -154,10 +154,10 @@ export const createPositionObserver = (
   }
 
   const markHidden = (element: Element, rect: DOMRect) => {
-    const state = states.get(element)
+    const state = inView.get(element)
     if (state) {
       untrack(state)
-      states.delete(element)
+      inView.delete(element)
       resizeObserver.unobserve(element)
     }
 
@@ -189,7 +189,7 @@ export const createPositionObserver = (
   }
 
   const track = (element: Element, rect: DOMRect, allowRecalibrate = true) => {
-    const state = states.get(element)
+    const state = inView.get(element)
     if (disconnected || !state) {
       return
     }
@@ -273,7 +273,7 @@ export const createPositionObserver = (
       return
     }
 
-    for (const [element, { observer, rect }] of states) {
+    for (const [element, { observer, rect }] of inView) {
       if (!observer && rect && intersectsViewport(rect)) {
         track(element, rect)
       }
@@ -292,7 +292,7 @@ export const createPositionObserver = (
     for (const entry of entries) {
       const { target, isIntersecting, boundingClientRect, intersectionRect, intersectionRatio } =
         entry
-      const state = states.get(target)
+      const state = inView.get(target)
       if (!state) {
         continue
       }
@@ -314,16 +314,16 @@ export const createPositionObserver = (
   })
 
   const handleScroll = (event: Event) => {
-    if (disconnected || states.size === 0) {
+    if (disconnected || inView.size === 0) {
       return
     }
 
     const scrollTarget = event.target
     if (isDocumentScroll(scrollTarget)) {
-      states.forEach(untrack)
+      inView.forEach(untrack)
       if (probe !== "all") {
         probe = "all"
-        for (const element of states.keys()) {
+        for (const element of inView.keys()) {
           probeObserver.observe(element)
         }
       }
@@ -333,7 +333,7 @@ export const createPositionObserver = (
       }
 
       let affected = false
-      for (const [element, state] of states) {
+      for (const [element, state] of inView) {
         if (!scrollTarget.contains(element)) {
           continue
         }
@@ -361,7 +361,7 @@ export const createPositionObserver = (
     }
 
     for (const { target, borderBoxSize } of entries) {
-      const state = states.get(target)
+      const state = inView.get(target)
       if (!state || hasSameBorderSize(target, state, borderBoxSize[0])) {
         continue
       }
@@ -396,10 +396,10 @@ export const createPositionObserver = (
           continue
         }
 
-        let state = states.get(target)
+        let state = inView.get(target)
         if (!state) {
           state = { clip: null }
-          states.set(target, state)
+          inView.set(target, state)
           resizeObserver.observe(target)
         }
 
@@ -432,7 +432,7 @@ export const createPositionObserver = (
     }
 
     viewport = next
-    for (const [element, state] of states) {
+    for (const [element, state] of inView) {
       const rect = element.getBoundingClientRect()
       if (!intersectsViewport(rect)) {
         pauseHidden(element, state, rect)
@@ -469,10 +469,10 @@ export const createPositionObserver = (
       visibilityObserver.observe(element)
     },
     unobserve: element => {
-      const state = states.get(element)
+      const state = inView.get(element)
       if (state) {
         untrack(state)
-        states.delete(element)
+        inView.delete(element)
       }
 
       probeObserver.unobserve(element)
@@ -485,8 +485,8 @@ export const createPositionObserver = (
       disconnected = true
       clearTimeout(scrollTimer)
       scrollTimer = undefined
-      states.forEach(untrack)
-      states.clear()
+      inView.forEach(untrack)
+      inView.clear()
       probeObserver.disconnect()
       visibilityObserver.disconnect()
       resizeObserver.disconnect()
