@@ -693,18 +693,17 @@ export class ForesightManager {
     if (e.pointerType && e.pointerType !== this.currentDeviceStrategy) {
       const prevStrategy = this.currentDeviceStrategy
       const nextStrategy = e.pointerType as CurrentDeviceStrategy
+      this.currentDeviceStrategy = nextStrategy
+      this.snapshot = null
+      if ((prevStrategy === "touch") !== (nextStrategy === "touch")) {
+        this.restartPredictor(prediction)
+      }
       this.eventEmitter.emit({
         type: "deviceStrategyChanged",
         timestamp: Date.now(),
         newStrategy: nextStrategy,
         oldStrategy: prevStrategy,
       })
-
-      this.currentDeviceStrategy = nextStrategy
-      this.snapshot = null
-      if ((prevStrategy === "touch") !== (nextStrategy === "touch")) {
-        this.restartPredictor(prediction)
-      }
     }
 
     if (prediction.rafId !== null || !prediction.predictor?.onPointerMove) {
