@@ -38,3 +38,25 @@ export const buttonStyles = css`
     height: 13px;
   }
 `
+
+export const selectableRowStyles = css`
+  :host {
+    display: block;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 4px 0 10px;
+    cursor: pointer;
+  }
+
+  .row:hover {
+    background: var(--fs-hover);
+  }
+
+  :host([selected]) .row {
+    background: var(--fs-raised);
+  }
+`

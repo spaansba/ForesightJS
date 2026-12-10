@@ -30,7 +30,7 @@ import "../base-tab/tab-content"
 import "../base-tab/tab-header"
 import "../copy-button"
 import { buttonStyles } from "../shared-styles"
-import "./setting-item/setting-toggle"
+import { SettingToggle } from "./setting-item/setting-toggle"
 import "./setting-item/setting-range"
 import "./setting-item/setting-item"
 import "../dropdown/single-select-dropdown"
@@ -78,7 +78,11 @@ export class SettingsTab extends LitElement {
         color: var(--tint, var(--fs-muted));
         font-size: inherit;
         font-weight: 500;
-        cursor: default;
+      }
+
+      setting-item:has(setting-toggle),
+      .group-head:has(setting-toggle) {
+        cursor: pointer;
       }
 
       single-select-dropdown {
@@ -218,6 +222,19 @@ export class SettingsTab extends LitElement {
         } as UpdatedDevtoolsSetting)
       }
     }
+  }
+
+  private _handleRowClick(event: MouseEvent): void {
+    const path = event.composedPath()
+    if (path.some(target => target instanceof SettingToggle)) {
+      return
+    }
+
+    const row = path.find(
+      (target): target is HTMLElement =>
+        target instanceof HTMLElement && target.matches("setting-item, .group-head")
+    )
+    row?.querySelector("setting-toggle")?.toggle()
   }
 
   private _handleDevtoolsSettingChange(e: CustomEvent<{ setting: string; value: boolean }>): void {
@@ -371,7 +388,7 @@ export class SettingsTab extends LitElement {
         </div>
       </tab-header>
 
-      <tab-content>
+      <tab-content @click=${this._handleRowClick}>
         <div class="group" style="--tint: var(--fs-mouse)">
           <div class="group-head">
             <h4

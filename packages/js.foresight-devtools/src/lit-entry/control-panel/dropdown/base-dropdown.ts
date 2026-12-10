@@ -45,8 +45,8 @@ export abstract class BaseDropdown extends LitElement {
         border: 1px solid var(--fs-line);
         border-radius: 2px;
         box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.7);
-        font-family: var(--fs-mono);
-        font-size: 11px;
+        font-family: var(--fs-sans);
+        font-size: 12px;
       }
 
       .dropdown-menu.active {

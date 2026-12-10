@@ -36,6 +36,7 @@ export class ControlPanel extends LitElement {
         --fs-tab: #f97316;
         --fs-ok: #4ade80;
         --fs-error: #f87171;
+        --fs-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         --fs-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
       }
 
@@ -57,8 +58,8 @@ export class ControlPanel extends LitElement {
         border: 1px solid var(--fs-line);
         border-radius: 2px;
         box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.7);
-        font-family: var(--fs-mono);
-        font-size: 11px;
+        font-family: var(--fs-sans);
+        font-size: 12px;
         line-height: 1.4;
         font-variant-numeric: tabular-nums;
       }
@@ -83,6 +84,24 @@ export class ControlPanel extends LitElement {
       .panel.minimized {
         width: auto;
         height: auto;
+      }
+
+      .panel > *,
+      .panel > .pill {
+        animation: fs-content-in 0.12s ease-out 0.06s backwards;
+      }
+
+      @keyframes fs-content-in {
+        from {
+          opacity: 0;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .panel > *,
+        .panel > .pill {
+          animation: none;
+        }
       }
 
       .bar {
@@ -303,9 +322,25 @@ export class ControlPanel extends LitElement {
     this.requestUpdate()
   }
 
-  private handleMinimizeClick(event: Event): void {
+  private async handleMinimizeClick(event: Event): Promise<void> {
     event.stopPropagation()
+    const from = this.renderRoot.querySelector(".panel")?.getBoundingClientRect()
     this.view = this.view.kind === "open" ? { kind: "minimized" } : { kind: "open" }
+    await this.updateComplete
+
+    const panel = this.renderRoot.querySelector<HTMLElement>(".panel")
+    if (!panel || !from || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return
+    }
+
+    const to = panel.getBoundingClientRect()
+    panel.animate(
+      [
+        { width: `${from.width}px`, height: `${from.height}px` },
+        { width: `${to.width}px`, height: `${to.height}px` },
+      ],
+      { duration: 160, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }
+    )
   }
 
   public highlight(message?: string): void {
