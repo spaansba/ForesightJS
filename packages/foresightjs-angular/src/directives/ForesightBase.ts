@@ -33,6 +33,10 @@ export abstract class ForesightBase implements OnDestroy {
     this.registration.set(this.foresight.register(this.elementRef.nativeElement, options))
   }
 
+  reactivate(): void {
+    this.registration()?.reactivate()
+  }
+
   ngOnDestroy(): void {
     this.registration()?.unregister()
     this.registration.set(null)
