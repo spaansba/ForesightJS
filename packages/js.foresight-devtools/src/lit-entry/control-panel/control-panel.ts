@@ -118,6 +118,38 @@ export class ControlPanel extends LitElement {
         background: var(--fs-hover);
       }
 
+      .panel.highlighted {
+        animation: fs-pulse 1.4s ease-out 3;
+      }
+
+      .hint {
+        color: var(--fs-muted);
+        font-weight: 400;
+        animation: fs-fade-in 0.4s ease-out;
+      }
+
+      @keyframes fs-pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+        }
+        100% {
+          box-shadow: 0 0 0 12px rgba(59, 130, 246, 0);
+        }
+      }
+
+      @keyframes fs-fade-in {
+        from {
+          opacity: 0;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .panel.highlighted,
+        .hint {
+          animation: none;
+        }
+      }
+
       tab-selector {
         flex: 1;
       }
@@ -159,6 +191,8 @@ export class ControlPanel extends LitElement {
   @state() private activeTab: ControllerTabs
   @state() private isMinimized: boolean =
     ForesightDevtools.instance.getSnapshot().settings.isControlPanelDefaultMinimized
+  @state() private highlightMessage: string | null = null
+  @state() private isHighlighted = false
   @state() private isTouchDevice: boolean = false
   @state() private isWarningDismissed: boolean = false
   @state() private corner: "top-left" | "top-right" | "bottom-left" | "bottom-right" =
@@ -269,6 +303,16 @@ export class ControlPanel extends LitElement {
   private handleMinimizeClick(event: Event): void {
     event.stopPropagation()
     this.isMinimized = !this.isMinimized
+    this.isHighlighted = false
+    this.highlightMessage = null
+  }
+
+  public highlight(message?: string): void {
+    if (!this.isMinimized) {
+      return
+    }
+    this.isHighlighted = true
+    this.highlightMessage = message ?? null
   }
 
   /**
@@ -291,11 +335,14 @@ export class ControlPanel extends LitElement {
     const showWarning = !this.isMinimized && this.isTouchDevice && !this.isWarningDismissed
 
     return html`
-      <div class="panel ${this.corner} ${this.isMinimized ? "minimized" : ""}">
+      <div
+        class="panel ${this.corner} ${this.isMinimized ? "minimized" : ""} ${this.isHighlighted ? "highlighted" : ""}"
+      >
         ${
           this.isMinimized
             ? html`<button class="pill" @click="${this.handleMinimizeClick}" title="Open devtools">
                 foresight
+                ${this.highlightMessage ? html`<span class="hint">${this.highlightMessage}</span>` : ""}
               </button>`
             : html`<div class="bar">
                 <span class="brand">foresight</span>
@@ -323,5 +370,11 @@ export class ControlPanel extends LitElement {
         ${this.isMinimized ? "" : html`<div class="tab-content">${this.renderActiveTab()}</div>`}
       </div>
     `
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "control-panel": ControlPanel
   }
 }

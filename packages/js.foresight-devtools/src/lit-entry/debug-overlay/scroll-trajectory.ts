@@ -8,6 +8,8 @@ import type {
 } from "js.foresight"
 import { ForesightManager } from "js.foresight"
 
+const STALE_SCROLL_MS = 50
+
 @customElement("scroll-trajectory")
 export class ScrollTrajectory extends LitElement {
   static styles = [
@@ -93,6 +95,8 @@ export class ScrollTrajectory extends LitElement {
     ForesightManager.instance.getSnapshot().settings.enableScrollPrediction
   private _scrollMargin = ForesightManager.instance.getSnapshot().settings.scrollMargin
   private _isVisible = false
+  private _lastUpdateAt = 0
+  private _staleCheckTimer: ReturnType<typeof setTimeout> | undefined
 
   connectedCallback(): void {
     super.connectedCallback()
@@ -120,12 +124,30 @@ export class ScrollTrajectory extends LitElement {
     })
 
     ForesightManager.instance.on("managerSettingsChanged", this.handleSettingsChange, { signal })
+
+    document.addEventListener("scroll", this.handleScroll, { capture: true, passive: true, signal })
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback()
     this._abortController?.abort()
     this._abortController = null
+    clearTimeout(this._staleCheckTimer)
+    this._staleCheckTimer = undefined
+  }
+
+  private handleScroll = () => {
+    if (!this._isVisible || this._staleCheckTimer !== undefined) {
+      return
+    }
+
+    const scrolledAt = performance.now()
+    this._staleCheckTimer = setTimeout(() => {
+      this._staleCheckTimer = undefined
+      if (this._lastUpdateAt < scrolledAt) {
+        this._setVisible(false)
+      }
+    }, STALE_SCROLL_MS)
   }
 
   private _setVisible(visible: boolean): void {
@@ -168,6 +190,7 @@ export class ScrollTrajectory extends LitElement {
       return
     }
 
+    this._lastUpdateAt = performance.now()
     this._setVisible(true)
 
     const { currentPoint, predictedPoint } = e
