@@ -71,10 +71,25 @@ jobs:
       - uses: actions/checkout@v7.0.1
 
       - uses: $/.github/actions/setup
+        with:
+          install-args: "['--frozen-lockfile', '--filter', 'js.foresight*', '--filter', '@foresightjs/*', '--filter', '.']"
+
+      - name: Get Playwright version
+        id: pw-version
+        run: |
+          echo "version=$(node -p 'require(require.resolve("playwright/package.json", { paths: ["packages/js.foresight"] })).version')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browser
+        id: pw-cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-headless-shell-${{ runner.os }}-${{ steps.pw-version.outputs.version }}
 
       - name: Install Playwright browser
+        if: steps.pw-cache.outputs.cache-hit != 'true'
         working-directory: packages/js.foresight
-        run: vp exec playwright install --with-deps chromium-headless-shell
+        run: vp exec playwright install chromium-headless-shell
 
       - run: vp test run
 

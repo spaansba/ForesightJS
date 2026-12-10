@@ -38,6 +38,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: "unit",
+          isolate: false,
           include: ["src/**/*.{test,spec}.{ts,tsx}"],
           exclude: ["src/**/*.integration.test.*"],
           setupFiles: ["src/tests/setup.ts"],
