@@ -76,7 +76,7 @@ The Elements tab shows every element currently registered with the `ForesightMan
 Inactive elements also carry one or more **reason badges** explaining _why_ they are inactive (an element can have several at once, e.g. `disabled` while `detached`):
 
 - `disabled` - turned off via the `enabled` option
-- `parked` - removed from the DOM (`isParked: true`); the element stays registered but inactive and resumes when it reconnects
+- `parked` - removed from the DOM (`lifecycle: "parked"`); the element stays registered but inactive and resumes when it reconnects
 - `limited` - on a limited connection (data saver / slow network)
 - `succeeded` / `failed` - already ran its callback and is waiting on `reactivateAfter` (with the default `Infinity` it stays that way)
 

@@ -14,7 +14,10 @@ export const startDesktopPredictor = (ctx: PredictorContext): Predictor => {
   const processMouseMovement = createMousePredictor(ctx, trajectoryPositions)
   const scrollPredictor = createScrollPredictor(ctx, trajectoryPositions)
   const abortController = new AbortController()
-  let tabPredictor: ReturnType<typeof startTabPredictor> | undefined
+  let tab:
+    | { status: "waiting" }
+    | { status: "loading" }
+    | { status: "active"; predictor: ReturnType<typeof startTabPredictor> } = { status: "waiting" }
   let hasPointer = false
 
   const positionObserver = createPositionObserver(entries => {
@@ -64,45 +67,40 @@ export const startDesktopPredictor = (ctx: PredictorContext): Predictor => {
     }
   })
 
-  const listenForFirstTab = () =>
-    document.addEventListener("keydown", handleFirstTab, {
-      signal: abortController.signal,
-      passive: true,
-    })
-
-  const handleFirstTab = (e: KeyboardEvent) => {
-    if (e.key !== "Tab" || !ctx.settings.enableTabPrediction) {
-      return
-    }
-
-    document.removeEventListener("keydown", handleFirstTab)
-
-    void import("./TabPredictor").then(
-      ({ startTabPredictor }) => {
-        if (abortController.signal.aborted) {
-          return
-        }
-
-        tabPredictor = startTabPredictor(ctx, abortController.signal)
-
-        const focused = document.activeElement
-        if (
-          ctx.settings.enableTabPrediction &&
-          focused instanceof HTMLElement &&
-          focused !== document.body
-        ) {
-          tabPredictor.predict(focused, e.shiftKey)
-        }
-      },
-      () => {
-        if (!abortController.signal.aborted) {
-          listenForFirstTab()
-        }
+  document.addEventListener(
+    "keydown",
+    e => {
+      if (tab.status !== "waiting" || e.key !== "Tab" || !ctx.settings.enableTabPrediction) {
+        return
       }
-    )
-  }
 
-  listenForFirstTab()
+      tab = { status: "loading" }
+
+      void import("./TabPredictor").then(
+        ({ startTabPredictor }) => {
+          if (abortController.signal.aborted) {
+            return
+          }
+
+          const predictor = startTabPredictor(ctx, abortController.signal)
+          tab = { status: "active", predictor }
+
+          const focused = document.activeElement
+          if (
+            ctx.settings.enableTabPrediction &&
+            focused instanceof HTMLElement &&
+            focused !== document.body
+          ) {
+            predictor.predict(focused, e.shiftKey)
+          }
+        },
+        () => {
+          tab = { status: "waiting" }
+        }
+      )
+    },
+    { signal: abortController.signal, passive: true }
+  )
 
   return {
     observe: positionObserver.observe,
@@ -115,6 +113,10 @@ export const startDesktopPredictor = (ctx: PredictorContext): Predictor => {
       hasPointer = true
       processMouseMovement(e)
     },
-    invalidateTabCache: () => tabPredictor?.invalidateCache(),
+    invalidateTabCache: () => {
+      if (tab.status === "active") {
+        tab.predictor.invalidateCache()
+      }
+    },
   }
 }

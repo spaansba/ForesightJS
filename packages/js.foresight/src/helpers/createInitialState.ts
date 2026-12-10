@@ -8,7 +8,7 @@ import type {
   HitSlop,
 } from "../types/types"
 import { normalizeHitSlop } from "./rectAndHitSlop"
-import { deriveState, type ElementInputs } from "./elementState"
+import { deriveState, lifecycleOf, type ElementInputs } from "./elementState"
 import { deriveElementName } from "./deriveElementName"
 
 const EMPTY_META = Object.freeze({}) as ForesightMeta
@@ -21,8 +21,7 @@ const createBaseInputs = (): ElementInputs => {
     // Fresh object per call - Vue wraps the snapshot reactively.
     hitSlop: { top: 0, left: 0, right: 0, bottom: 0 },
     isIntersectingWithViewport: false,
-    isRegistered: false,
-    isParked: false,
+    lifecycle: "unregistered",
     isEnabled: false,
     status: "idle",
     hitCount: 0,
@@ -77,8 +76,7 @@ export const createElementInternal = (
       name,
       meta,
       hitSlop,
-      isRegistered: true,
-      isParked: !element.isConnected,
+      lifecycle: lifecycleOf(element),
       isEnabled,
       reactivateAfter,
     },
@@ -99,7 +97,6 @@ export const createElementInternal = (
     subscribers: undefined,
     boundsSubscribers: undefined,
     owner: undefined,
-    onDisplace: undefined,
   }
 }
 

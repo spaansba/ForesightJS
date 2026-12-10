@@ -91,12 +91,11 @@ export class ScrollTrajectory extends LitElement {
 
   private _abortController: AbortController | null = null
   @query(".scroll-trajectory", true) private _lineEl!: HTMLElement
-  private _scrollPredictionIsEnabled =
-    ForesightManager.instance.getSnapshot().settings.enableScrollPrediction
   private _scrollMargin = ForesightManager.instance.getSnapshot().settings.scrollMargin
-  private _isVisible = false
-  private _lastUpdateAt = 0
-  private _staleCheckTimer: ReturnType<typeof setTimeout> | undefined
+  private _line:
+    | { status: "hidden" }
+    | { status: "visible" }
+    | { status: "stale"; timer: ReturnType<typeof setTimeout> } = { status: "hidden" }
 
   connectedCallback(): void {
     super.connectedCallback()
@@ -132,31 +131,34 @@ export class ScrollTrajectory extends LitElement {
     super.disconnectedCallback()
     this._abortController?.abort()
     this._abortController = null
-    clearTimeout(this._staleCheckTimer)
-    this._staleCheckTimer = undefined
+    this._setVisible(false)
   }
 
   private handleScroll = () => {
-    if (!this._isVisible || this._staleCheckTimer !== undefined) {
+    if (this._line.status !== "visible") {
       return
     }
 
-    const scrolledAt = performance.now()
-    this._staleCheckTimer = setTimeout(() => {
-      this._staleCheckTimer = undefined
-      if (this._lastUpdateAt < scrolledAt) {
-        this._setVisible(false)
-      }
-    }, STALE_SCROLL_MS)
+    this._line = {
+      status: "stale",
+      timer: setTimeout(() => this._setVisible(false), STALE_SCROLL_MS),
+    }
   }
 
   private _setVisible(visible: boolean): void {
-    if (!this.hasUpdated || this._isVisible === visible) {
+    if (!this.hasUpdated) {
       return
     }
 
-    this._isVisible = visible
-    this._lineEl.style.display = visible ? "block" : "none"
+    if (this._line.status === "stale") {
+      clearTimeout(this._line.timer)
+    }
+
+    const wasVisible = this._line.status !== "hidden"
+    this._line = { status: visible ? "visible" : "hidden" }
+    if (wasVisible !== visible) {
+      this._lineEl.style.display = visible ? "block" : "none"
+    }
   }
 
   private handleTrajectoryReset = (e: CallbackCompletedEvent | ElementUnregisteredEvent) => {
@@ -170,9 +172,7 @@ export class ScrollTrajectory extends LitElement {
   }
 
   private handleSettingsChange = (e: ManagerSettingsChangedEvent) => {
-    const isEnabled = e.managerData.settings.enableScrollPrediction
-    this._scrollPredictionIsEnabled = isEnabled
-    if (!isEnabled) {
+    if (!e.managerData.settings.enableScrollPrediction) {
       this._setVisible(false)
     }
 
@@ -186,11 +186,10 @@ export class ScrollTrajectory extends LitElement {
   }
 
   private handleScrollUpdate = (e: ScrollTrajectoryUpdateEvent) => {
-    if (!this.hasUpdated || !this._scrollPredictionIsEnabled) {
+    if (!this.hasUpdated) {
       return
     }
 
-    this._lastUpdateAt = performance.now()
     this._setVisible(true)
 
     const { currentPoint, predictedPoint } = e

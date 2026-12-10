@@ -45,9 +45,9 @@ type ForesightElementState = {
   meta: ForesightMeta
   hitSlop: Exclude<HitSlop, number>
   isIntersectingWithViewport: boolean
+  lifecycle: "unregistered" | "attached" | "parked"
   isRegistered: boolean
   isActive: boolean
-  isParked: boolean
   isEnabled: boolean
   status: "idle" | "running" | "succeeded" | "failed"
   hitCount: number
@@ -93,8 +93,8 @@ type CallbackHitType =
   | { kind: "mouse"; subType: "hover" | "trajectory" }
   | { kind: "tab"; subType: "forwards" | "reverse" }
   | { kind: "scroll"; subType: "up" | "down" | "left" | "right" }
-  | { kind: "touch"; subType?: string }
-  | { kind: "viewport"; subType?: string }
+  | { kind: "touch" }
+  | { kind: "viewport" }
 ```
 
 ### CurrentDeviceStrategy
@@ -109,7 +109,6 @@ Returned by [`ForesightManager.instance.getSnapshot()`](../debugging/static-prop
 
 ```TS
 type ForesightManagerData = {
-  registeredElements: ReadonlyMap<ForesightElement, ForesightElementState>
   settings: Readonly<ForesightManagerSettings>
   currentDeviceStrategy: CurrentDeviceStrategy
   isLimitedConnection: boolean

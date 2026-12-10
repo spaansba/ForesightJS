@@ -17,6 +17,7 @@ import {
   deriveState,
   isScannable,
   isSettled,
+  lifecycleOf,
   reactivateDelay,
   type ElementPatch,
 } from "../helpers/elementState"
@@ -25,12 +26,13 @@ import { createForesightRegistration } from "../core/createForesightRegistration
 import { applySettingsChanges, createSettings } from "./SettingsManager"
 import type {
   CallbackHitType,
-  callbackStatus,
+  CallbackStatus,
   CurrentDeviceStrategy,
   ElementBounds,
   ElementUnregisteredReason,
   ForesightElement,
   ForesightElementInternal,
+  ElementOwner,
   ForesightElementState,
   ForesightEvent,
   ForesightEventListener,
@@ -69,7 +71,6 @@ const startPredictor = (
 export type ElementBinding = {
   unregister: () => void
   setOptions: (options: ForesightOptions) => void
-  subscribe: (listener: () => void) => () => void
   getSnapshot: () => ForesightElementState
 }
 
@@ -113,12 +114,13 @@ export class ForesightManager {
   private activeCount = 0
   private isLimitedConnection = false
 
-  private predictor: Predictor | null = null
+  private prediction: {
+    predictor: Predictor | null
+    rafId: number | null
+    pending: PointerEvent | null
+  } | null = null
   private predictorContext: PredictorContext
 
-  private isPredicting = false
-  private pendingPointerEvent: PointerEvent | null = null
-  private rafId: number | null = null
   private domObserver: MutationObserver | null = null
   private currentDeviceStrategy: CurrentDeviceStrategy = userUsesTouchDevice() ? "touch" : "mouse"
 
@@ -221,7 +223,6 @@ export class ForesightManager {
   /** Returns the same object until settings, device strategy or connection state change. */
   public getSnapshot(): Readonly<ForesightManagerData> {
     this.snapshot ??= {
-      registeredElements: this.registeredElements,
       settings: this._settings,
       currentDeviceStrategy: this.currentDeviceStrategy,
       isLimitedConnection: this.isLimitedConnection,
@@ -262,14 +263,14 @@ export class ForesightManager {
   }
 
   /** @internal Called by {@link createForesightRegistration} to bind an element. */
-  public bindElement(options: ForesightRegisterOptions, onDisplace?: () => void): ElementBinding {
+  public bindElement(options: ForesightRegisterOptions, owner: ElementOwner): ElementBinding {
     const previousEntry = this.elementEntries.get(options.element)
 
     if (previousEntry) {
-      const binding = this.createBinding(previousEntry, onDisplace)
+      this.releaseOwner(previousEntry)
       this.setElementOptions(previousEntry, options)
 
-      return binding
+      return this.attachOwner(previousEntry, owner)
     }
 
     const entry = createElementInternal(
@@ -298,7 +299,7 @@ export class ForesightManager {
       state: entry.state,
     })
 
-    return this.createBinding(entry, onDisplace)
+    return this.attachOwner(entry, owner)
   }
 
   /**
@@ -327,35 +328,35 @@ export class ForesightManager {
     }
   }
 
-  private isOwner(entry: ForesightElementInternal, owner: object): boolean {
-    return this.elementEntries.get(entry.element) === entry && entry.owner === owner
-  }
+  private attachOwner(entry: ForesightElementInternal, owner: ElementOwner): ElementBinding {
+    entry.owner = owner
+    entry.subscribers ??= new Set()
+    entry.subscribers.add(owner.onChange)
 
-  private createBinding(entry: ForesightElementInternal, onDisplace?: () => void): ElementBinding {
-    const prevOnDisplace = entry.onDisplace
-    const binding: ElementBinding = {
+    return {
       unregister: () => {
-        if (this.isOwner(entry, binding)) {
+        if (entry.owner === owner) {
           this.unregisterElement(entry.element)
         }
       },
       setOptions: options => {
-        if (this.isOwner(entry, binding)) {
+        if (entry.owner === owner) {
           this.setElementOptions(entry, options)
         }
       },
-      subscribe: listener =>
-        this.isOwner(entry, binding)
-          ? this.makeSubscribe(entry, "subscribers")(listener)
-          : () => {},
-      getSnapshot: () => (this.isOwner(entry, binding) ? entry.state : UNREGISTERED_SNAPSHOT),
+      getSnapshot: () => (entry.owner === owner ? entry.state : UNREGISTERED_SNAPSHOT),
+    }
+  }
+
+  private releaseOwner(entry: ForesightElementInternal): void {
+    const { owner } = entry
+    if (!owner) {
+      return
     }
 
-    entry.owner = binding
-    entry.onDisplace = onDisplace
-    prevOnDisplace?.()
-
-    return binding
+    entry.owner = undefined
+    entry.subscribers?.delete(owner.onChange)
+    owner.onRelease()
   }
 
   /**
@@ -506,14 +507,14 @@ export class ForesightManager {
 
     if (next.isActive) {
       this.activeCount++
-      if (this.isPredicting) {
-        this.predictor?.observe(entry.element)
+      if (this.prediction) {
+        this.prediction.predictor?.observe(entry.element)
       } else {
         this.startPrediction()
       }
     } else {
       this.activeCount--
-      this.predictor?.unobserve(entry.element)
+      this.prediction?.predictor?.unobserve(entry.element)
       if (this.activeCount === 0) {
         this.stopPrediction()
       }
@@ -570,13 +571,13 @@ export class ForesightManager {
       this.stopDomObserver()
     }
 
+    this.releaseOwner(entry)
+
     const finalState = this.updateElementState(entry, {
-      isRegistered: false,
-      isParked: false,
+      lifecycle: "unregistered",
       status: "idle",
     })
 
-    entry.onDisplace = undefined
     entry.subscribers?.clear()
     entry.boundsSubscribers?.clear()
 
@@ -629,23 +630,23 @@ export class ForesightManager {
     }
 
     const start = performance.now()
-    let errorMessage: string | null = null
+    let error: string | null = null
 
     try {
       await Promise.resolve(entry.callback(entry.state, { hitType: callbackHitType }))
-    } catch (error) {
-      errorMessage = error instanceof Error ? error.message : String(error)
-      console.error(`Error in callback for element ${entry.state.name}:`, error)
+    } catch (thrown) {
+      error = thrown instanceof Error ? thrown.message : String(thrown)
+      console.error(`Error in callback for element ${entry.state.name}:`, thrown)
     }
 
-    const elapsed = performance.now() - start
-    const status: callbackStatus = errorMessage === null ? "succeeded" : "failed"
+    const durationMs = performance.now() - start
+    const status: CallbackStatus = error === null ? "succeeded" : "failed"
 
     if (entry.state.status === "running") {
       this.updateElementState(entry, {
         status,
-        durationMs: elapsed,
-        error: errorMessage,
+        durationMs,
+        error,
       })
     }
 
@@ -656,30 +657,35 @@ export class ForesightManager {
         element: entry.element,
         state: entry.state,
         hitType: callbackHitType,
-        elapsed,
+        durationMs,
         status,
-        errorMessage,
+        error,
         wasLastActiveElement: this.activeCount === 0,
       })
     }
   }
 
-  private restartPredictor(): void {
-    this.predictor?.stop()
-    this.predictor = startPredictor(this.currentDeviceStrategy, this.predictorContext)
-    if (!this.predictor) {
+  private restartPredictor(prediction: NonNullable<typeof this.prediction>): void {
+    prediction.predictor?.stop()
+    const predictor = startPredictor(this.currentDeviceStrategy, this.predictorContext)
+    prediction.predictor = predictor
+    if (!predictor) {
       return
     }
 
     for (const [element, entry] of this.elementEntries) {
       if (entry.state.isActive) {
-        this.predictor.observe(element)
+        predictor.observe(element)
       }
     }
   }
 
   private handlePointerMove = (e: PointerEvent): void => {
-    this.pendingPointerEvent = e
+    const prediction = this.prediction
+    if (!prediction) {
+      return
+    }
+    prediction.pending = e
 
     if (e.pointerType && e.pointerType !== this.currentDeviceStrategy) {
       const prevStrategy = this.currentDeviceStrategy
@@ -694,49 +700,46 @@ export class ForesightManager {
       this.currentDeviceStrategy = nextStrategy
       this.snapshot = null
       if ((prevStrategy === "touch") !== (nextStrategy === "touch")) {
-        this.restartPredictor()
+        this.restartPredictor(prediction)
       }
     }
 
-    if (this.rafId || !this.predictor?.onPointerMove) {
+    if (prediction.rafId !== null || !prediction.predictor?.onPointerMove) {
       return
     }
 
-    this.rafId = requestAnimationFrame(() => {
-      this.rafId = null
-
-      if (this.pendingPointerEvent) {
-        this.predictor?.onPointerMove?.(this.pendingPointerEvent)
+    prediction.rafId = requestAnimationFrame(() => {
+      const { pending } = prediction
+      prediction.rafId = null
+      prediction.pending = null
+      if (pending) {
+        prediction.predictor?.onPointerMove?.(pending)
       }
     })
   }
 
   private startPrediction(): void {
-    if (this.isPredicting || typeof document === "undefined") {
+    if (this.prediction || typeof document === "undefined") {
       return
     }
 
-    this.isPredicting = true
-    this.restartPredictor()
+    this.prediction = { predictor: null, rafId: null, pending: null }
+    this.restartPredictor(this.prediction)
     document.addEventListener("pointermove", this.handlePointerMove, { passive: true })
   }
 
   private stopPrediction(): void {
-    if (!this.isPredicting) {
+    const prediction = this.prediction
+    if (!prediction) {
       return
     }
 
-    this.isPredicting = false
+    this.prediction = null
     document.removeEventListener("pointermove", this.handlePointerMove)
-    this.predictor?.stop()
-    this.predictor = null
-
-    if (this.rafId) {
-      cancelAnimationFrame(this.rafId)
-      this.rafId = null
+    prediction.predictor?.stop()
+    if (prediction.rafId !== null) {
+      cancelAnimationFrame(prediction.rafId)
     }
-
-    this.pendingPointerEvent = null
   }
 
   private startDomObserver(): void {
@@ -771,7 +774,7 @@ export class ForesightManager {
       return
     }
 
-    this.predictor?.invalidateTabCache?.()
+    this.prediction?.predictor?.invalidateTabCache?.()
 
     if (
       !mutationsList.some(
@@ -782,7 +785,7 @@ export class ForesightManager {
     }
 
     for (const entry of this.elementEntries.values()) {
-      this.updateElementState(entry, { isParked: !entry.element.isConnected })
+      this.updateElementState(entry, { lifecycle: lifecycleOf(entry.element) })
     }
   }
 
@@ -800,8 +803,8 @@ export class ForesightManager {
     for (const change of changedSettings) {
       switch (change.setting) {
         case "touchDeviceStrategy":
-          if (this.isPredicting && this.currentDeviceStrategy === "touch") {
-            this.restartPredictor()
+          if (this.prediction && this.currentDeviceStrategy === "touch") {
+            this.restartPredictor(this.prediction)
           }
           break
         case "defaultHitSlop":

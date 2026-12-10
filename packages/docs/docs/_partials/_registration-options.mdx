@@ -204,22 +204,22 @@ const registrations = ForesightManager.instance.register({
 
 `ForesightElementState`, returned by `getSnapshot()` and passed to your [`callback`](#callback):
 
-| Field                        | Type                                             | Description                                                                 |
-| ---------------------------- | ------------------------------------------------ | --------------------------------------------------------------------------- |
-| `id`                         | `string`                                         | Unique ID assigned on registration.                                         |
-| `name`                       | `string`                                         | Debug name (`name` option, element `id`, or `"unnamed"`).                   |
-| `meta`                       | `ForesightMeta`                                  | Custom metadata passed via [`meta`](#meta).                                 |
-| `hitSlop`                    | `Exclude<HitSlop, number>`                       | Normalized hit slop applied to this element.                                |
-| `isRegistered`               | `boolean`                                        | `true` while tracked by the manager.                                        |
-| `isActive`                   | `boolean`                                        | `true` when a prediction hit will fire the callback right now.              |
-| `isParked`                   | `boolean`                                        | `true` while detached from the DOM (kept registered, resumes on reconnect). |
-| `isEnabled`                  | `boolean`                                        | Reflects the [`enabled`](#enabled) option.                                  |
-| `status`                     | `"idle" \| "running" \| "succeeded" \| "failed"` | Current callback lifecycle state.                                           |
-| `isIntersectingWithViewport` | `boolean`                                        | Whether the element is currently in the viewport.                           |
-| `hitCount`                   | `number`                                         | Number of times the callback has fired.                                     |
-| `durationMs`                 | `number \| undefined`                            | Duration in ms of the last completed callback run.                          |
-| `error`                      | `string \| null`                                 | Error message of the last failed callback run, or `null` if it succeeded.   |
-| `reactivateAfter`            | `number`                                         | Cooldown in ms before re-arming (`Infinity` = never).                       |
+| Field                        | Type                                             | Description                                                                   |
+| ---------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `id`                         | `string`                                         | Unique ID assigned on registration.                                           |
+| `name`                       | `string`                                         | Debug name (`name` option, element `id`, or `"unnamed"`).                     |
+| `meta`                       | `ForesightMeta`                                  | Custom metadata passed via [`meta`](#meta).                                   |
+| `hitSlop`                    | `Exclude<HitSlop, number>`                       | Normalized hit slop applied to this element.                                  |
+| `lifecycle`                  | `"unregistered" \| "attached" \| "parked"`       | `parked` while detached from the DOM (kept registered, resumes on reconnect). |
+| `isRegistered`               | `boolean`                                        | `true` while tracked by the manager (`lifecycle` is not `unregistered`).      |
+| `isActive`                   | `boolean`                                        | `true` when a prediction hit will fire the callback right now.                |
+| `isEnabled`                  | `boolean`                                        | Reflects the [`enabled`](#enabled) option.                                    |
+| `status`                     | `"idle" \| "running" \| "succeeded" \| "failed"` | Current callback lifecycle state.                                             |
+| `isIntersectingWithViewport` | `boolean`                                        | Whether the element is currently in the viewport.                             |
+| `hitCount`                   | `number`                                         | Number of times the callback has fired.                                       |
+| `durationMs`                 | `number \| undefined`                            | Duration in ms of the last completed callback run.                            |
+| `error`                      | `string \| null`                                 | Error message of the last failed callback run, or `null` if it succeeded.     |
+| `reactivateAfter`            | `number`                                         | Cooldown in ms before re-arming (`Infinity` = never).                         |
 
 :::note
 Limited connection detection (`ForesightManager.instance.getSnapshot().isLimitedConnection`) relies on the [Network Information API](https://developer.mozilla.org/en-US/docs/Web/API/NetworkInformation) which is not supported in all major browsers. When the API is not available, ForesightJS treats the connection as unlimited.

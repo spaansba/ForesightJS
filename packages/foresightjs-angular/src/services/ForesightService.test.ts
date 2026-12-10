@@ -55,6 +55,7 @@ describe("ForesightService", () => {
 
     mockState.currentSnapshot = {
       ...createUnregisteredSnapshot(),
+      lifecycle: "attached",
       isRegistered: true,
       status: "succeeded",
     }
@@ -129,6 +130,7 @@ describe("ForesightService", () => {
     run.mockClear()
     mockState.currentSnapshot = {
       ...createUnregisteredSnapshot(),
+      lifecycle: "attached",
       isRegistered: true,
       status: "succeeded",
     }
@@ -156,6 +158,7 @@ describe("ForesightService", () => {
       run.mockClear()
       mockState.currentSnapshot = {
         ...createUnregisteredSnapshot(),
+        lifecycle: "attached",
         isRegistered: true,
         status: "succeeded",
       }
@@ -178,7 +181,11 @@ describe("ForesightService", () => {
     const service = createService()
     const registration = service.register(document.createElement("button"), { callback: vi.fn() })
 
-    mockState.currentSnapshot = { ...createUnregisteredSnapshot(), isRegistered: true }
+    mockState.currentSnapshot = {
+      ...createUnregisteredSnapshot(),
+      lifecycle: "attached",
+      isRegistered: true,
+    }
     mockState.listeners.forEach(listener => listener())
     expect(registration.state().isRegistered).toBe(true)
 

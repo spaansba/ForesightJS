@@ -52,8 +52,6 @@ export class MouseTrajectory extends LitElement {
 
   private _abortController: AbortController | null = null
   @query(".trajectory-line", true) private _lineEl!: HTMLElement
-  private _mousePredictionIsEnabled =
-    ForesightManager.instance.getSnapshot().settings.enableMousePrediction
   private _isVisible = false
 
   connectedCallback(): void {
@@ -108,21 +106,18 @@ export class MouseTrajectory extends LitElement {
   }
 
   private handleSettingsChange = (e: ManagerSettingsChangedEvent) => {
-    const isEnabled = e.managerData.settings.enableMousePrediction
-    this._mousePredictionIsEnabled = isEnabled
-    if (!isEnabled) {
+    if (!e.managerData.settings.enableMousePrediction) {
       this._setVisible(false)
     }
   }
 
   private handleTrajectoryUpdate = (e: MouseTrajectoryUpdateEvent) => {
-    if (!this.hasUpdated || !this._mousePredictionIsEnabled) {
+    this._setVisible(e.predictionEnabled)
+    if (!this.hasUpdated || !e.predictionEnabled) {
       return
     }
 
-    this._setVisible(true)
-
-    const { currentPoint, predictedPoint } = e.trajectoryPositions
+    const { currentPoint, predictedPoint } = e
     const dx = predictedPoint.x - currentPoint.x
     const dy = predictedPoint.y - currentPoint.y
     const length = Math.sqrt(dx * dx + dy * dy)

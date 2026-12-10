@@ -1,6 +1,7 @@
+import { Profiler } from "react"
 import { render } from "@testing-library/react"
 import { describe, expect, it, vi } from "vite-plus/test"
-import { mockState, registerSpy, setOptionsSpy, unregisterSpy } from "../tests/setup"
+import { registerSpy, setOptionsSpy, unregisterSpy } from "../tests/setup"
 import { emitSnapshot } from "../tests/helpers"
 import { Foresight } from "./Foresight"
 
@@ -169,17 +170,20 @@ describe("Foresight", () => {
       expect(getByTestId("btn").style.opacity).toBe("1")
     })
 
-    it("does not subscribe to render state when children, className and style are static", () => {
+    it("does not re-render on state changes when children, className and style are static", async () => {
+      let commits = 0
       render(
-        <Foresight as="button" data-testid="btn" callback={vi.fn()}>
-          Checkout
-        </Foresight>
+        <Profiler id="static" onRender={() => commits++}>
+          <Foresight as="button" data-testid="btn" callback={vi.fn()}>
+            Checkout
+          </Foresight>
+        </Profiler>
       )
+      const commitsAfterMount = commits
 
-      // Fully static: nothing reads state, and the manager mirrors the data
-      // attributes onto the DOM itself (controlled by the global
-      // setDataAttributes setting), so the component adds no subscription.
-      expect(mockState.listeners).toHaveLength(0)
+      await emitSnapshot({ status: "succeeded", hitCount: 3 })
+
+      expect(commits).toBe(commitsAfterMount)
     })
 
     it("unregisters on unmount", () => {

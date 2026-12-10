@@ -30,11 +30,11 @@ describe("initForesight against the real ForesightManager", () => {
 
     element.remove()
     await flush()
-    expect(registeredElements.get(element)?.isParked).toBe(true)
+    expect(registeredElements.get(element)?.lifecycle).toBe("parked")
 
     document.body.append(element)
     await flush()
-    expect(registeredElements.get(element)?.isParked).toBe(false)
+    expect(registeredElements.get(element)?.lifecycle).toBe("attached")
     ForesightManager.instance.unregister(element)
   })
 

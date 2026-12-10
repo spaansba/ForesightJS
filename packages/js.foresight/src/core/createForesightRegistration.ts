@@ -2,6 +2,7 @@ import { UNREGISTERED_SNAPSHOT } from "../helpers/createInitialState"
 import { ForesightManager, type ElementBinding } from "../managers/ForesightManager"
 import type {
   BindableForesightRegistration,
+  ElementOwner,
   ForesightCallback,
   ForesightElement,
   ForesightElementState,
@@ -11,7 +12,6 @@ import type {
 type Binding = {
   element: ForesightElement
   registration: ElementBinding
-  unsubscribe: (() => void) | null
 }
 
 /**
@@ -28,23 +28,6 @@ export const createForesightRegistration = (
 
   const forwardCallback: ForesightCallback = (...args) => currentOptions.callback(...args)
 
-  // Returns the active binding, evicting it if the element was unregistered
-  // externally (e.g. via DevTools or ForesightManager.unregister).
-  const getBinding = (): Binding | null => {
-    if (!binding) {
-      return null
-    }
-
-    if (!binding.registration.getSnapshot().isRegistered) {
-      binding.unsubscribe?.()
-      binding = null
-
-      return null
-    }
-
-    return binding
-  }
-
   const notify = (): void => {
     for (const listener of subscribers) {
       try {
@@ -58,121 +41,75 @@ export const createForesightRegistration = (
     }
   }
 
-  const onRegistrationChange = (): void => {
-    getBinding()
-    notify()
-  }
+  const owner: ElementOwner = {
+    onChange: notify,
+    onRelease: () => {
+      if (!binding) {
+        return
+      }
 
-  const syncSubscription = (): void => {
-    const active = getBinding()
-
-    if (!active) {
-      return
-    }
-
-    if (subscribers.size > 0) {
-      active.unsubscribe ??= active.registration.subscribe(onRegistrationChange)
-    } else if (active.unsubscribe) {
-      active.unsubscribe()
-      active.unsubscribe = null
-    }
-  }
-
-  const unbind = (active: Binding, shouldNotify: boolean): void => {
-    binding = null
-    active.unsubscribe?.()
-    active.registration.unregister()
-
-    if (shouldNotify) {
+      binding = null
       notify()
-    }
+    },
+  }
+
+  const unregister = (): void => {
+    binding?.registration.unregister()
   }
 
   const register = (element: ForesightElement | null | undefined): void => {
     const next = element ?? null
-    const active = getBinding()
 
-    if (next === (active?.element ?? null)) {
+    if (next === (binding?.element ?? null)) {
       return
-    }
-
-    // Only emit an unregistered notification if we are transitioning to unregistered,
-    // not when swapping directly to another element.
-    if (active) {
-      unbind(active, next === null)
     }
 
     if (!next) {
+      unregister()
+
       return
     }
 
-    const nextBinding: Binding = {
+    const previous = binding
+    binding = null
+    previous?.registration.unregister()
+
+    binding = {
       element: next,
       registration: ForesightManager.instance.bindElement(
-        {
-          ...currentOptions,
-          element: next,
-          callback: forwardCallback,
-        },
-        () => {
-          if (binding !== nextBinding) {
-            return
-          }
-
-          binding = null
-          nextBinding.unsubscribe?.()
-          notify()
-        }
+        { ...currentOptions, element: next, callback: forwardCallback },
+        owner
       ),
-      unsubscribe: null,
     }
-    binding = nextBinding
-
-    syncSubscription()
     notify()
   }
 
-  const unregister = (): void => {
-    const active = getBinding()
-
-    if (!active) {
-      return
-    }
-
-    unbind(active, true)
-  }
-
   const setOptions: BindableForesightRegistration["setOptions"] = nextOptions => {
-    const active = getBinding()
-    const prev = active
-      ? { ...currentOptions, enabled: active.registration.getSnapshot().isEnabled }
+    const prev = binding
+      ? { ...currentOptions, enabled: binding.registration.getSnapshot().isEnabled }
       : currentOptions
     const resolved = typeof nextOptions === "function" ? nextOptions(prev) : nextOptions
 
     currentOptions = { ...resolved }
-    active?.registration.setOptions({ ...resolved, callback: forwardCallback })
+    binding?.registration.setOptions({ ...resolved, callback: forwardCallback })
   }
 
   const reactivate = (): void => {
-    const active = getBinding()
-
-    if (active) {
-      ForesightManager.instance.reactivate(active.element)
+    if (binding) {
+      ForesightManager.instance.reactivate(binding.element)
     }
   }
 
   const subscribe = (listener: () => void): (() => void) => {
     subscribers.add(listener)
-    syncSubscription()
 
     return () => {
       subscribers.delete(listener)
-      syncSubscription()
     }
   }
 
   const getSnapshot = (): ForesightElementState =>
-    getBinding()?.registration.getSnapshot() ?? UNREGISTERED_SNAPSHOT
+    binding?.registration.getSnapshot() ?? UNREGISTERED_SNAPSHOT
 
   return {
     register,

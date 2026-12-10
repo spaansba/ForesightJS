@@ -3,7 +3,6 @@ import type {
   ForesightElementState,
   ForesightEvent,
   ForesightEventMap,
-  ForesightManagerData,
   ForesightManagerSettings,
   ForesightMeta,
   HitSlop,
@@ -11,6 +10,7 @@ import type {
   ScrollDirection,
   UpdatedManagerSetting,
 } from "js.foresight"
+import type { ForesightManager } from "js.foresight"
 import type { CallbackHits } from "./callbackHits"
 
 export type SerializedEventType = ForesightEvent | "serializationError" | "managerDataPayload"
@@ -58,7 +58,7 @@ interface CallbackCompletedPayload extends PayloadBase {
   name: string
   hitType: CallbackHitType
   status: "succeeded" | "failed"
-  errorMessage: string | null
+  error: string | null
   state: ForesightElementState
   wasLastActiveElement: boolean
   meta: ForesightMeta
@@ -117,12 +117,12 @@ export type SerializedEventData =
   | SerializationErrorPayload
 
 export const safeSerializeManagerData = (
-  data: ForesightManagerData,
+  manager: ForesightManager,
   callbackHits: CallbackHits,
   logId: string
 ): ManagerDataPayload => {
   const registeredElements: Array<ForesightElementState & { elementInfo: string }> = []
-  data.registeredElements.forEach((state, element) => {
+  manager.registeredElements.forEach((state, element) => {
     registeredElements.push({
       ...state,
       elementInfo: `${element.id ? `#${element.id}` : ""}${
@@ -137,7 +137,7 @@ export const safeSerializeManagerData = (
     logId: logId,
     globalCallbackHits: callbackHits,
     localizedTimestamp: new Date().toLocaleTimeString(),
-    managerSettings: data.settings,
+    managerSettings: manager.getSnapshot().settings,
     registeredElements: registeredElements,
     summary: `${registeredElements.length} elements, ${callbackHits.total} hits`,
   }
@@ -193,7 +193,7 @@ export const safeSerializeEventData = <K extends keyof ForesightEventMap>(
           summary: `${event.state.name} - ${event.hitType.kind}`,
         }
       case "callbackCompleted": {
-        const elapsed = formatElapsed(event.state.durationMs || 0)
+        const elapsed = formatElapsed(event.durationMs)
 
         return {
           type: "callbackCompleted",
@@ -206,15 +206,15 @@ export const safeSerializeEventData = <K extends keyof ForesightEventMap>(
           localizedTimestamp: new Date(event.timestamp).toLocaleTimeString(),
           logId: logId,
           status: event.status,
-          errorMessage: event.errorMessage,
+          error: event.error,
           summary: `${event.state.name} - ${elapsed}`,
         }
       }
       case "mouseTrajectoryUpdate":
         return {
           type: "mouseTrajectoryUpdate",
-          currentPoint: event.trajectoryPositions?.currentPoint,
-          predictedPoint: event.trajectoryPositions?.predictedPoint,
+          currentPoint: event.currentPoint,
+          predictedPoint: event.predictedPoint,
           mousePredictionEnabled: event.predictionEnabled,
           localizedTimestamp: new Date().toLocaleTimeString(),
           logId: logId,

@@ -70,20 +70,18 @@ export type ForesightElementState = {
   hitSlop: Exclude<HitSlop, number>
   /** Time in ms after which a finished element goes back to `idle` (Infinity = never). */
   reactivateAfter: number
-  /** Whether the element is tracked by the manager. Stays `true` from registration
-   * until it is unregistered. Detaching it from the DOM parks it instead (see `isParked`). */
+  /** Where the element is in its registration lifecycle, see {@link ElementLifecycle}. */
+  lifecycle: ElementLifecycle
+  /** Whether the element is tracked by the manager: `lifecycle` is not `unregistered`. */
   isRegistered: boolean
   /** Whether prediction is enabled for this element (the `enabled` option). */
   isEnabled: boolean
-  /** Whether the element is detached from the DOM. It stays registered and resumes
-   * automatically when it reconnects. */
-  isParked: boolean
   /** Whether the element is currently intersecting the viewport. */
   isIntersectingWithViewport: boolean
   /** Where the element is in its prediction lifecycle, see {@link ElementStatus}. */
   status: ElementStatus
   /** Whether a prediction hit fires the callback right now: `status` is `idle`, the
-   * element is registered, enabled and not parked, and the connection is not limited
+   * element is `attached` and enabled, and the connection is not limited
    * (see {@link ForesightManagerData.isLimitedConnection}). */
   isActive: boolean
   /** Number of times the callback has fired for this element. */
@@ -93,6 +91,14 @@ export type ForesightElementState = {
   /** Error message of the most recent completed callback run, `null` when it succeeded. */
   error: string | null
 }
+
+/**
+ * Registration lifecycle of an element.
+ * - `unregistered`: not tracked by the manager
+ * - `attached`: registered and in the DOM
+ * - `parked`: registered but detached from the DOM. Resumes automatically when it reconnects
+ */
+export type ElementLifecycle = "unregistered" | "attached" | "parked"
 
 /**
  * Prediction lifecycle of a registered element.
@@ -173,13 +179,21 @@ export type ForesightElementInternal = {
   subscribers: Set<() => void> | undefined
   /** Listeners notified whenever `bounds` is replaced. Created on first subscribe. */
   boundsSubscribers: Set<() => void> | undefined
-  /** Active binding token that currently owns this entry. */
-  owner: object | undefined
-  /** Cleanup hook invoked when another registration displaces {@link owner}. */
-  onDisplace: (() => void) | undefined
+  /** Registration that currently owns this entry. */
+  owner: ElementOwner | undefined
 }
 
-export type callbackStatus = Extract<ElementStatus, "succeeded" | "failed">
+/**
+ * @internal Hooks a registration hands to the manager when binding an element.
+ * `onRelease` fires once when ownership ends: displaced by another registration
+ * or unregistered by anyone.
+ */
+export type ElementOwner = {
+  onChange: () => void
+  onRelease: () => void
+}
+
+export type CallbackStatus = Extract<ElementStatus, "succeeded" | "failed">
 
 export type ScrollDirection = "down" | "up" | "left" | "right" | "none"
 
@@ -187,14 +201,13 @@ export type CallbackHitType =
   | { kind: "mouse"; subType: "hover" | "trajectory" }
   | { kind: "tab"; subType: "forwards" | "reverse" }
   | { kind: "scroll"; subType: Exclude<ScrollDirection, "none"> }
-  | { kind: "touch"; subType?: string }
-  | { kind: "viewport"; subType?: string }
+  | { kind: "touch" }
+  | { kind: "viewport" }
 
 /**
  * Snapshot of the current ForesightManager state
  */
 export type ForesightManagerData = {
-  registeredElements: ReadonlyMap<ForesightElement, ForesightElementState>
   settings: Readonly<ForesightManagerSettings>
   currentDeviceStrategy: CurrentDeviceStrategy
   /** Whether the connection is below `minimumConnectionType` or data saver is on.
@@ -412,23 +425,21 @@ export interface CallbackInvokedEvent extends ForesightBaseEvent {
   hitType: CallbackHitType
 }
 
-interface CallbackCompletedEventBase extends ForesightBaseEvent {
+export interface CallbackCompletedEvent extends ForesightBaseEvent {
   type: "callbackCompleted"
   element: ForesightElement
   state: ForesightElementState
   hitType: CallbackHitType
-  elapsed: number
+  durationMs: number
+  status: CallbackStatus
+  error: string | null
   wasLastActiveElement: boolean
-}
-
-export type CallbackCompletedEvent = CallbackCompletedEventBase & {
-  status: callbackStatus
-  errorMessage: string | null
 }
 
 export interface MouseTrajectoryUpdateEvent extends Omit<ForesightBaseEvent, "timestamp"> {
   type: "mouseTrajectoryUpdate"
-  trajectoryPositions: TrajectoryPositions
+  currentPoint: Point
+  predictedPoint: Point
   predictionEnabled: boolean
 }
 

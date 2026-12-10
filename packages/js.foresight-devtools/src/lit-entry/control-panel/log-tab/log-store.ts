@@ -105,13 +105,14 @@ export class EventLogStore {
     }
 
     if (this.logLocation === "console" || this.logLocation === "both") {
-      console.log(ForesightManager.instance.getSnapshot())
+      const manager = ForesightManager.instance
+      console.log({ ...manager.getSnapshot(), registeredElements: manager.registeredElements })
     }
 
     if (this.logLocation === "controlPanel" || this.logLocation === "both") {
       this.addLog(
         safeSerializeManagerData(
-          ForesightManager.instance.getSnapshot(),
+          ForesightManager.instance,
           ForesightDevtools.instance.callbackHits,
           (++this.logIdCounter).toString()
         )

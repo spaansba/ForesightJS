@@ -12,7 +12,7 @@ const state = (patch: ElementPatch = {}, isLimitedConnection = false) =>
   deriveState(
     {
       ...createUnregisteredSnapshot(),
-      isRegistered: true,
+      lifecycle: "attached",
       isEnabled: true,
       isIntersectingWithViewport: true,
       reactivateAfter: 1000,
@@ -31,7 +31,7 @@ describe("deriveState", () => {
     expect(state({ status }).isActive).toBe(isActive)
   })
 
-  it.each([{ isRegistered: false }, { isEnabled: false }, { isParked: true }])(
+  it.each([{ lifecycle: "unregistered" }, { lifecycle: "parked" }, { isEnabled: false }] as const)(
     "an idle element is inactive when %o",
     gate => {
       expect(state(gate).isActive).toBe(false)
@@ -57,9 +57,9 @@ describe("reactivateDelay", () => {
   })
 
   it("keeps running while a gate is closed", () => {
-    expect(reactivateDelay(state({ status: "succeeded", isEnabled: false, isParked: true }))).toBe(
-      1000
-    )
+    expect(
+      reactivateDelay(state({ status: "succeeded", isEnabled: false, lifecycle: "parked" }))
+    ).toBe(1000)
   })
 
   it.each([

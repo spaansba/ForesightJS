@@ -35,9 +35,9 @@ type CallbackCompletedEvent = {
   element: ForesightElement
   state: ForesightElementState
   hitType: CallbackHitType
-  elapsed: number // Time between callbackInvoked and callbackCompleted
+  durationMs: number // Time between callbackInvoked and callbackCompleted
   status: "succeeded" | "failed"
-  errorMessage: string | null
+  error: string | null
   wasLastActiveElement: boolean
 }
 ```
@@ -99,10 +99,8 @@ Fired during mouse movement for trajectory calculations
 ```typescript
 type MouseTrajectoryUpdateEvent = {
   type: "mouseTrajectoryUpdate"
-  trajectoryPositions: {
-    currentPoint: { x: number; y: number }
-    predictedPoint: { x: number; y: number }
-  }
+  currentPoint: Point // { x: number; y: number }
+  predictedPoint: Point // { x: number; y: number }
   predictionEnabled: boolean
 }
 ```
