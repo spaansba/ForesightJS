@@ -17,7 +17,7 @@ last_updated:
 
 # useForesight
 
-`useForesight` registers a single element and gives you back its prediction `state` as an accessor, a `ref` directive factory to put on the element, and `reactivate` to re-arm it. Use it over the [`foresight`](./foresight.md) ref directive when you want to read state like `status` in your JSX.
+`useForesight` registers a single element and gives you back its prediction `state` as an accessor, plus a `ref` directive factory to put on the element. Use it over the [`foresight`](./foresight.md) ref directive when you want to read state like `status` in your JSX.
 
 ```tsx
 import { useForesight } from "@foresightjs/solid"
@@ -97,13 +97,3 @@ export const AboutLink = () => {
 ```
 
 Always read through the accessor (`about.state().status`). Storing `about.state()` in a variable captures a single snapshot and loses reactivity. When the element is removed, `state()` resets to the unregistered snapshot.
-
-## Reactivate
-
-`reactivate()` re-arms a settled (`succeeded` or `failed`) element so prediction can fire again without waiting for `reactivateAfter`. It does nothing while no element is registered.
-
-```tsx
-const about = useForesight({ callback: () => prefetch("/about") })
-
-<button onClick={() => about.reactivate()}>Prefetch again</button>
-```
