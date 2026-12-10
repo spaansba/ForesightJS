@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
-import { createSignal, createStore, flush, Show } from "solid-js"
+import { createMemo, createSignal, createStore, flush, Loading, Show } from "solid-js"
 import { render } from "@solidjs/web"
 import {
   ForesightManager,
@@ -363,4 +363,54 @@ it("lets event listeners write signals while elements unmount", async () => {
   await mount(() => <Counter />)
   await click(0)
   expect(document.querySelector("output")!.textContent).toBe("1")
+})
+
+it("registers with options from an async memo once it resolves", async () => {
+  const AsyncOptions = () => {
+    const name = createMemo(async () => {
+      await new Promise(resolve => setTimeout(resolve, 0))
+      return "async-name"
+    })
+
+    return (
+      <Loading fallback={<span />}>
+        <a ref={foresight(() => ({ callback: () => {}, name: name() }))} />
+      </Loading>
+    )
+  }
+  await mount(() => <AsyncOptions />)
+  await settle()
+  expect(manager.registeredElements.get(document.querySelector("a")!)?.name).toBe("async-name")
+})
+
+it("keeps the registration when a spreading component re-renders other props", async () => {
+  const Link = (props: { class: string; ref?: (element: Element) => void }) => <a {...props} />
+  const [cls, setCls] = createSignal("a")
+  const registered = vi.fn()
+  const off = manager.on("elementRegistered", registered)
+  await mount(() => <Link class={cls()} ref={foresight({ callback: () => {} })} />)
+  setCls("b")
+  await settle()
+  expect(document.querySelector("a")!.className).toBe("b")
+  expect(registered).toHaveBeenCalledTimes(1)
+  off()
+})
+
+it("reactivates a settled element", async () => {
+  const Reactivate = () => {
+    const about = useForesight({ callback: () => {} })
+
+    return (
+      <>
+        <button onClick={() => about.reactivate()}>reactivate</button>
+        <a ref={about.ref()} />
+        <output>{JSON.stringify(about.state())}</output>
+      </>
+    )
+  }
+  await mount(() => <Reactivate />)
+  await predict(document.querySelector("a")!)
+  expect(snapshot().status).toBe("succeeded")
+  await click(0)
+  expect(snapshot().status).toBe("idle")
 })

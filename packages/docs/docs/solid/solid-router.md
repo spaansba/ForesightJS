@@ -42,10 +42,13 @@ export const ForesightLink = (props: ForesightLinkProps) => {
         <a
           {...props}
           preload="false"
-          ref={foresight({
-            name: href,
-            callback: () => preload(href, { preloadData: true }),
-          })}
+          ref={[
+            props.ref,
+            foresight({
+              name: href,
+              callback: () => preload(href, { preloadData: true }),
+            }),
+          ]}
         />
       )}
     </Show>

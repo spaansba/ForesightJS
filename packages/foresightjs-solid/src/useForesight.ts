@@ -12,5 +12,5 @@ export const useForesight = (options: ForesightOptionsInput): ForesightResult =>
 
   onCleanup(handle.subscribe(() => setState(handle.getSnapshot())))
 
-  return { state, ref }
+  return { state, ref, reactivate: handle.reactivate }
 }

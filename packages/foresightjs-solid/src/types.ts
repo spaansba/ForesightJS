@@ -13,4 +13,6 @@ export type ForesightResult = {
   ref: () => ForesightRef
   /** Reactive state snapshot of the registered element. */
   state: Accessor<ForesightElementState>
+  /** Re-arms a settled element so it can fire again before `reactivateAfter`. */
+  reactivate: () => void
 }

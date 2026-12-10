@@ -3,11 +3,14 @@ import { createForesightRegistration } from "js.foresight"
 import type { ForesightOptionsInput, ForesightRef } from "./types.js"
 
 export const createRegistration = (options: ForesightOptionsInput) => {
-  const read = typeof options === "function" ? options : () => options
-  const handle = createForesightRegistration({ callback: () => {} })
+  const handle = createForesightRegistration(
+    typeof options === "function" ? { callback: () => {} } : options
+  )
   let current: Element | undefined
 
-  createEffect(read, next => handle.setOptions(next), { defer: true })
+  if (typeof options === "function") {
+    createEffect(options, next => handle.setOptions(next))
+  }
 
   const ref = (): ForesightRef => {
     let element: Element | undefined
@@ -18,7 +21,6 @@ export const createRegistration = (options: ForesightOptionsInput) => {
       }
 
       current = element
-      handle.setOptions(read())
       handle.register(element)
 
       return () => {
