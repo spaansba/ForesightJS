@@ -9,7 +9,7 @@
   - Simplify the React, Vue, Svelte, and Angular wrappers to build on `createForesightRegistration`, and add TanStack-style tracked-property subscriptions to `@foresightjs/react` so components only re-render when state fields they actually read change.
 
 - [#304](https://github.com/spaansba/ForesightJS/pull/304) [`643789e`](https://github.com/spaansba/ForesightJS/commit/643789e82550cdd2164f76efe9bb3bc409985c0b) - Element state is now one explicit state machine.
-  
+
   - `status` is now the lifecycle: `"idle" | "running" | "succeeded" | "failed"`. It replaces `isPredicted`, `isCallbackRunning` and the old `"success" | "error"` result. `isPredicted` → `status !== "idle"`, `isCallbackRunning` → `status === "running"`, old `status === "error"` → `status === "failed"`. The `callbackCompleted` event's `status` uses `"succeeded" | "failed"` too.
   - `isActive` means "a hit fires the callback now": idle, registered, enabled, not parked and not on a limited connection. It is no longer `true` while the callback runs.
   - `isLimitedConnection` moved from every element to `getManagerData.isLimitedConnection`. `createUnregisteredSnapshot()` no longer takes an argument.
@@ -33,12 +33,12 @@
 - [#332](https://github.com/spaansba/ForesightJS/pull/332) [`92a32eb`](https://github.com/spaansba/ForesightJS/commit/92a32eb81b2d2ba5496f9507e03fa527378c782b) - Rename the misspelled `UpdateForsightManagerSettings` type to `ForesightManagerSettingsInput`
 
 - [#319](https://github.com/spaansba/ForesightJS/pull/319) [`00e10fd`](https://github.com/spaansba/ForesightJS/commit/00e10fd25c0468ca3df17e7afe79ba933b7ba839) - Rename and simplify the `ForesightManager` API:
-  
+
   - `ForesightManager.initialize(settings)` now applies its settings on every call instead of silently ignoring them after the first
   - `alterGlobalSettings` is renamed to `setSettings`
   - `getManagerData` getter is now a `getSnapshot()` method, and its `globalSettings` field is renamed to `settings` (also on `managerData` in events)
   - `addEventListener` is renamed to `on` and returns a function that removes the listener. `removeEventListener` and `hasListeners` are removed. The `{ signal }` option still works.
-  
+
   Framework bindings and devtools are updated to the new API.
 
 - [#355](https://github.com/spaansba/ForesightJS/pull/355) [`6c83fd5`](https://github.com/spaansba/ForesightJS/commit/6c83fd585e62750f8e1791312b2ebda5b10ace52) - Works with Preact through `preact/compat`. A conditionally rendered element now registers with its latest options under Preact, where it previously registered with the options from the previous render.

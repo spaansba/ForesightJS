@@ -19,7 +19,7 @@
 - [#352](https://github.com/spaansba/ForesightJS/pull/352) [`1f443a3`](https://github.com/spaansba/ForesightJS/commit/1f443a3c7680f923fdb4e85f355c77f969e78b28) - Remove `registeredElements` from `ForesightManagerData` (`getSnapshot()` and the `managerSettingsChanged` event). The snapshot does not change when elements register or unregister, so it could not reflect them. Use `ForesightManager.instance.registeredElements` instead.
 
 - [#304](https://github.com/spaansba/ForesightJS/pull/304) [`643789e`](https://github.com/spaansba/ForesightJS/commit/643789e82550cdd2164f76efe9bb3bc409985c0b) - Element state is now one explicit state machine.
-  
+
   - `status` is now the lifecycle: `"idle" | "running" | "succeeded" | "failed"`. It replaces `isPredicted`, `isCallbackRunning` and the old `"success" | "error"` result. `isPredicted` → `status !== "idle"`, `isCallbackRunning` → `status === "running"`, old `status === "error"` → `status === "failed"`. The `callbackCompleted` event's `status` uses `"succeeded" | "failed"` too.
   - `isActive` means "a hit fires the callback now": idle, registered, enabled, not parked and not on a limited connection. It is no longer `true` while the callback runs.
   - `isLimitedConnection` moved from every element to `getManagerData.isLimitedConnection`. `createUnregisteredSnapshot()` no longer takes an argument.
@@ -29,33 +29,33 @@
   - `unregister()` defaults to reason `"apiCall"`, and the never-emitted `"disconnected"` reason is removed.
 
 - [#353](https://github.com/spaansba/ForesightJS/pull/353) [`13ea202`](https://github.com/spaansba/ForesightJS/commit/13ea20234e9123e34563bcaf99e918a395d446fe) - Align event field names with element state:
-  
+
   - `callbackCompleted`: `elapsed` → `durationMs`, `errorMessage` → `error`
   - `mouseTrajectoryUpdate`: `trajectoryPositions.currentPoint` / `trajectoryPositions.predictedPoint` → flat `currentPoint` / `predictedPoint`, matching `scrollTrajectoryUpdate`
 
 - [#332](https://github.com/spaansba/ForesightJS/pull/332) [`92a32eb`](https://github.com/spaansba/ForesightJS/commit/92a32eb81b2d2ba5496f9507e03fa527378c782b) - Rename the misspelled `UpdateForsightManagerSettings` type to `ForesightManagerSettingsInput`
 
 - [#319](https://github.com/spaansba/ForesightJS/pull/319) [`00e10fd`](https://github.com/spaansba/ForesightJS/commit/00e10fd25c0468ca3df17e7afe79ba933b7ba839) - Rename and simplify the `ForesightManager` API:
-  
+
   - `ForesightManager.initialize(settings)` now applies its settings on every call instead of silently ignoring them after the first
   - `alterGlobalSettings` is renamed to `setSettings`
   - `getManagerData` getter is now a `getSnapshot()` method, and its `globalSettings` field is renamed to `settings` (also on `managerData` in events)
   - `addEventListener` is renamed to `on` and returns a function that removes the listener. `removeEventListener` and `hasListeners` are removed. The `{ signal }` option still works.
-  
+
   Framework bindings and devtools are updated to the new API.
 
 - [#328](https://github.com/spaansba/ForesightJS/pull/328) [`f1642e1`](https://github.com/spaansba/ForesightJS/commit/f1642e176c882b8ffe89afca2004188e0c868775) - Data attributes are namespaced to avoid collisions with UI libraries (Radix, Base UI, Ark UI) and custom styles: `data-status` is now `data-foresight-status` and `data-active` is now `data-foresight-active`.
 
 - [#261](https://github.com/spaansba/ForesightJS/pull/261) [`369e0e5`](https://github.com/spaansba/ForesightJS/commit/369e0e5b7ae259a2c000ba9faed89712fabe814d) - Make the core smaller and simpler. The full library including dependencies goes from 45.7 kB to 38.8 kB minified (15.6 kB to 12.9 kB gzipped) and from ten chunks to seven.
-  
+
   Breaking changes:
-  
+
   - **`positionHistorySize` is removed.** Mouse velocity uses the positions of the last 80ms, whatever the display refresh rate.
   - **`mouseTrajectoryUpdate` no longer carries `trajectoryPositions.positions`.** `currentPoint` and `predictedPoint` are unchanged.
   - **`enableManagerLogging` is removed** together with all internal console logging.
   - **Out of range settings are clamped silently.** The console warnings are gone.
   - **Only the tab predictor is still lazy loaded on its own.** The mouse and scroll predictors ship in the desktop handler chunk and both touch predictors in the touch handler chunk.
-  
+
   The devtools no longer show the position history slider.
 
 - [#320](https://github.com/spaansba/ForesightJS/pull/320) [`86800a3`](https://github.com/spaansba/ForesightJS/commit/86800a3e3b07b6d6369312392422881d15a1a9a8) - - **Breaking:** `ForesightManager.instance.register()` now returns `ForesightRegistration` (or `ForesightRegistration[]` for `NodeList`), removing `ForesightRegisterResult`. After `unregister()`, `getSnapshot()` now returns the shared `UNREGISTERED_SNAPSHOT` instead of the element's last state.
