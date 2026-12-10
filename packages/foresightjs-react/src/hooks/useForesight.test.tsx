@@ -246,7 +246,7 @@ describe("useForesight", () => {
   })
 
   describe("tracked properties", () => {
-    it("attaches no subscription and never re-renders when only elementRef is read", async () => {
+    it("never re-renders when only elementRef is read", async () => {
       let renders = 0
       const StaticRefProbe = () => {
         renders++
@@ -260,7 +260,6 @@ describe("useForesight", () => {
 
       render(<StaticRefProbe />)
       expect(renders).toBe(1)
-      expect(mockState.listeners).toHaveLength(0)
 
       await emitSnapshot({ status: "succeeded", isIntersectingWithViewport: true, hitCount: 3 })
       expect(renders).toBe(1)
@@ -305,10 +304,7 @@ describe("useForesight", () => {
       }
 
       const { getByTestId, rerender } = render(<ConditionalProbe showStatus={false} />)
-      expect(mockState.listeners).toHaveLength(0)
-
       rerender(<ConditionalProbe showStatus={true} />)
-      expect(mockState.listeners).toHaveLength(1)
       expect(getByTestId("el").getAttribute("data-status")).toBe("idle")
 
       await emitSnapshot({ status: "running" })

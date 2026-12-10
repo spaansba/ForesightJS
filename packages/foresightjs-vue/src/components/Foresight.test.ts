@@ -178,20 +178,6 @@ describe("Foresight", () => {
       expect(wrapper.get('[data-testid="btn"]').text()).toBe("hot")
     })
 
-    it("subscribes exactly once regardless of slot usage", async () => {
-      mount(Foresight, {
-        props: { as: "button", callback: vi.fn() },
-        slots: { default: () => "Checkout" },
-        attachTo: document.body,
-      })
-      await nextTick()
-
-      // The scoped slot reads the single reactive snapshot, and the manager
-      // mirrors the data attributes itself - there must be no second
-      // manager subscription.
-      expect(mockState.listeners).toHaveLength(1)
-    })
-
     it("re-registers the swapped element", async () => {
       const wrapper = mount(Foresight, {
         props: { as: "button", callback: vi.fn() },

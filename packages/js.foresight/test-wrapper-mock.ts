@@ -74,9 +74,27 @@ export const mockForesight = (actual: typeof import("js.foresight")) => {
     }
   }
 
+  const bindElement = (
+    opts: ForesightRegisterOptions,
+    owner: { onChange: () => void; onRelease: () => void }
+  ) => {
+    const { unregister, setOptions, subscribe, getSnapshot } = register(opts)
+    const unsubscribe = subscribe(owner.onChange)
+
+    return {
+      unregister: () => {
+        unsubscribe()
+        unregister()
+        owner.onRelease()
+      },
+      setOptions,
+      getSnapshot,
+    }
+  }
+
   const mockInstance = {
     register,
-    bindElement: register,
+    bindElement,
     on: onSpy,
     registeredElements: mockState.registeredElements,
   }
