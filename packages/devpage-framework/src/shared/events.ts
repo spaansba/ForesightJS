@@ -29,7 +29,7 @@ const EVENT_COLORS: Record<LoggedEvent, string> = {
 const MAX_LOG_ENTRIES = 200
 
 const formatHitType = (hitType: CallbackHitType) =>
-  hitType.subType ? `${hitType.kind}:${hitType.subType}` : hitType.kind
+  "subType" in hitType ? `${hitType.kind}:${hitType.subType}` : hitType.kind
 
 const formatElementName = (state: ForesightElementState) => {
   const name = state.name || state.id.slice(0, 8)
