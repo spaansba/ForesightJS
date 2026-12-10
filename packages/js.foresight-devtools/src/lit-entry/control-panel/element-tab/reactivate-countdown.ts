@@ -1,6 +1,6 @@
 import { ForesightManager, type ForesightElement, type ForesightElementState } from "js.foresight"
-import { LitElement, css, html } from "lit"
-import { customElement, property, state } from "lit/decorators.js"
+import { LitElement, css, html, type PropertyValues } from "lit"
+import { customElement, property } from "lit/decorators.js"
 import { ForesightDevtools } from "../../foresight-devtools"
 
 @customElement("reactivate-countdown")
@@ -27,132 +27,62 @@ export class ReactivateCountdown extends LitElement {
 
   @property({ attribute: false }) element!: ForesightElement
   @property({ attribute: false }) state!: ForesightElementState
-  @state()
-  private remainingTime: number = 0
 
-  @state()
-  private isCountdownActive: boolean = false
-
-  private intervalId: number | null = null
-  private startTime: number = 0
-  private lastDisplayedTime: string = ""
-  private countdownForElement: ForesightElement | null = null
-  private countdownReactivateAfter: number = 0
+  private intervalId: number | undefined
 
   connectedCallback() {
     super.connectedCallback()
-    this.checkAndStartCountdown()
+    this.sync()
   }
 
   disconnectedCallback() {
     super.disconnectedCallback()
-    this.clearCountdown()
+    this.stopTicking()
   }
 
-  willUpdate(changedProperties: Map<string | number | symbol, unknown>) {
-    super.willUpdate(changedProperties)
-    if (changedProperties.has("state")) {
-      this.checkAndStartCountdown()
-    }
-  }
-
-  private checkAndStartCountdown() {
-    const state = this.state
-
-    if (!state) {
-      this.clearCountdown()
-
-      return
-    }
-
-    const isSettled = state.status === "succeeded" || state.status === "failed"
-    const shouldShowCountdown = isSettled && state.reactivateAfter > 0
-
-    if (shouldShowCountdown) {
-      this.startCountdown()
-    } else {
-      this.clearCountdown()
+  willUpdate(changed: PropertyValues<this>) {
+    if (changed.has("state")) {
+      this.sync(changed.get("state"))
     }
   }
 
-  private startCountdown() {
-    // Don't restart if already counting down for the same element with the same duration
-    if (
-      this.isCountdownActive &&
-      this.countdownForElement === this.element &&
-      this.countdownReactivateAfter === this.state.reactivateAfter
-    ) {
+  private sync(prev?: ForesightElementState) {
+    if (!this.state || !isSettled(this.state) || !Number.isFinite(this.state.reactivateAfter)) {
+      this.stopTicking()
       return
     }
 
-    const durationChanged =
-      this.countdownForElement === this.element &&
-      this.countdownReactivateAfter !== this.state.reactivateAfter
-
-    this.clearCountdown()
-
-    const state = this.state
-    if (!state) {
-      return
-    }
-
-    this.countdownForElement = this.element
-    this.countdownReactivateAfter = state.reactivateAfter
-    this.isCountdownActive = true
-
-    if (state.reactivateAfter === Infinity) {
-      this.remainingTime = Infinity
-
-      return
-    }
-
-    const reactivateAfter = state.reactivateAfter
     const completedAt = ForesightDevtools.instance.callbackCompletedAt
+    const rescheduled =
+      prev?.id === this.state.id &&
+      isSettled(prev) &&
+      prev.reactivateAfter !== this.state.reactivateAfter
 
-    // Anchor to when the callback completed so scrolling a virtualized row out
-    // of view and back (or switching tabs) preserves the remaining time. If
-    // reactivateAfter changed mid-countdown, the manager rescheduled from now.
-    if (durationChanged) {
-      this.startTime = Date.now()
-      completedAt.set(this.element, this.startTime)
-    } else {
-      this.startTime = completedAt.get(this.element) ?? Date.now()
+    if (rescheduled || !completedAt.has(this.element)) {
+      completedAt.set(this.element, Date.now())
     }
 
-    const updateCountdown = () => {
-      const elapsed = Date.now() - this.startTime
-      const remaining = Math.max(0, reactivateAfter - elapsed)
-      const formatted = this.formatTime(remaining)
-
-      if (formatted !== this.lastDisplayedTime) {
-        this.lastDisplayedTime = formatted
-        this.remainingTime = remaining
-        this.requestUpdate()
-      }
-
-      if (remaining <= 0 || this.state.isActive) {
-        this.clearCountdown()
-      }
-    }
-
-    updateCountdown()
-
-    if (this.remainingTime > 0 && typeof window !== "undefined") {
-      this.intervalId = window.setInterval(updateCountdown, 100)
-    }
+    this.intervalId ??= window.setInterval(() => this.requestUpdate(), 250)
   }
 
-  private clearCountdown() {
-    if (this.intervalId !== null) {
-      clearInterval(this.intervalId)
-      this.intervalId = null
+  private stopTicking() {
+    clearInterval(this.intervalId)
+    this.intervalId = undefined
+  }
+
+  private remaining(): number {
+    if (!this.state || !isSettled(this.state)) {
+      return 0
     }
 
-    this.isCountdownActive = false
-    this.remainingTime = 0
-    this.lastDisplayedTime = ""
-    this.countdownForElement = null
-    this.countdownReactivateAfter = 0
+    if (this.state.reactivateAfter === Infinity) {
+      return Infinity
+    }
+
+    const completedAt =
+      ForesightDevtools.instance.callbackCompletedAt.get(this.element) ?? Date.now()
+
+    return Math.max(0, completedAt + this.state.reactivateAfter - Date.now())
   }
 
   private handleTimerClick = (e: MouseEvent) => {
@@ -189,37 +119,27 @@ export class ReactivateCountdown extends LitElement {
   }
 
   render() {
-    if (!this.isCountdownActive) {
+    const remaining = this.remaining()
+
+    if (remaining <= 0) {
       return html``
     }
 
-    if (this.remainingTime === Infinity) {
-      return html`
-        <button
-          class="reactivate-button"
-          @click="${this.handleTimerClick}"
-          title="Never reactivates on its own. Click to reactivate"
-        >
-          ∞
-        </button>
-      `
-    }
-
-    if (this.remainingTime <= 0) {
-      return html``
-    }
+    const title =
+      remaining === Infinity
+        ? "Never reactivates on its own. Click to reactivate"
+        : "Reactivates in this long. Click to do it now"
 
     return html`
-      <button
-        class="reactivate-button"
-        @click="${this.handleTimerClick}"
-        title="Reactivates in this long. Click to do it now"
-      >
-        ${this.formatTime(this.remainingTime)}
+      <button class="reactivate-button" @click="${this.handleTimerClick}" title="${title}">
+        ${this.formatTime(remaining)}
       </button>
     `
   }
 }
+
+const isSettled = ({ status }: ForesightElementState) =>
+  status === "succeeded" || status === "failed"
 
 declare global {
   interface HTMLElementTagNameMap {
