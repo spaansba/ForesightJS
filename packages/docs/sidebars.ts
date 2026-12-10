@@ -30,7 +30,6 @@ const sidebars: SidebarsConfig = {
             "react/nextjs",
             "react/react-router",
             "react/tanstack-router",
-            "react/preact",
           ],
         },
         {
@@ -81,6 +80,12 @@ const sidebars: SidebarsConfig = {
             "astro/foresight-link",
             "astro/register-foresight",
           ],
+        },
+        {
+          type: "doc",
+          id: "react/preact",
+          label: "Preact",
+          className: "sidebar-fw sidebar-fw--preact",
         },
         "other-frameworks",
       ],

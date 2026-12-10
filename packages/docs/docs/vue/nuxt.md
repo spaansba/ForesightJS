@@ -31,30 +31,30 @@ Create a `ForesightLink.vue` component in your `components/` directory (`app/com
 
 ```html title="app/components/ForesightLink.vue"
 <script setup lang="ts">
-import { useForesight, type ForesightOptions } from "@foresightjs/vue"
-import type { NuxtLinkProps } from "#app"
+  import { useForesight, type ForesightOptions } from "@foresightjs/vue"
+  import type { NuxtLinkProps } from "#app"
 
-interface Props extends Omit<NuxtLinkProps, "prefetch" | "noPrefetch"> {
-  to: string
-  hitSlop?: ForesightOptions["hitSlop"]
-  name?: ForesightOptions["name"]
-  meta?: ForesightOptions["meta"]
-  reactivateAfter?: ForesightOptions["reactivateAfter"]
-  enabled?: ForesightOptions["enabled"]
-}
+  interface Props extends Omit<NuxtLinkProps, "prefetch" | "noPrefetch"> {
+    to: string
+    hitSlop?: ForesightOptions["hitSlop"]
+    name?: ForesightOptions["name"]
+    meta?: ForesightOptions["meta"]
+    reactivateAfter?: ForesightOptions["reactivateAfter"]
+    enabled?: ForesightOptions["enabled"]
+  }
 
-const props = defineProps<Props>()
+  const props = defineProps<Props>()
 
-const { elementRef } = useForesight(() => ({
-  callback: async () => {
-    await preloadRouteComponents(props.to)
-  },
-  hitSlop: props.hitSlop,
-  name: props.name ?? props.to,
-  meta: props.meta,
-  reactivateAfter: props.reactivateAfter,
-  enabled: props.enabled,
-}))
+  const { elementRef } = useForesight(() => ({
+    callback: async () => {
+      await preloadRouteComponents(props.to)
+    },
+    hitSlop: props.hitSlop,
+    name: props.name ?? props.to,
+    meta: props.meta,
+    reactivateAfter: props.reactivateAfter,
+    enabled: props.enabled,
+  }))
 </script>
 
 <template>

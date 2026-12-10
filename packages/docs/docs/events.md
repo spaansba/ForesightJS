@@ -67,14 +67,14 @@ Use [`useForesightEvent`](./vue/useForesightEvent.md) to automatically add and c
 
 ```html
 <script setup lang="ts">
-import { ref } from "vue"
-import { useForesightEvent } from "@foresightjs/vue"
+  import { ref } from "vue"
+  import { useForesightEvent } from "@foresightjs/vue"
 
-const hits = ref(0)
+  const hits = ref(0)
 
-useForesightEvent("callbackInvoked", () => {
-  hits.value++
-})
+  useForesightEvent("callbackInvoked", () => {
+    hits.value++
+  })
 </script>
 ```
 
@@ -85,13 +85,13 @@ Use [`useForesightEvent`](./svelte/useForesightEvent.md) to automatically add an
 
 ```html
 <script lang="ts">
-import { useForesightEvent } from "@foresightjs/svelte"
+  import { useForesightEvent } from "@foresightjs/svelte"
 
-let hits = $state(0)
+  let hits = $state(0)
 
-useForesightEvent("callbackInvoked", () => {
-  hits++
-})
+  useForesightEvent("callbackInvoked", () => {
+    hits++
+  })
 </script>
 ```
 
