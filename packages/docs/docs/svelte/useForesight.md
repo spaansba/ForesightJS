@@ -83,24 +83,3 @@ A plain options object is read once. To make options reactive, pass a getter. Th
 ```
 
 Always read through the result (`about.state.status`). Destructuring `state` captures a single snapshot and loses reactivity. When the element is removed, `state` resets to the unregistered snapshot.
-
-## Reactivating
-
-Once the callback completes, the element stays `"succeeded"` or `"failed"` until `reactivateAfter` passes. Call `reactivate` to make it fire again sooner, for example when a reused element's target changes:
-
-```svelte
-<script lang="ts">
-  let { href }: { href: string } = $props()
-
-  const next = useForesight(() => ({
-    callback: () => prefetch(href),
-  }))
-
-  $effect(() => {
-    href
-    next.reactivate()
-  })
-</script>
-
-<a {@attach next.attach} {href}>Next</a>
-```
