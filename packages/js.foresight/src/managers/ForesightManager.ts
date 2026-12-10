@@ -383,6 +383,7 @@ export class ForesightManager {
     )
 
     entry.callback = resolved.callback
+    entry.hasOwnHitSlop = options.hitSlop !== undefined
 
     const current = entry.state
 
@@ -810,7 +811,7 @@ export class ForesightManager {
           }
           break
         case "defaultHitSlop":
-          this.forceUpdateAllElementBounds()
+          this.applyDefaultHitSlop()
           break
         case "minimumConnectionType":
           this.refreshConnection()
@@ -833,17 +834,21 @@ export class ForesightManager {
     })
   }
 
-  private forceUpdateAllElementBounds(): void {
+  private applyDefaultHitSlop(): void {
+    const hitSlop = this._settings.defaultHitSlop
     for (const entry of this.elementEntries.values()) {
-      if (!entry.state.isIntersectingWithViewport) {
+      if (entry.hasOwnHitSlop) {
         continue
       }
 
-      const originalRect = entry.element.getBoundingClientRect()
-      this.updateElementBounds(entry, {
-        originalRect,
-        expandedRect: getExpandedRect(originalRect, entry.state.hitSlop),
-      })
+      if (entry.state.isIntersectingWithViewport) {
+        const originalRect = entry.element.getBoundingClientRect()
+        this.updateElementBounds(entry, {
+          originalRect,
+          expandedRect: getExpandedRect(originalRect, hitSlop),
+        })
+      }
+      this.updateElementState(entry, { hitSlop })
     }
   }
 }
