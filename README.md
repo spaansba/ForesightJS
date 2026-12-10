@@ -15,28 +15,220 @@ ForesightJS is a lightweight JavaScript library that predicts user intent to pre
 ![](https://github.com/user-attachments/assets/f5650c63-4489-4878-bd72-d8954c6a739b)
 _In the GIF above, the [ForesightJS DevTools](https://foresightjs.com/docs/debugging/devtools) are enabled. Normally, users won't see anything that ForesightJS does except the increased perceived speed from early prefetching._
 
-## Integrations
+## Quick Start
 
-Since ForesightJS is framework agnostic, it can be integrated with any JavaScript framework. There are official packages for React, Vue, Angular, Astro, Svelte, Solid, and Lit:
+Pick your framework:
 
-- **JavaScript** → [`js.foresight`](https://foresightjs.com/docs/getting-started/quick-start): the framework-agnostic core, usable in any project.
-- **React** → [`@foresightjs/react`](https://foresightjs.com/docs/react/quick-start): `useForesight`, the `Foresight` component, `useForesightEvent`, plus [Next.js](https://foresightjs.com/docs/react/nextjs) and [React Router](https://foresightjs.com/docs/react/react-router) examples.
-- **Vue** → [`@foresightjs/vue`](https://foresightjs.com/docs/vue/quick-start): the `v-foresight` directive, the `Foresight` component, and the `useForesight` / `useForesightEvent` composables.
-- **Angular** → [`@foresightjs/angular`](https://foresightjs.com/docs/angular/quick-start): the `[fsForesight]` directive, `ForesightService`, `ForesightComponent`, and `injectForesightEvent`.
-- **Astro** → [`@foresightjs/astro`](https://foresightjs.com/docs/astro/quick-start): adds `foresight` as a fifth prefetch strategy next to Astro's native four, plus the `<ForesightLink>` component and `registerForesight` client API.
-- **Svelte** → [`@foresightjs/svelte`](https://foresightjs.com/docs/svelte/quick-start): the `{@attach foresight(...)}` attachment, plus `useForesight` / `useForesightEvent`. Works with SvelteKit.
-- **Solid** → [`@foresightjs/solid`](https://foresightjs.com/docs/solid/quick-start): the `ref={foresight(...)}` directive, plus `useForesight` / `useForesightEvent`. Built for Solid 2.0, with a [Solid Router](https://foresightjs.com/docs/solid/solid-router) example.
-- **Lit** → [`@foresightjs/lit`](https://foresightjs.com/docs/lit/quick-start): the `${foresight(...)}` element directive, plus `ForesightController` / `ForesightEventController`. Works inside shadow DOM.
+<details>
+<summary><b>React</b> · <code>@foresightjs/react</code> (NEW)</summary>
+<br>
 
-Using another framework (Qwik, Lit, etc.)? See [Other Frameworks](https://foresightjs.com/docs/other-frameworks) for how to build your own thin binding on top of the core. Sharing integrations for other frameworks/packages is highly appreciated!
+```bash
+pnpm add @foresightjs/react js.foresight
+```
+
+```tsx
+import { useForesight } from "@foresightjs/react"
+
+function PrefetchButton() {
+  const { elementRef } = useForesight<HTMLButtonElement>({
+    callback: () => console.log("prefetch logic here"),
+  })
+
+  return <button ref={elementRef}>Prefetch</button>
+}
+```
+
+[React docs](https://foresightjs.com/docs/react/quick-start) · [Next.js](https://foresightjs.com/docs/react/nextjs) · [React Router](https://foresightjs.com/docs/react/react-router) · [TanStack Router](https://foresightjs.com/docs/react/tanstack-router)
+
+</details>
+
+<details>
+<summary><b>Preact</b> · <code>@foresightjs/react</code> (NEW)</summary>
+<br>
+
+```bash
+pnpm add @foresightjs/react js.foresight
+```
+
+Works through `preact/compat` ([`@preact/preset-vite`](https://github.com/preactjs/preset-vite) sets up the aliases). Then use it exactly like React.
+
+[Preact docs](https://foresightjs.com/docs/react/preact)
+
+</details>
+
+<details>
+<summary><b>Vue</b> · <code>@foresightjs/vue</code> (NEW)</summary>
+<br>
+
+```bash
+pnpm add @foresightjs/vue js.foresight
+```
+
+```html
+<script setup lang="ts">
+  import { vForesight } from "@foresightjs/vue"
+</script>
+
+<template>
+  <button v-foresight="() => console.log('prefetch logic here')">Prefetch</button>
+</template>
+```
+
+[Vue docs](https://foresightjs.com/docs/vue/quick-start) · [Nuxt](https://foresightjs.com/docs/vue/nuxt)
+
+</details>
+
+<details>
+<summary><b>Angular</b> · <code>@foresightjs/angular</code> (NEW)</summary>
+<br>
+
+```bash
+pnpm add @foresightjs/angular js.foresight
+```
+
+```ts
+import { Component } from "@angular/core"
+import { ForesightDirective } from "@foresightjs/angular"
+
+@Component({
+  selector: "app-nav",
+  standalone: true,
+  imports: [ForesightDirective],
+  template: `<button [fsForesight]="prefetch">Prefetch</button>`,
+})
+export class NavComponent {
+  readonly prefetch = () => console.log("prefetch logic here")
+}
+```
+
+[Angular docs](https://foresightjs.com/docs/angular/quick-start)
+
+</details>
+
+<details>
+<summary><b>Astro</b> · <code>@foresightjs/astro</code> (NEW)</summary>
+<br>
+
+```bash
+pnpm add @foresightjs/astro js.foresight
+```
+
+```js
+// astro.config.mjs
+import { defineConfig } from "astro/config"
+import foresight from "@foresightjs/astro"
+
+export default defineConfig({
+  integrations: [foresight({ prefetchAll: true, defaultStrategy: "foresight" })],
+})
+```
+
+Every internal link is now prefetched when intent is predicted. [Astro docs](https://foresightjs.com/docs/astro/quick-start)
+
+</details>
+
+<details>
+<summary><b>Svelte</b> · <code>@foresightjs/svelte</code> (NEW)</summary>
+<br>
+
+```bash
+pnpm add @foresightjs/svelte js.foresight
+```
+
+```svelte
+<script lang="ts">
+  import { foresight } from "@foresightjs/svelte"
+</script>
+
+<button {@attach foresight({ callback: () => console.log("prefetch logic here") })}>
+  Prefetch
+</button>
+```
+
+[Svelte docs](https://foresightjs.com/docs/svelte/quick-start) · [SvelteKit](https://foresightjs.com/docs/svelte/sveltekit)
+
+</details>
+
+<details>
+<summary><b>Solid</b> · <code>@foresightjs/solid</code> (NEW)</summary>
+<br>
+
+```bash
+pnpm add @foresightjs/solid js.foresight
+```
+
+```tsx
+import { foresight } from "@foresightjs/solid"
+
+export const PrefetchButton = () => (
+  <button ref={foresight({ callback: () => console.log("prefetch logic here") })}>Prefetch</button>
+)
+```
+
+[Solid docs](https://foresightjs.com/docs/solid/quick-start) · [Solid Router](https://foresightjs.com/docs/solid/solid-router)
+
+</details>
+
+<details>
+<summary><b>Lit</b> · <code>@foresightjs/lit</code> (NEW)</summary>
+<br>
+
+```bash
+pnpm add @foresightjs/lit js.foresight
+```
+
+```ts
+import { LitElement, html } from "lit"
+import { customElement } from "lit/decorators.js"
+import { foresight } from "@foresightjs/lit"
+
+@customElement("prefetch-button")
+class PrefetchButton extends LitElement {
+  render() {
+    return html`
+      <button ${foresight({ callback: () => console.log("prefetch logic here") })}>Prefetch</button>
+    `
+  }
+}
+```
+
+[Lit docs](https://foresightjs.com/docs/lit/quick-start)
+
+</details>
+
+<details>
+<summary><b>JavaScript</b> · <code>js.foresight</code></summary>
+<br>
+
+The framework-agnostic core, usable in any project.
+
+```bash
+pnpm add js.foresight
+```
+
+```js
+import { ForesightManager } from "js.foresight"
+
+ForesightManager.instance.register({
+  element: document.querySelector("#my-button"),
+  callback: () => console.log("prefetch logic here"),
+})
+```
+
+[JavaScript docs](https://foresightjs.com/docs/getting-started/quick-start)
+
+</details>
+
+Using another framework? See [Other Frameworks](https://foresightjs.com/docs/other-frameworks) for how to build your own thin binding on top of the core. Sharing integrations for other frameworks/packages is highly appreciated!
 
 ## Prediction Strategies
 
 ForesightJS uses different prediction strategies depending on the device type:
 
-**Desktop/Keyboard Users**: Mouse trajectory prediction, keyboard navigation tracking, and scroll-based prefetching. [Read more](https://foresightjs.com/docs/getting-started/what-is-foresightjs#keyboardmouse-users)
+**Desktop/Keyboard Users**: [Mouse trajectory prediction](https://foresightjs.com/docs/getting-started/prediction-strategies#mouse-prediction), [keyboard navigation tracking](https://foresightjs.com/docs/getting-started/prediction-strategies#keyboard-prediction), and [scroll-based prefetching](https://foresightjs.com/docs/getting-started/prediction-strategies#scroll-prediction).
 
-**Mobile Devices**: Viewport enter detection and touch start events (configurable via [`touchDeviceStrategy`](https://foresightjs.com/docs/configuration/global-settings#touchdevicestrategy)). [Read more](https://foresightjs.com/docs/getting-started/what-is-foresightjs#touch-devices)
+**Mobile Devices**: Viewport enter detection and touch start events (configurable via [`touchDeviceStrategy`](https://foresightjs.com/docs/configuration/global-settings#touchdevicestrategy)). [Read more](https://foresightjs.com/docs/getting-started/prediction-strategies#touch-device-users)
 
 ## Configuration
 
