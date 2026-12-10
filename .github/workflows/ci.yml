@@ -91,7 +91,7 @@ jobs:
         working-directory: packages/js.foresight
         run: vp exec playwright install chromium-headless-shell
 
-      - run: vp test run --no-isolate
+      - run: vp test run
 
   changeset:
     if: github.event_name == 'pull_request'
