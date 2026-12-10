@@ -741,7 +741,7 @@ describe("ForesightManager", () => {
       await settle()
 
       const initialObserver = [...positionObservers][0]
-      const strategyListener = vi.fn()
+      const strategyListener = vi.fn(() => manager.getSnapshot().currentDeviceStrategy)
       manager.on("deviceStrategyChanged", strategyListener)
 
       pointerMove(10, 10, "pen")
@@ -750,6 +750,7 @@ describe("ForesightManager", () => {
       expect(strategyListener).toHaveBeenCalledWith(
         expect.objectContaining({ oldStrategy: "mouse", newStrategy: "pen" })
       )
+      expect(strategyListener).toHaveReturnedWith("pen")
       expect([...positionObservers][0]).toBe(initialObserver)
     })
 
