@@ -1,6 +1,6 @@
 {
   "name": "@foresightjs/svelte",
-  "version": "0.0.0",
+  "version": "5.0.0",
   "description": "Svelte 5 attachments and runes for ForesightJS - register elements with the ForesightManager from Svelte components.",
   "type": "module",
   "sideEffects": false,

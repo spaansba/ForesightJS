@@ -1,6 +1,6 @@
 {
   "name": "@foresightjs/lit",
-  "version": "0.0.0",
+  "version": "5.0.0",
   "description": "Lit directives and reactive controllers for ForesightJS - register elements with the ForesightManager from Lit components.",
   "type": "module",
   "sideEffects": false,

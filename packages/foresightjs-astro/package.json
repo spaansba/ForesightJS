@@ -1,6 +1,6 @@
 {
   "name": "@foresightjs/astro",
-  "version": "1.1.0",
+  "version": "5.0.0",
   "description": "Astro integration for ForesightJS. Predictive prefetching that fires before hover, configured like Astro's built-in prefetch strategies.",
   "type": "module",
   "sideEffects": false,
