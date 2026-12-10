@@ -187,8 +187,8 @@ export type CallbackHitType =
   | { kind: "mouse"; subType: "hover" | "trajectory" }
   | { kind: "tab"; subType: "forwards" | "reverse" }
   | { kind: "scroll"; subType: Exclude<ScrollDirection, "none"> }
-  | { kind: "touch"; subType?: string }
-  | { kind: "viewport"; subType?: string }
+  | { kind: "touch" }
+  | { kind: "viewport" }
 
 /**
  * Snapshot of the current ForesightManager state

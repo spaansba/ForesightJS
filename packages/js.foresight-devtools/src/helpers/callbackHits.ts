@@ -1,7 +1,9 @@
 import type { CallbackHitType } from "js.foresight"
 
-type SubTypeCounts<K extends CallbackHitType["kind"]> = Record<
-  NonNullable<Extract<CallbackHitType, { kind: K }>["subType"]>,
+type SubTypedHit = Extract<CallbackHitType, { subType: string }>
+
+type SubTypeCounts<K extends SubTypedHit["kind"]> = Record<
+  Extract<SubTypedHit, { kind: K }>["subType"],
   number
 >
 
