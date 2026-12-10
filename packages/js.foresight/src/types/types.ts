@@ -173,6 +173,7 @@ export type ForesightElementInternal = {
   element: ForesightElement
   /** User-supplied callback. */
   callback: ForesightCallback
+  hasOwnHitSlop: boolean
   /** Pending reactivation timer, if any. */
   reactivateTimeoutId?: ReturnType<typeof setTimeout>
   /** Listeners notified whenever `state` is replaced. Created on first subscribe. */

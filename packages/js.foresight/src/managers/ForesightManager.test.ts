@@ -691,6 +691,16 @@ describe("ForesightManager", () => {
       })
     })
 
+    it("applies a new defaultHitSlop to elements without their own hitSlop", () => {
+      const { manager, state } = setup()
+      const own = setup({ hitSlop: 10 })
+
+      manager.setSettings({ defaultHitSlop: 50 })
+
+      expect(state().hitSlop).toEqual({ top: 50, left: 50, right: 50, bottom: 50 })
+      expect(own.state().hitSlop).toEqual({ top: 10, left: 10, right: 10, bottom: 10 })
+    })
+
     it("leaves earlier snapshots untouched when settings change", () => {
       const manager = ForesightManager.instance
       const before = manager.getSnapshot()
