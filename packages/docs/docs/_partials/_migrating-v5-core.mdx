@@ -4,15 +4,15 @@ The biggest change is element state: it is now one explicit lifecycle instead of
 
 `status` is now `"idle" | "running" | "succeeded" | "failed"`. It replaces `isPredicted`, `isCallbackRunning` and the old `"success" | "error"` result. An element goes idle → running → succeeded or failed, and back to idle after `reactivateAfter` or `reactivate()`.
 
-| v4                      | v5                       |
-| ----------------------- | ------------------------ |
-| `isPredicted`           | `status !== "idle"`      |
-| `isCallbackRunning`     | `status === "running"`   |
-| `status === "success"`  | `status === "succeeded"` |
-| `status === "error"`    | `status === "failed"`    |
-| `data-predicted`        | `data-foresight-status`            |
-| `data-callback-running` | `data-foresight-status="running"`  |
-| `data-active`           | `data-foresight-active`            |
+| v4                      | v5                                |
+| ----------------------- | --------------------------------- |
+| `isPredicted`           | `status !== "idle"`               |
+| `isCallbackRunning`     | `status === "running"`            |
+| `status === "success"`  | `status === "succeeded"`          |
+| `status === "error"`    | `status === "failed"`             |
+| `data-predicted`        | `data-foresight-status`           |
+| `data-callback-running` | `data-foresight-status="running"` |
+| `data-active`           | `data-foresight-active`           |
 
 The [`callbackCompleted`](../events.md) event's `status` uses `"succeeded" | "failed"` too. If you style elements with the data attributes, switch your selectors:
 
@@ -49,12 +49,12 @@ What else changed in the state:
 
 ### `ForesightManager` API renames
 
-| v4                                                    | v5                                                                            |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `ForesightManager.instance.alterGlobalSettings(opts)` | `ForesightManager.instance.setSettings(opts)`                                 |
+| v4                                                    | v5                                                                                                                 |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `ForesightManager.instance.alterGlobalSettings(opts)` | `ForesightManager.instance.setSettings(opts)`                                                                      |
 | `ForesightManager.instance.getManagerData`            | [`ForesightManager.instance.getSnapshot()`](../debugging/static-properties.md#foresightmanagerinstancegetsnapshot) |
-| `managerData.globalSettings`                          | `snapshot.settings` (and `event.managerData.settings` in events)              |
-| `addEventListener(event, fn)` / `removeEventListener` | `const off = ForesightManager.instance.on(event, fn)` (returns unsubscribe)   |
+| `managerData.globalSettings`                          | `snapshot.settings` (and `event.managerData.settings` in events)                                                   |
+| `addEventListener(event, fn)` / `removeEventListener` | `const off = ForesightManager.instance.on(event, fn)` (returns unsubscribe)                                        |
 
 - **`removeEventListener()` and `hasListeners()` are removed.** Call the function returned by `on()`, or pass `{ signal }` for `AbortController` cleanup.
 - **`ForesightManager.initialize(settings)`** now applies settings on every call instead of silently ignoring calls after the first.
@@ -84,11 +84,11 @@ What else changed in the state:
 
 ### `ForesightDevtools` API renames
 
-| v4                                                    | v5                                          |
-| ----------------------------------------------------- | ------------------------------------------- |
-| `ForesightDevtools.instance.alterDevtoolsSettings(s)` | `ForesightDevtools.instance.setSettings(s)` |
+| v4                                                    | v5                                                  |
+| ----------------------------------------------------- | --------------------------------------------------- |
+| `ForesightDevtools.instance.alterDevtoolsSettings(s)` | `ForesightDevtools.instance.setSettings(s)`         |
 | `ForesightDevtools.instance.devtoolsSettings`         | `ForesightDevtools.instance.getSnapshot().settings` |
-| `DebuggerBooleanSettingKeys`                          | `ShowKey`                                   |
+| `DebuggerBooleanSettingKeys`                          | `ShowKey`                                           |
 
 - **`ForesightDevtools.initialize()`** now returns `ForesightDevtools | null` (`null` outside the browser), and `ForesightDevtools.instance` throws outside the browser.
 
