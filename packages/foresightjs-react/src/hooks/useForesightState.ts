@@ -93,7 +93,6 @@ export const useForesightState = <T extends object = Record<string, never>>(
     store.attachIfTracked()
   })
 
-  const live = handle.getSnapshot()
   const result = { ...extra } as T & ForesightElementState
 
   for (const key of STATE_KEYS) {
@@ -103,7 +102,7 @@ export const useForesightState = <T extends object = Record<string, never>>(
       get() {
         store.track(key)
 
-        return live[key]
+        return handle.getSnapshot()[key]
       },
     })
   }

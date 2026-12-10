@@ -330,5 +330,27 @@ describe("useForesight", () => {
       await emitSnapshot({ status: "running" })
       expect(getByTestId("el").getAttribute("data-status")).toBe("running")
     })
+
+    it("returns the latest state when read outside render", async () => {
+      let readStatus: string | undefined
+      const HandlerProbe = () => {
+        const foresight = useForesight<HTMLButtonElement>({ callback: vi.fn() })
+        const { elementRef } = foresight
+
+        return (
+          <button
+            data-testid="el"
+            ref={elementRef}
+            onClick={() => (readStatus = foresight.status)}
+          />
+        )
+      }
+
+      const { getByTestId } = render(<HandlerProbe />)
+      await emitSnapshot({ status: "succeeded" })
+      act(() => getByTestId("el").click())
+
+      expect(readStatus).toBe("succeeded")
+    })
   })
 })
