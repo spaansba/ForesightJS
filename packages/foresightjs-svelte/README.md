@@ -6,7 +6,7 @@
 
 Official Svelte 5 bindings for [ForesightJS](https://foresightjs.com/), a lightweight library that predicts user intent (mouse trajectory, keyboard navigation, scroll, touch) to trigger callbacks like prefetching _before_ the user interacts.
 
-- **Docs:** [foresightjs.com/docs/svelte/installation](https://foresightjs.com/docs/svelte/installation)
+- **Docs:** [foresightjs.com/docs/svelte/quick-start](https://foresightjs.com/docs/svelte/quick-start)
 - **Core library:** [`js.foresight`](https://www.npmjs.com/package/js.foresight)
 - **Playground:** [foresightjs.com](https://foresightjs.com/#playground)
 
@@ -26,7 +26,7 @@ Requires Svelte 5.29 or later (attachments).
 - `useForesight` -> register a single element and read its reactive state
 - `useForesightEvent` -> subscribe to a ForesightManager event for the lifetime of the component
 
-For usage and examples, see the [Svelte documentation](https://foresightjs.com/docs/svelte/installation).
+For usage and examples, see the [Svelte documentation](https://foresightjs.com/docs/svelte/quick-start).
 
 ## Quick start
 

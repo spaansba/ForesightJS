@@ -1,95 +1,169 @@
-import { useState, useEffect } from "react"
+import Link from "@docusaurus/Link"
+import { Check, ChevronRight, Copy } from "lucide-react"
+import { useState } from "react"
+import { Highlight, themes } from "prism-react-renderer"
 import styles from "./frameworkinstall.module.css"
 
 const frameworks = [
-  { name: "JavaScript", command: "pnpm add js.foresight" },
-  { name: "React", command: "pnpm add @foresightjs/react" },
-  { name: "Vue", command: "pnpm add @foresightjs/vue" },
-  { name: "Svelte", command: "pnpm add @foresightjs/svelte js.foresight" },
-  { name: "Angular", command: "pnpm add @foresightjs/angular js.foresight" },
-  { name: "Astro", command: "pnpm add @foresightjs/astro js.foresight" },
+  {
+    name: "js",
+    docsLink: "/docs/getting-started/quick-start",
+    docsLabel: "JavaScript docs",
+    command: "pnpm add js.foresight",
+    language: "javascript",
+    code: `import { ForesightManager } from 'js.foresight'
+
+ForesightManager.instance.register({
+  element: document.querySelector('#checkout'),
+  callback: prefetch,
+})`,
+  },
+  {
+    name: "react",
+    docsLink: "/docs/react/quick-start",
+    docsLabel: "React docs",
+    command: "pnpm add @foresightjs/react",
+    language: "jsx",
+    code: `import { Foresight } from '@foresightjs/react'
+
+<Foresight as="a" href="/checkout" callback={prefetch}>
+  Checkout
+</Foresight>`,
+  },
+  {
+    name: "vue",
+    docsLink: "/docs/vue/quick-start",
+    docsLabel: "Vue docs",
+    command: "pnpm add @foresightjs/vue",
+    language: "markup",
+    code: `<script setup>
+import { Foresight } from '@foresightjs/vue'
+</script>
+
+<template>
+  <Foresight as="a" href="/checkout" :callback="prefetch">
+    Checkout
+  </Foresight>
+</template>`,
+  },
+  {
+    name: "svelte",
+    docsLink: "/docs/svelte/quick-start",
+    docsLabel: "Svelte docs",
+    command: "pnpm add @foresightjs/svelte js.foresight",
+    language: "markup",
+    code: `<script>
+import { foresight } from '@foresightjs/svelte'
+</script>
+
+<a href="/checkout" {@attach foresight({ callback: prefetch })}>
+  Checkout
+</a>`,
+  },
+  {
+    name: "angular",
+    docsLink: "/docs/angular/quick-start",
+    docsLabel: "Angular docs",
+    command: "pnpm add @foresightjs/angular js.foresight",
+    language: "typescript",
+    code: `import { ForesightDirective } from '@foresightjs/angular'
+
+@Component({
+  imports: [ForesightDirective],
+  template: \`
+    <a href="/checkout" [fsForesight]="prefetch">Checkout</a>
+  \`,
+})`,
+  },
+  {
+    name: "astro",
+    docsLink: "/docs/astro/quick-start",
+    docsLabel: "Astro docs",
+    command: "pnpm add @foresightjs/astro js.foresight",
+    language: "jsx",
+    code: `---
+import { ForesightLink } from '@foresightjs/astro/components'
+---
+
+<ForesightLink href="/checkout">Checkout</ForesightLink>`,
+  },
 ]
 
 export const FrameworkInstallTabs = () => {
-  const [activeTab, setActiveTab] = useState(0)
+  const [active, setActive] = useState(frameworks[0])
   const [copied, setCopied] = useState(false)
 
-  useEffect(() => {
+  const select = (framework: (typeof frameworks)[number]) => {
+    setActive(framework)
     setCopied(false)
-  }, [activeTab])
+  }
 
-  const handleCopy = () => {
-    const commandToCopy = frameworks[activeTab].command
-    navigator.clipboard.writeText(commandToCopy).then(
-      () => {
-        setCopied(true)
-        // Reset the icon back to the copy icon after 2 seconds
-        setTimeout(() => setCopied(false), 2000)
-      },
-      err => {
-        // You can add more robust error handling here
-        console.error("Failed to copy text: ", err)
-      }
-    )
+  const copy = async () => {
+    await navigator.clipboard.writeText(active.command)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
   }
 
   return (
-    <div className={styles.installCode}>
-      <div className={styles.tabsHeader}>
-        {frameworks.map((framework, index) => (
-          <button
+    <div className={styles.panel}>
+      <div className={styles.bar}>
+        <div className={styles.tabs} role="tablist">
+          {frameworks.map(framework => (
+            <button
+              key={framework.name}
+              type="button"
+              role="tab"
+              aria-selected={framework === active}
+              className={styles.tab}
+              onClick={() => select(framework)}
+            >
+              {framework.name}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className={styles.body}>
+        <code className={styles.command}>
+          <span className={styles.prompt}>$</span>
+          {active.command}
+        </code>
+        <button
+          type="button"
+          className={styles.copy}
+          onClick={copy}
+          title={copied ? "Copied" : "Copy"}
+        >
+          {copied ? <Check size={13} /> : <Copy size={13} />}
+        </button>
+      </div>
+      <div className={styles.snippets}>
+        {frameworks.map(framework => (
+          <Highlight
             key={framework.name}
-            className={`${styles.tab} ${index === activeTab ? styles.activeTab : ""}`}
-            onClick={() => setActiveTab(index)}
+            theme={themes.vsDark}
+            code={framework.code}
+            language={framework.language}
           >
-            {framework.name}
-          </button>
+            {({ tokens, getLineProps, getTokenProps }) => (
+              <pre className={styles.code} data-active={framework === active || undefined}>
+                {tokens.map((line, i) => (
+                  <div key={i} {...getLineProps({ line })}>
+                    {line.map((token, key) => (
+                      <span key={key} {...getTokenProps({ token })} />
+                    ))}
+                  </div>
+                ))}
+              </pre>
+            )}
+          </Highlight>
         ))}
       </div>
-      <div className={styles.codeContent}>
-        <code className={styles.codeBlock}>{frameworks[activeTab].command}</code>
-        <button onClick={handleCopy} className={styles.copyButton}>
-          {" "}
-          {copied ? <CheckIcon /> : <CopyIcon />}
-        </button>
+      <div className={styles.footer}>
+        <Link to={active.docsLink} className={styles.docsLink}>
+          {active.docsLabel}
+          <ChevronRight size={13} />
+        </Link>
       </div>
     </div>
   )
 }
-
-// SVG icon for the copy button
-const CopyIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-  </svg>
-)
-
-// SVG icon to show after copying is successful
-const CheckIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="3"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <polyline points="20 6 9 17 4 12" />
-  </svg>
-)

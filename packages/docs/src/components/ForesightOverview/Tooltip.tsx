@@ -1,27 +1,23 @@
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import styles from "./styles.module.css"
-import { ReactNode } from "react"
 
-interface TooltipProps {
-  children: ReactNode
-  content: string
-  position?: "top" | "bottom" | "left" | "right"
-}
-
-const Tooltip = ({ children, content, position = "top" }: TooltipProps) => {
+const Tooltip = ({ children, content }: { children: ReactNode; content: string }) => {
   const [isVisible, setIsVisible] = useState(false)
+  const show = () => setIsVisible(true)
+  const hide = () => setIsVisible(false)
 
   return (
-    <div onMouseEnter={() => setIsVisible(true)} onMouseLeave={() => setIsVisible(false)}>
+    <div
+      className={styles.tooltipAnchor}
+      onMouseEnter={show}
+      onMouseLeave={hide}
+      onFocus={show}
+      onBlur={hide}
+    >
       {children}
       {isVisible && (
-        <div
-          className={`${styles.tooltip} ${
-            styles[`tooltip${position.charAt(0).toUpperCase() + position.slice(1)}`]
-          }`}
-        >
+        <div role="tooltip" className={styles.tooltip}>
           {content}
-          <div className={styles.tooltipArrow}></div>
         </div>
       )}
     </div>

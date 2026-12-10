@@ -20,10 +20,10 @@ _在上面的 GIF 中，[ForesightJS DevTools](https://foresightjs.com/docs/debu
 由于 ForesightJS 与框架无关，它可以集成到任何 JavaScript 框架中。官方提供了 React、Vue、Angular 和 Astro 的包：
 
 - **JavaScript** → [`js.foresight`](https://foresightjs.com/docs/getting-started/quick-start)：与框架无关的核心包，可在任何项目中使用。
-- **React** → [`@foresightjs/react`](https://foresightjs.com/docs/react/installation)：`useForesight`、`Foresight` 组件、`useForesightEvent`，以及 [Next.js](https://foresightjs.com/docs/react/nextjs) 和 [React Router](https://foresightjs.com/docs/react/react-router) 示例。
+- **React** → [`@foresightjs/react`](https://foresightjs.com/docs/react/quick-start)：`useForesight`、`Foresight` 组件、`useForesightEvent`，以及 [Next.js](https://foresightjs.com/docs/react/nextjs) 和 [React Router](https://foresightjs.com/docs/react/react-router) 示例。
 - **Vue** → [`@foresightjs/vue`](https://foresightjs.com/docs/vue/quick-start)：`v-foresight` 指令、`Foresight` 组件，以及 `useForesight` / `useForesightEvent` 组合式函数。
-- **Angular** → [`@foresightjs/angular`](https://foresightjs.com/docs/angular/installation)：`[fsForesight]` 指令、`ForesightService`、`ForesightComponent` 和 `injectForesightEvent`。
-- **Astro** → [`@foresightjs/astro`](https://foresightjs.com/docs/astro/installation)：在 Astro 原生的四种预取策略之外新增 `foresight` 作为第五种策略，并提供 `<ForesightLink>` 组件和 `registerForesight` 客户端 API。
+- **Angular** → [`@foresightjs/angular`](https://foresightjs.com/docs/angular/quick-start)：`[fsForesight]` 指令、`ForesightService`、`ForesightComponent` 和 `injectForesightEvent`。
+- **Astro** → [`@foresightjs/astro`](https://foresightjs.com/docs/astro/quick-start)：在 Astro 原生的四种预取策略之外新增 `foresight` 作为第五种策略，并提供 `<ForesightLink>` 组件和 `registerForesight` 客户端 API。
 
 使用其他框架（Svelte、Solid 等）？请参阅[其他框架](https://foresightjs.com/docs/other-frameworks)，了解如何在核心包之上构建你自己的轻量绑定。分享其他框架/包的集成非常受欢迎！
 

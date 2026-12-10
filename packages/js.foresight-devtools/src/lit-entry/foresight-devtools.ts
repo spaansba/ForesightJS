@@ -166,6 +166,10 @@ export class ForesightDevtools extends LitElement {
     this.setSettings({ show })
   }
 
+  public highlight(message?: string) {
+    this.shadowRoot?.querySelector("control-panel")?.highlight(message)
+  }
+
   public setSettings(props?: DeepPartial<DevtoolsSettings>) {
     if (props === undefined) {
       return

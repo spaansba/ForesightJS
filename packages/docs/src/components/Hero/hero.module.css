@@ -1,65 +1,44 @@
-.heroSection {
+.hero {
+  padding: 96px 0 40px;
   color: var(--site-text);
-  padding: 96px 0 56px;
 }
 
-.heroContainer {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 32px;
-}
-
-.heroContent {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 64px;
-  align-items: center;
-}
-
-.heroText {
-  max-width: 600px;
-}
-
-.heroTitle {
+.title {
+  margin: 0 0 24px;
   font-size: 3.25rem;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.1;
-  letter-spacing: -0.02em;
-  color: #ffffff;
-  margin-bottom: 24px;
+  letter-spacing: -0.025em;
+  color: var(--site-text);
 }
 
-.heroTitleAccent {
-  color: var(--site-accent);
-}
-
-.heroDescription {
+.description {
+  max-width: 520px;
+  margin: 0 0 32px;
   font-size: 1.125rem;
   line-height: 1.6;
-  color: var(--site-text-dim);
-  margin-bottom: 40px;
+  color: var(--site-muted);
 }
 
-.heroActions {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 40px;
-  flex-wrap: wrap;
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+  gap: 64px;
+  align-items: stretch;
 }
 
-.heroStats {
+.actions {
   display: flex;
+  align-items: center;
   gap: 24px;
   flex-wrap: wrap;
 }
 
 .stat {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--site-text-dim);
   font-size: 0.875rem;
-  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--site-muted);
+  text-decoration: none;
   transition: color 0.15s ease;
 }
 
@@ -68,66 +47,28 @@
   text-decoration: none;
 }
 
-.statIcon {
-  color: var(--site-accent);
-}
-
-.heroDemo {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
+.statValue {
+  font-family: var(--site-mono);
+  color: var(--site-text);
 }
 
 @media screen and (max-width: 1024px) {
-  .heroContent {
-    grid-template-columns: 1fr;
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
     gap: 48px;
-    text-align: center;
-  }
-
-  .heroDemo {
-    justify-content: center;
   }
 }
 
 @media screen and (max-width: 768px) {
-  .heroSection {
-    padding: 64px 0 32px;
+  .hero {
+    padding: 56px 0 32px;
   }
 
-  .heroContainer {
-    padding: 0 20px;
+  .title {
+    font-size: 2.25rem;
   }
 
-  .heroTitle {
-    font-size: 2.5rem;
-    margin-bottom: 20px;
-  }
-
-  .heroDescription {
+  .description {
     font-size: 1rem;
-    margin-bottom: 32px;
-  }
-
-  .heroActions {
-    flex-direction: column;
-  }
-
-  .heroActions a {
-    width: 100%;
-    text-align: center;
-  }
-
-  .heroStats {
-    justify-content: center;
-  }
-}
-
-@media screen and (max-width: 480px) {
-  .heroTitle {
-    font-size: 2rem;
-  }
-  .heroDemo {
-    max-width: calc(100vw - 50px);
   }
 }

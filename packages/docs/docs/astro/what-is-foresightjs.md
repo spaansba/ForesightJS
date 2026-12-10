@@ -12,21 +12,14 @@ last_updated:
   author: Bart Spaans
 ---
 
-import WhatIsIntro from "../\_partials/\_what-is-intro.mdx"
-import WhatIsBody from "../\_partials/\_what-is-body.mdx"
+import Introduction from "../\_partials/\_introduction.mdx"
 
-# What is ForesightJS
+# Introduction
 
-<WhatIsIntro />
+<Introduction strategiesUrl="/docs/astro/prediction-strategies" />
 
-In Astro you use ForesightJS through the official `@foresightjs/astro` integration. It plugs into Astro's [built-in prefetch](https://docs.astro.build/en/guides/prefetch/) as a fifth strategy: instead of prefetching on hover or viewport entry, links are prefetched the moment user intent is predicted.
+## Next steps
 
-## Installation
+In Astro you use ForesightJS through the `@foresightjs/astro` integration. It plugs into Astro's [built-in prefetch](https://docs.astro.build/en/guides/prefetch/) as an extra strategy: links are prefetched the moment intent is predicted instead of on hover or viewport entry.
 
-```bash
-npm install @foresightjs/astro js.foresight
-```
-
-Continue with [Installation](./installation.md) and the [Quick Start](./quick-start.md).
-
-<WhatIsBody />
+Head to the [Quick start](./quick-start.md) to install it and register your first element.

@@ -16,7 +16,7 @@ const sidebars: SidebarsConfig = {
       label: "Getting Started",
       items: [
         "getting-started/what-is-foresightjs",
-        "getting-started/initialize-the-manager",
+        "getting-started/prediction-strategies",
         "getting-started/quick-start",
       ],
     },
@@ -34,19 +34,13 @@ const sidebars: SidebarsConfig = {
       label: "Debugging",
       items: ["debugging/devtools", "debugging/static-properties"],
     },
-    "behind-the-scenes",
     "ai-context",
   ],
   reactSidebar: [
     {
       type: "category",
       label: "Getting Started",
-      items: [
-        "react/what-is-foresightjs",
-        "react/installation",
-        "react/initialize-the-manager",
-        "react/quick-start",
-      ],
+      items: ["react/what-is-foresightjs", "react/prediction-strategies", "react/quick-start"],
     },
     {
       type: "category",
@@ -71,19 +65,13 @@ const sidebars: SidebarsConfig = {
       label: "Debugging",
       items: ["react/devtools", "react/static-properties"],
     },
-    "react/behind-the-scenes",
     "react/ai-context",
   ],
   vueSidebar: [
     {
       type: "category",
       label: "Getting Started",
-      items: [
-        "vue/what-is-foresightjs",
-        "vue/installation",
-        "vue/initialize-the-manager",
-        "vue/quick-start",
-      ],
+      items: ["vue/what-is-foresightjs", "vue/prediction-strategies", "vue/quick-start"],
     },
     {
       type: "category",
@@ -108,19 +96,13 @@ const sidebars: SidebarsConfig = {
       label: "Debugging",
       items: ["vue/devtools", "vue/static-properties"],
     },
-    "vue/behind-the-scenes",
     "vue/ai-context",
   ],
   svelteSidebar: [
     {
       type: "category",
       label: "Getting Started",
-      items: [
-        "svelte/what-is-foresightjs",
-        "svelte/installation",
-        "svelte/initialize-the-manager",
-        "svelte/quick-start",
-      ],
+      items: ["svelte/what-is-foresightjs", "svelte/prediction-strategies", "svelte/quick-start"],
     },
     {
       type: "category",
@@ -144,7 +126,6 @@ const sidebars: SidebarsConfig = {
       label: "Debugging",
       items: ["svelte/devtools", "svelte/static-properties"],
     },
-    "svelte/behind-the-scenes",
     "svelte/ai-context",
   ],
   angularSidebar: [
@@ -153,8 +134,7 @@ const sidebars: SidebarsConfig = {
       label: "Getting Started",
       items: [
         "angular/what-is-foresightjs",
-        "angular/installation",
-        "angular/initialize-the-manager",
+        "angular/prediction-strategies",
         "angular/quick-start",
       ],
     },
@@ -184,19 +164,13 @@ const sidebars: SidebarsConfig = {
       label: "Debugging",
       items: ["angular/devtools", "angular/static-properties"],
     },
-    "angular/behind-the-scenes",
     "angular/ai-context",
   ],
   astroSidebar: [
     {
       type: "category",
       label: "Getting Started",
-      items: [
-        "astro/what-is-foresightjs",
-        "astro/installation",
-        "astro/initialize-the-manager",
-        "astro/quick-start",
-      ],
+      items: ["astro/what-is-foresightjs", "astro/prediction-strategies", "astro/quick-start"],
     },
     {
       type: "category",
@@ -220,7 +194,6 @@ const sidebars: SidebarsConfig = {
       label: "Debugging",
       items: ["astro/devtools", "astro/static-properties"],
     },
-    "astro/behind-the-scenes",
     "astro/ai-context",
   ],
 }

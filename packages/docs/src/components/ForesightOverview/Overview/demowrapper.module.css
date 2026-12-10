@@ -1,82 +1,39 @@
-.playgroundSection {
-  padding: 40px 0;
-  color: var(--site-text);
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  margin-bottom: 24px;
 }
 
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 32px;
-}
-
-.sectionHeader {
-  text-align: center;
-  margin-bottom: 48px;
-  max-width: 1000px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.sectionTitle {
-  font-size: 2rem;
-  font-weight: 600;
-  color: #ffffff;
-  margin-bottom: 16px;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
-}
-
-.sectionSubtitle {
-  font-size: 1.125rem;
-  color: var(--site-text-dim);
-  line-height: 1.6;
-  margin: 0 auto;
-  max-width: 800px;
+.toolbar {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .mobileMessage {
   display: none;
-  background: var(--site-surface);
-  border: 1px solid var(--site-border);
-  border-radius: var(--site-radius);
   padding: 16px;
-  margin-bottom: 32px;
+  border: 1px solid var(--site-line);
+  border-radius: var(--site-radius);
+  background: var(--site-raised);
 }
 
 .mobileMessage p {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
   line-height: 1.6;
-  color: var(--site-text-dim);
+  color: var(--site-muted);
 }
 
 @media screen and (max-width: 768px) {
-  .playgroundSection {
-    padding: 28px 0;
-  }
-
-  .container {
-    padding: 0 20px;
-  }
-
-  .sectionHeader {
-    margin-bottom: 32px;
-  }
-
-  .sectionTitle {
-    font-size: 1.75rem;
-  }
-
   .mobileMessage {
     display: block;
-    margin-bottom: 24px;
   }
 
-  .playgroundContainer {
-    display: none;
-  }
-
-  .sectionSubtitle {
+  .desktopOnly {
     display: none;
   }
 }

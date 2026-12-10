@@ -16,11 +16,17 @@ last_updated:
 
 # Quick Start
 
-Register your first element with ForesightJS in Vue and see how prediction works.
+## Install
 
-## Basic Usage Example
+```bash
+pnpm add @foresightjs/vue js.foresight
+```
 
-The simplest way to register an element is the [`v-foresight`](./directive.md) directive. Put it on an element and give it a callback (this is where your prefetching logic goes):
+The package gives you the [`v-foresight`](./directive.md) directive, the [`useForesight`](./useForesight.md) and [`useForesightEvent`](./useForesightEvent.md) composables and the [`Foresight`](./foresight-component.md) component.
+
+## Register an element
+
+Put the `v-foresight` directive on an element and give it a callback:
 
 ```html
 <script setup lang="ts">
@@ -32,27 +38,21 @@ The simplest way to register an element is the [`v-foresight`](./directive.md) d
 </template>
 ```
 
-That's it!
+That's it. When ForesightJS predicts the user is heading for the button, your callback runs. The directive unregisters the element when it unmounts.
 
-:::note Unregistration is automatic
-The directive registers the element when it mounts and unregisters it when it unmounts, so you never have to call `unregister()` yourself. The same goes for the `useForesight` composable below.
-:::
+## Registration options
 
-## Provide registration options
-
-To configure the element, pass an options object instead of a bare callback:
+Pass an options object instead of a bare callback:
 
 ```html
 <template>
   <button
     v-foresight="{
       callback: () => console.log('prefetch logic here'),
-      hitSlop: 50, // slop around the element, making its hitbox bigger
-      name: 'My Foresight button!', // name visible in the debug tools
-      meta: {
-        route: '/about',
-      }, // your custom meta data for analytics
-      reactivateAfter: 5 * 60 * 1000, // time for the element to reactivate after the callback has been hit
+      hitSlop: 50, // grow the hit area by 50px on every side
+      name: 'my-button', // shown in the devtools
+      meta: { route: '/about' }, // your own data, e.g. for analytics
+      reactivateAfter: 5 * 60 * 1000, // fire again after 5 minutes
     }"
   >
     Prefetch
@@ -64,7 +64,7 @@ See [registration options](./configuration/registration-options.md) for the full
 
 ## Reading prediction state
 
-When you want to read the element's prediction state, you have two options: the [`useForesight`](./useForesight.md) composable or the [`Foresight`](./foresight-component.md) component. The composable returns the state as reactive refs plus an `elementRef` function to bind to the element:
+To read the element's prediction state, use the [`useForesight`](./useForesight.md) composable or the [`Foresight`](./foresight-component.md) component. The composable returns the state as refs plus an `elementRef` to bind to the element:
 
 ```html
 <script setup lang="ts">
@@ -72,7 +72,6 @@ When you want to read the element's prediction state, you have two options: the 
 
   const { elementRef, status } = useForesight({
     callback: () => console.log("prefetch logic here"),
-    name: "my-button",
   })
 </script>
 
@@ -81,23 +80,35 @@ When you want to read the element's prediction state, you have two options: the 
 </template>
 ```
 
-## Development Tools
+## Global settings (optional)
 
-ForesightJS has dedicated [Development Tools](./devtools.md) that help you understand and tune how prediction is working in your application:
+The manager starts with sensible defaults the first time you register an element. To change them, call `initialize` once in your `main.ts`, before mounting the app:
 
-```bash
-pnpm add js.foresight-devtools
-# or
-npm install js.foresight-devtools
-# or
-yarn add js.foresight-devtools
-```
+```ts
+import { ForesightManager } from "@foresightjs/vue"
 
-```javascript
-import { ForesightDevtools } from "js.foresight-devtools"
-
-// Initialize development tools
-ForesightDevtools.initialize({
-  // optional props
+ForesightManager.initialize({
+  trajectoryPredictionTime: 80,
+  touchDeviceStrategy: "viewport",
 })
 ```
+
+See [global settings](./configuration/global-settings.md) for every option.
+
+## Devtools
+
+The [devtools](./devtools.md) draw predictions on the page and show every registered element, which helps when tuning settings:
+
+```bash
+pnpm add -D js.foresight-devtools
+```
+
+```ts
+import { ForesightDevtools } from "js.foresight-devtools"
+
+ForesightDevtools.initialize()
+```
+
+## Next steps
+
+Read [Prediction strategies](./prediction-strategies.md) to see what triggers your callbacks and how to tune each strategy.

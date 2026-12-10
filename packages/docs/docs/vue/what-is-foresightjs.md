@@ -13,21 +13,14 @@ last_updated:
   author: Bart Spaans
 ---
 
-import WhatIsIntro from "../\_partials/\_what-is-intro.mdx"
-import WhatIsBody from "../\_partials/\_what-is-body.mdx"
+import Introduction from "../\_partials/\_introduction.mdx"
 
-# What is ForesightJS
+# Introduction
 
-<WhatIsIntro />
+<Introduction strategiesUrl="/docs/vue/prediction-strategies" />
 
-In Vue you use ForesightJS through the official `@foresightjs/vue` package: the `v-foresight` directive registers your elements, and composables expose their reactive prediction state.
+## Next steps
 
-## Installation
+In Vue you use ForesightJS through `@foresightjs/vue`. The `v-foresight` directive registers your elements, and composables expose their prediction state.
 
-```bash
-npm install @foresightjs/vue js.foresight
-```
-
-Continue with [Installation](./installation.md) and the [Quick Start](./quick-start.md).
-
-<WhatIsBody />
+Head to the [Quick start](./quick-start.md) to install it and register your first element.

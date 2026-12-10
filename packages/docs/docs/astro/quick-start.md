@@ -14,14 +14,15 @@ last_updated:
 
 # Quick Start
 
-This guide walks through prefetching your first links with ForesightJS in Astro.
+## Install
 
-## Basic Usage Example
+```bash
+pnpm add @foresightjs/astro js.foresight
+```
 
-Add the integration to your Astro config. With `prefetchAll: true` and `defaultStrategy: "foresight"`, every internal link is prefetched when intent is predicted, no changes to your markup needed:
+Add the integration to your Astro config. With `prefetchAll: true` and `defaultStrategy: "foresight"`, every internal link is prefetched when intent is predicted, without touching your markup:
 
-```js
-// astro.config.mjs
+```js title="astro.config.mjs"
 import { defineConfig } from "astro/config"
 import foresight from "@foresightjs/astro"
 
@@ -35,7 +36,11 @@ export default defineConfig({
 })
 ```
 
-Individual links can still use Astro's native strategies or opt out entirely:
+That's it. Unlike the other framework packages you don't register elements yourself. The integration registers your links and prefetches them through Astro's own prefetch pipeline.
+
+## Per link
+
+Links can still use Astro's native strategies or opt out:
 
 ```html
 <a href="/about">About</a>
@@ -46,19 +51,17 @@ Individual links can still use Astro's native strategies or opt out entirely:
 <!-- no prefetch at all -->
 ```
 
-## Opt-in per link
-
-Without `defaultStrategy: "foresight"`, only links that opt in explicitly are handled by foresight:
+Without `defaultStrategy: "foresight"`, only links that opt in are handled by ForesightJS:
 
 ```html
 <a href="/pricing" data-astro-prefetch="foresight">Pricing</a>
 ```
 
-Astro's four native strategies (`tap`, `hover`, `viewport`, `load`) keep working exactly as before. See the [`foresight()` options](./integration.md) for how the two configs compose.
+Astro's native strategies (`tap`, `hover`, `viewport`, `load`) keep working. See the [`foresight()` options](./integration.md) for how the two configs combine.
 
-## Tuning individual links
+## Registration options
 
-Registration options are set per link with [data attributes](./data-attributes.md), or with the typed [`<ForesightLink>`](./foresight-link.md) component:
+Set options per link with [data attributes](./data-attributes.md) or the typed [`<ForesightLink>`](./foresight-link.md) component:
 
 ```html
 <a href="/pricing" data-astro-prefetch="foresight" data-foresight-hit-slop="30">Pricing</a>
@@ -66,16 +69,27 @@ Registration options are set per link with [data attributes](./data-attributes.m
 
 For custom callbacks instead of page prefetching, use [`registerForesight`](./register-foresight.md).
 
-## Development Tools
+## Global settings (optional)
 
-ForesightJS has dedicated [Development Tools](./devtools.md) that help you understand and tune how prediction is working in your application. Install the package and enable the integration's `devtools` option to load them during `astro dev`:
+The integration starts the manager with sensible defaults on every page. To change them, pass a `manager` object to the integration:
+
+```js title="astro.config.mjs"
+foresight({
+  manager: {
+    trajectoryPredictionTime: 80,
+    touchDeviceStrategy: "viewport",
+  },
+})
+```
+
+See [global settings](./configuration/global-settings.md) for every option.
+
+## Devtools
+
+The [devtools](./devtools.md) draw predictions on the page and show every registered element, which helps when tuning settings. Install them and enable the integration's `devtools` option to load them during `astro dev`:
 
 ```bash
 pnpm add -D js.foresight-devtools
-# or
-npm install -D js.foresight-devtools
-# or
-yarn add -D js.foresight-devtools
 ```
 
 ```js
@@ -83,3 +97,7 @@ foresight({
   devtools: true,
 })
 ```
+
+## Next steps
+
+Read [Prediction strategies](./prediction-strategies.md) to see what triggers your callbacks and how to tune each strategy.

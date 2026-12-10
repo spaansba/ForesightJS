@@ -12,21 +12,14 @@ last_updated:
   author: Bart Spaans
 ---
 
-import WhatIsIntro from "../\_partials/\_what-is-intro.mdx"
-import WhatIsBody from "../\_partials/\_what-is-body.mdx"
+import Introduction from "../\_partials/\_introduction.mdx"
 
-# What is ForesightJS
+# Introduction
 
-<WhatIsIntro />
+<Introduction strategiesUrl="/docs/react/prediction-strategies" />
 
-In React you use ForesightJS through the official `@foresightjs/react` package: hooks register your elements and expose their reactive prediction state.
+## Next steps
 
-## Installation
+In React you use ForesightJS through `@foresightjs/react`. Hooks and a component register your elements and expose their prediction state.
 
-```bash
-npm install @foresightjs/react js.foresight
-```
-
-Continue with [Installation](./installation.md) and the [Quick Start](./quick-start.md).
-
-<WhatIsBody />
+Head to the [Quick start](./quick-start.md) to install it and register your first element.

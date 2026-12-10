@@ -13,21 +13,14 @@ last_updated:
   author: Bart Spaans
 ---
 
-import WhatIsIntro from "../\_partials/\_what-is-intro.mdx"
-import WhatIsBody from "../\_partials/\_what-is-body.mdx"
+import Introduction from "../\_partials/\_introduction.mdx"
 
-# What is ForesightJS
+# Introduction
 
-<WhatIsIntro />
+<Introduction strategiesUrl="/docs/svelte/prediction-strategies" />
 
-In Svelte you use ForesightJS through the official `@foresightjs/svelte` package: the `foresight` attachment registers your elements, and `useForesight` exposes their reactive prediction state.
+## Next steps
 
-## Installation
+In Svelte you use ForesightJS through `@foresightjs/svelte`. The `foresight` attachment registers your elements, and `useForesight` exposes their prediction state.
 
-```bash
-npm install @foresightjs/svelte js.foresight
-```
-
-Continue with [Installation](./installation.md) and the [Quick Start](./quick-start.md).
-
-<WhatIsBody />
+Head to the [Quick start](./quick-start.md) to install it and register your first element.

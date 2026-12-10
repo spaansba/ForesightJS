@@ -14,25 +14,14 @@ last_updated:
   author: Bart Spaans
 ---
 
-import WhatIsIntro from "../\_partials/\_what-is-intro.mdx"
-import WhatIsBody from "../\_partials/\_what-is-body.mdx"
+import Introduction from "../\_partials/\_introduction.mdx"
 
-# What is ForesightJS
+# Introduction
 
-<WhatIsIntro />
+<Introduction strategiesUrl="/docs/getting-started/prediction-strategies" />
 
-## Installation
+## Next steps
 
-```bash
-pnpm add js.foresight
-# or
-npm install js.foresight
-# or
-yarn add js.foresight
-```
+ForesightJS has official packages for [React](../react/what-is-foresightjs.md), [Vue](../vue/what-is-foresightjs.md), [Angular](../angular/what-is-foresightjs.md), [Astro](../astro/what-is-foresightjs.md) and [Svelte](../svelte/what-is-foresightjs.md). Switch with the dropdown at the top of the sidebar. These pages cover `js.foresight` itself, for other frameworks or when you want full control.
 
-:::note Using React, Vue, Angular, Astro, or Svelte?
-There are official [React](../react/installation.md), [Vue](../vue/installation.md), [Angular](../angular/installation.md), [Astro](../astro/installation.md), and [Svelte](../svelte/installation.md) packages that handle registration for you. Switch framework with the dropdown at the top of the sidebar to read those docs. `js.foresight` itself is for frameworks without an official adapter yet, or for when you want full control.
-:::
-
-<WhatIsBody />
+Head to the [Quick start](./quick-start.md) to install it and register your first element.

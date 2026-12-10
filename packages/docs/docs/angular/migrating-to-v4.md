@@ -15,10 +15,10 @@ import MigratingCore from "../\_partials/\_migrating-core.mdx"
 
 # Migrating to v4
 
-In v3 the Angular docs handed you a directive to copy into your own project. v4 replaces that with the official [`@foresightjs/angular`](./installation.md) package. Install it, delete your copied directive, and import the standalone directive from the package.
+In v3 the Angular docs handed you a directive to copy into your own project. v4 replaces that with the official [`@foresightjs/angular`](./quick-start.md) package. Install it, delete your copied directive, and import the standalone directive from the package.
 
 ```bash
-npm install @foresightjs/angular js.foresight
+pnpm add @foresightjs/angular js.foresight
 ```
 
 ```diff

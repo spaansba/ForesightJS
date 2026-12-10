@@ -1,14 +1,17 @@
 :root {
-  --site-bg: #0a0a0a;
-  --site-surface: #141414;
-  --site-code-bg: #0d0d0d;
-  --site-border: #262626;
-  --site-border-strong: #3f3f3f;
-  --site-text: #ededed;
-  --site-text-dim: #a1a1a1;
-  --site-accent: #22c55e;
-  --site-accent-bright: #4ade80;
-  --site-radius: 6px;
+  --site-bg: #121211;
+  --site-raised: #1a1a18;
+  --site-hover: #232320;
+  --site-line: #2e2d2a;
+  --site-text: #e8e5de;
+  --site-muted: #858179;
+  --site-dim: #55534e;
+  --site-mouse: #3b82f6;
+  --site-scroll: #eab308;
+  --site-tab: #f97316;
+  --site-ok: #4ade80;
+  --site-radius: 2px;
+  --site-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 }
 
 [data-theme="dark"] .navbar {
@@ -43,7 +46,7 @@
 
 [data-theme="dark"] .footer {
   background: var(--site-bg);
-  border-top: 1px solid var(--site-border);
+  border-top: 1px solid var(--site-line);
 }
 
 /* Override all component backgrounds */
@@ -53,8 +56,8 @@
 }
 
 /* Fix h2 color in docs */
-[data-theme="dark"] h2 {
-  color: white !important;
+[data-theme="dark"] .markdown h2 {
+  color: white;
 }
 
 /* Remove active color on navbar links */
@@ -65,19 +68,180 @@
   color: inherit !important;
 }
 
-/* Homepage buttons */
-.site-btn {
+.markdown details.alert {
+  --ifm-alert-background-color: transparent;
+  --ifm-alert-background-color-highlight: color-mix(in srgb, currentColor 10%, transparent);
+  --ifm-alert-foreground-color: inherit;
+  --ifm-link-color: var(--ifm-color-primary);
+  --ifm-alert-border-color: var(--ifm-color-emphasis-300);
+  --ifm-alert-border-width: 1px;
+  --ifm-alert-border-left-width: 1px;
+  --ifm-alert-padding-vertical: 0;
+  --ifm-alert-padding-horizontal: 0;
+  --docusaurus-details-decoration-color: var(--ifm-color-emphasis-600);
+  --docusaurus-details-summary-arrow-size: 0.3rem;
+  border-radius: var(--site-radius);
+  box-shadow: none;
+}
+
+.markdown details.alert > summary {
+  padding: 0.75rem 1rem 0.75rem 2rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ifm-color-emphasis-700);
+  transition: color 0.15s ease;
+}
+
+.markdown details.alert > summary:hover {
+  color: var(--ifm-color-emphasis-900);
+}
+
+.markdown details.alert > summary::before {
+  top: calc(50% - var(--docusaurus-details-summary-arrow-size));
+  left: 1rem;
+}
+
+.markdown details.alert > div > div {
+  margin: 0 1rem;
+  padding: 0.75rem 0;
+  border-top-color: var(--ifm-color-emphasis-200);
+}
+
+/* Homepage */
+.site-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.site-section {
+  padding: 40px 0;
+  color: var(--site-text);
+}
+
+.site-heading {
+  margin: 0 0 12px;
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--site-text);
+}
+
+.site-lede {
+  max-width: 640px;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--site-muted);
+}
+
+.site-lede a,
+.site-link {
+  color: var(--site-text);
+  text-decoration: underline;
+  text-decoration-color: var(--site-dim);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s ease;
+}
+
+.site-lede a:hover,
+.site-link:hover {
+  color: var(--site-text);
+  text-decoration-color: var(--site-text);
+}
+
+.site-group-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--site-muted);
+}
+
+.site-group-head::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--site-line);
+}
+
+.site-marker {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--marker, var(--site-muted));
+  background: var(--marker-fill, transparent);
+}
+
+.site-marker[data-kind="mouse"] {
+  --marker: var(--site-mouse);
+}
+
+.site-marker[data-kind="tab"] {
+  --marker: var(--site-tab);
+}
+
+.site-marker[data-kind="scroll"] {
+  --marker: var(--site-scroll);
+}
+
+.site-marker[data-kind="touch"] {
+  --marker: var(--site-text);
+}
+
+.site-marker[data-state="on"] {
+  --marker: var(--site-text);
+  --marker-fill: var(--site-text);
+}
+
+.site-marker[data-state="running"] {
+  --marker: var(--site-ok);
+}
+
+.site-marker[data-state="succeeded"] {
+  --marker: var(--site-ok);
+  --marker-fill: var(--site-ok);
+}
+
+.site-kbd {
   display: inline-block;
-  padding: 12px 24px;
+  padding: 0 6px;
+  border: 1px solid var(--site-line);
+  border-bottom-width: 2px;
+  border-radius: var(--site-radius);
+  background: var(--site-raised);
+  font-family: var(--site-mono);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: var(--site-text);
+  box-shadow: none;
+}
+
+.site-btn:focus-visible {
+  outline: 1px solid var(--site-text);
+  outline-offset: 2px;
+}
+
+.site-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
   border-radius: var(--site-radius);
   border: 1px solid transparent;
-  font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
   transition:
-    background 0.15s ease,
-    border-color 0.15s ease;
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .site-btn:hover {
@@ -85,23 +249,42 @@
 }
 
 .site-btn--primary {
-  background: var(--site-accent);
+  background: var(--site-text);
   color: var(--site-bg);
 }
 
 .site-btn--primary:hover {
-  background: var(--site-accent-bright);
+  background: color-mix(in srgb, var(--site-text) 88%, var(--site-bg));
   color: var(--site-bg);
 }
 
 .site-btn--secondary {
   background: transparent;
   color: var(--site-text);
-  border-color: var(--site-border-strong);
+  border-color: var(--site-line);
 }
 
 .site-btn--secondary:hover {
-  background: var(--site-surface);
-  border-color: #525252;
+  background: var(--site-hover);
   color: var(--site-text);
+}
+
+.site-btn--small {
+  height: 28px;
+  padding: 0 12px;
+  font-size: 0.8125rem;
+}
+
+@media screen and (max-width: 768px) {
+  .site-container {
+    padding: 0 20px;
+  }
+
+  .site-section {
+    padding: 32px 0;
+  }
+
+  .site-heading {
+    font-size: 1.5rem;
+  }
 }
