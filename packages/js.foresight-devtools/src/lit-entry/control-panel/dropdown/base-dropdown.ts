@@ -13,8 +13,6 @@ export const optionLabel = (option: DropdownOption) => option.label ?? option.va
 const GAP = 4
 
 export abstract class BaseDropdown extends LitElement {
-  private static currentlyOpen: BaseDropdown | null = null
-
   static styles = [
     buttonStyles,
     css`
@@ -103,24 +101,10 @@ export abstract class BaseDropdown extends LitElement {
     super.disconnectedCallback()
     document.removeEventListener("click", this._handleOutsideClick)
     document.removeEventListener("scroll", this._closeOnScroll, true)
-    if (BaseDropdown.currentlyOpen === this) {
-      BaseDropdown.currentlyOpen = null
-    }
   }
 
-  protected _toggleDropdown = (event: MouseEvent) => {
-    event.stopPropagation()
-
-    if (this.isDropdownOpen) {
-      this._closeDropdown()
-    } else {
-      if (BaseDropdown.currentlyOpen && BaseDropdown.currentlyOpen !== this) {
-        BaseDropdown.currentlyOpen._closeDropdown()
-      }
-
-      this.isDropdownOpen = true
-      BaseDropdown.currentlyOpen = this
-    }
+  protected _toggleDropdown = () => {
+    this.isDropdownOpen = !this.isDropdownOpen
   }
 
   protected updated(changed: PropertyValues): void {
@@ -137,9 +121,6 @@ export abstract class BaseDropdown extends LitElement {
 
   protected _closeDropdown(): void {
     this.isDropdownOpen = false
-    if (BaseDropdown.currentlyOpen === this) {
-      BaseDropdown.currentlyOpen = null
-    }
   }
 
   private _positionDropdown() {
@@ -152,10 +133,8 @@ export abstract class BaseDropdown extends LitElement {
   }
 
   protected _handleOutsideClick = (event: MouseEvent) => {
-    if (this.isDropdownOpen) {
-      if (!event.composedPath().includes(this)) {
-        this._closeDropdown()
-      }
+    if (this.isDropdownOpen && !event.composedPath().includes(this)) {
+      this._closeDropdown()
     }
   }
 

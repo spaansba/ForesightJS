@@ -7,30 +7,22 @@ import type { FocusableElement } from "tabbable"
  * prediction fails.
  *
  * @param isReversed - True if the user is tabbing backward (Shift+Tab).
- * @param lastFocusedIndex - The index of the previously focused element, or null if none.
+ * @param lastFocusedIndex - The index of the previously focused element.
  * @param tabbableElementsCache - The array of all tabbable elements.
  * @param targetElement - The new HTML element that has received focus.
  * @returns The index of the targetElement in the cache, or -1 if not found.
  */
 export const getFocusedElementIndex = (
   isReversed: boolean,
-  lastFocusedIndex: number | null,
+  lastFocusedIndex: number,
   tabbableElementsCache: FocusableElement[],
   targetElement: HTMLElement
 ): number => {
-  // First, try to predict the next index based on the last known position.
-  if (lastFocusedIndex !== null && lastFocusedIndex > -1) {
-    const predictedIndex = isReversed ? lastFocusedIndex - 1 : lastFocusedIndex + 1
+  const predictedIndex = isReversed ? lastFocusedIndex - 1 : lastFocusedIndex + 1
 
-    // Check if the prediction is valid and correct.
-    if (
-      predictedIndex >= 0 &&
-      predictedIndex < tabbableElementsCache.length &&
-      tabbableElementsCache[predictedIndex] === targetElement
-    ) {
-      return predictedIndex
-    }
+  if (tabbableElementsCache[predictedIndex] === targetElement) {
+    return predictedIndex
   }
 
-  return tabbableElementsCache.findIndex(element => element === targetElement)
+  return tabbableElementsCache.indexOf(targetElement)
 }
