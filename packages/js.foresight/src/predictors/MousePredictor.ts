@@ -15,7 +15,8 @@ export const createMousePredictor = (
   const mouseTrajectoryEvent: MouseTrajectoryUpdateEvent = {
     type: "mouseTrajectoryUpdate",
     predictionEnabled: false,
-    trajectoryPositions,
+    currentPoint,
+    predictedPoint,
   }
 
   return (e: MouseEvent): void => {

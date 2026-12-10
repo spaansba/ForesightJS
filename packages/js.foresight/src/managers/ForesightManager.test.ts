@@ -411,7 +411,7 @@ describe("ForesightManager", () => {
       })
       expect(invoked).toHaveBeenCalledWith(expect.objectContaining({ hitType }))
       expect(completed).toHaveBeenCalledWith(
-        expect.objectContaining({ hitType, status: "succeeded", errorMessage: null })
+        expect.objectContaining({ hitType, status: "succeeded", error: null })
       )
     })
 
@@ -439,7 +439,7 @@ describe("ForesightManager", () => {
       await settle()
 
       expect(completed).toHaveBeenCalledWith(
-        expect.objectContaining({ status: "failed", errorMessage: "callback failed" })
+        expect.objectContaining({ status: "failed", error: "callback failed" })
       )
       expectStatus(state(), "failed", false)
       expect(state().error).toBe("callback failed")

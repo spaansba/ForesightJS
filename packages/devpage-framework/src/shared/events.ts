@@ -46,7 +46,7 @@ const summarizeEvent = (event: ForesightEventMap[LoggedEvent]) => {
     case "callbackInvoked":
       return `"${formatElementName(event.state)}" callback invoked [${formatHitType(event.hitType)}]`
     case "callbackCompleted":
-      return `"${formatElementName(event.state)}" callback ${event.status ?? "done"} (${event.elapsed.toFixed(1)}ms) [${formatHitType(event.hitType)}]`
+      return `"${formatElementName(event.state)}" callback ${event.status ?? "done"} (${event.durationMs.toFixed(1)}ms) [${formatHitType(event.hitType)}]`
     case "managerSettingsChanged":
       return `settings changed: ${event.updatedSettings.map(s => s.setting).join(", ")}`
     case "deviceStrategyChanged":

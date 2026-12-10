@@ -26,7 +26,7 @@ import { createForesightRegistration } from "../core/createForesightRegistration
 import { applySettingsChanges, createSettings } from "./SettingsManager"
 import type {
   CallbackHitType,
-  callbackStatus,
+  CallbackStatus,
   CurrentDeviceStrategy,
   ElementBounds,
   ElementUnregisteredReason,
@@ -631,23 +631,23 @@ export class ForesightManager {
     }
 
     const start = performance.now()
-    let errorMessage: string | null = null
+    let error: string | null = null
 
     try {
       await Promise.resolve(entry.callback(entry.state, { hitType: callbackHitType }))
-    } catch (error) {
-      errorMessage = error instanceof Error ? error.message : String(error)
-      console.error(`Error in callback for element ${entry.state.name}:`, error)
+    } catch (thrown) {
+      error = thrown instanceof Error ? thrown.message : String(thrown)
+      console.error(`Error in callback for element ${entry.state.name}:`, thrown)
     }
 
-    const elapsed = performance.now() - start
-    const status: callbackStatus = errorMessage === null ? "succeeded" : "failed"
+    const durationMs = performance.now() - start
+    const status: CallbackStatus = error === null ? "succeeded" : "failed"
 
     if (entry.state.status === "running") {
       this.updateElementState(entry, {
         status,
-        durationMs: elapsed,
-        error: errorMessage,
+        durationMs,
+        error,
       })
     }
 
@@ -658,9 +658,9 @@ export class ForesightManager {
         element: entry.element,
         state: entry.state,
         hitType: callbackHitType,
-        elapsed,
+        durationMs,
         status,
-        errorMessage,
+        error,
         wasLastActiveElement: this.activeCount === 0,
       })
     }
