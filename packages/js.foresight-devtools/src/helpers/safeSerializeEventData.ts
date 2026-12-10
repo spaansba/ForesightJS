@@ -58,7 +58,7 @@ interface CallbackCompletedPayload extends PayloadBase {
   name: string
   hitType: CallbackHitType
   status: "succeeded" | "failed"
-  errorMessage: string | null
+  error: string | null
   state: ForesightElementState
   wasLastActiveElement: boolean
   meta: ForesightMeta
@@ -193,7 +193,7 @@ export const safeSerializeEventData = <K extends keyof ForesightEventMap>(
           summary: `${event.state.name} - ${event.hitType.kind}`,
         }
       case "callbackCompleted": {
-        const elapsed = formatElapsed(event.state.durationMs || 0)
+        const elapsed = formatElapsed(event.durationMs)
 
         return {
           type: "callbackCompleted",
@@ -206,15 +206,15 @@ export const safeSerializeEventData = <K extends keyof ForesightEventMap>(
           localizedTimestamp: new Date(event.timestamp).toLocaleTimeString(),
           logId: logId,
           status: event.status,
-          errorMessage: event.errorMessage,
+          error: event.error,
           summary: `${event.state.name} - ${elapsed}`,
         }
       }
       case "mouseTrajectoryUpdate":
         return {
           type: "mouseTrajectoryUpdate",
-          currentPoint: event.trajectoryPositions?.currentPoint,
-          predictedPoint: event.trajectoryPositions?.predictedPoint,
+          currentPoint: event.currentPoint,
+          predictedPoint: event.predictedPoint,
           mousePredictionEnabled: event.predictionEnabled,
           localizedTimestamp: new Date().toLocaleTimeString(),
           logId: logId,

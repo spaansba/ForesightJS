@@ -27,7 +27,7 @@ import { ForesightManager } from "js.foresight"
 
 const off = ForesightManager.instance.on("callbackCompleted", event => {
   console.log(
-    `Callback executed for ${event.state.name} in ${event.hitType.kind} mode, which took ${event.elapsed} ms`
+    `Callback executed for ${event.state.name} in ${event.hitType.kind} mode, which took ${event.durationMs} ms`
   )
 })
 

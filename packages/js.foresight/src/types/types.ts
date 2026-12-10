@@ -193,7 +193,7 @@ export type ElementOwner = {
   onRelease: () => void
 }
 
-export type callbackStatus = Extract<ElementStatus, "succeeded" | "failed">
+export type CallbackStatus = Extract<ElementStatus, "succeeded" | "failed">
 
 export type ScrollDirection = "down" | "up" | "left" | "right" | "none"
 
@@ -426,23 +426,21 @@ export interface CallbackInvokedEvent extends ForesightBaseEvent {
   hitType: CallbackHitType
 }
 
-interface CallbackCompletedEventBase extends ForesightBaseEvent {
+export interface CallbackCompletedEvent extends ForesightBaseEvent {
   type: "callbackCompleted"
   element: ForesightElement
   state: ForesightElementState
   hitType: CallbackHitType
-  elapsed: number
+  durationMs: number
+  status: CallbackStatus
+  error: string | null
   wasLastActiveElement: boolean
-}
-
-export type CallbackCompletedEvent = CallbackCompletedEventBase & {
-  status: callbackStatus
-  errorMessage: string | null
 }
 
 export interface MouseTrajectoryUpdateEvent extends Omit<ForesightBaseEvent, "timestamp"> {
   type: "mouseTrajectoryUpdate"
-  trajectoryPositions: TrajectoryPositions
+  currentPoint: Point
+  predictedPoint: Point
   predictionEnabled: boolean
 }
 

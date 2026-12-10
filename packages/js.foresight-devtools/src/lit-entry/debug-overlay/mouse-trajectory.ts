@@ -117,7 +117,7 @@ export class MouseTrajectory extends LitElement {
       return
     }
 
-    const { currentPoint, predictedPoint } = e.trajectoryPositions
+    const { currentPoint, predictedPoint } = e
     const dx = predictedPoint.x - currentPoint.x
     const dy = predictedPoint.y - currentPoint.y
     const length = Math.sqrt(dx * dx + dy * dy)
