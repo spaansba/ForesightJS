@@ -27,7 +27,9 @@ rl.question("Enter your choice (1-3): ", answer => {
   switch (answer.trim()) {
     case "1":
       filter = "devpage-framework"
-      console.log("\nStarting framework devpage (React + Vue + Angular + Svelte + Solid + Lit)...\n")
+      console.log(
+        "\nStarting framework devpage (React + Vue + Angular + Svelte + Solid + Lit)...\n"
+      )
       break
     case "2":
       filter = "devpage-astro"
