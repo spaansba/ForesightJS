@@ -57,7 +57,7 @@ A plain options object is read once. To make options reactive, pass a getter. Th
 
 ## Reactive state
 
-`state` holds every [state](../configuration/registration-options.md#state-fields) field. It is an immutable snapshot that is replaced on every logical change, so reading it in your markup re-renders when it changes. The ones you'll reach for most:
+`state` holds every [state](../configuration/registration-options.md#state-fields) field. It is an immutable snapshot that is replaced on every logical change, so reading it in your markup re-renders when it changes. The return value also includes `reactivate()` to re-arm a finished element so its callback can fire again without waiting for `reactivateAfter`. The state fields you'll reach for most:
 
 - `status` → `"idle"` waiting for a hit, `"running"` while your (awaited) callback is mid-flight, `"succeeded"` or `"failed"` once it completed
 - `isActive` → eligible to fire (not disabled, not on a limited connection, not parked)

@@ -25,42 +25,27 @@ ForesightJS starts earlier than hover prefetching by predicting the target from 
 
 ## ForesightLink Component
 
-Create a `ForesightLink.vue` component in your `components/` directory (`app/components/` in Nuxt 4, `components/` in Nuxt 3) so Nuxt auto-imports it everywhere. It wraps `<NuxtLink>` with `:prefetch="false"` and calls Nuxt's auto-imported [`preloadRouteComponents`](https://nuxt.com/docs/api/utils/preload-route-components) inside [`useForesight`](./useForesight.md).
+Create a `ForesightLink.vue` component in your `components/` directory (`app/components/` in Nuxt 4, `components/` in Nuxt 3) so Nuxt auto-imports it everywhere. It uses [`<Foresight :as="NuxtLink">`](./foresight-component.md) with `:prefetch="false"` and calls Nuxt's auto-imported [`preloadRouteComponents`](https://nuxt.com/docs/api/utils/preload-route-components) in the callback.
 
-`elementRef` works directly on `<NuxtLink>` (it unwraps the component instance to the underlying `<a>` element), so no extra wrapper element is needed. On mobile devices ForesightJS falls back to the configured [`touchDeviceStrategy`](../configuration/global-settings.md#touch-device-settings).
+`<Foresight>` handles its own options (`hit-slop`, `foresight-name`, `meta`, `reactivate-after`, `enabled`) and forwards all other attributes straight to `<NuxtLink>` with no extra wrapper element. On mobile devices ForesightJS falls back to the configured [`touchDeviceStrategy`](../configuration/global-settings.md#touch-device-settings).
 
 ```html title="app/components/ForesightLink.vue"
 <script setup lang="ts">
-  import { useForesight, type ForesightOptions } from "@foresightjs/vue"
-  import type { NuxtLinkProps } from "#app"
+  import { Foresight } from "@foresightjs/vue"
+  import { NuxtLink } from "#components"
 
-  interface Props extends Omit<NuxtLinkProps, "prefetch" | "noPrefetch"> {
-    to: string
-    hitSlop?: ForesightOptions["hitSlop"]
-    name?: ForesightOptions["name"]
-    meta?: ForesightOptions["meta"]
-    reactivateAfter?: ForesightOptions["reactivateAfter"]
-    enabled?: ForesightOptions["enabled"]
-  }
-
-  const props = defineProps<Props>()
-
-  const { elementRef } = useForesight(() => ({
-    callback: async () => {
-      await preloadRouteComponents(props.to)
-    },
-    hitSlop: props.hitSlop,
-    name: props.name ?? props.to,
-    meta: props.meta,
-    reactivateAfter: props.reactivateAfter,
-    enabled: props.enabled,
-  }))
+  const props = defineProps<{ to: string }>()
 </script>
 
 <template>
-  <NuxtLink :ref="elementRef" :to="to" :prefetch="false" v-bind="$attrs">
+  <Foresight
+    :as="NuxtLink"
+    :to="props.to"
+    :prefetch="false"
+    :callback="() => preloadRouteComponents(props.to)"
+  >
     <slot />
-  </NuxtLink>
+  </Foresight>
 </template>
 ```
 

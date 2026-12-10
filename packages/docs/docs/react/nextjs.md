@@ -27,47 +27,30 @@ To use it, wrap the `Link` component and add ForesightJS. The official Next.js [
 
 ## ForesightLink Component
 
-Below is a wrapper around the Next.js `Link` component that prefetches with ForesightJS using the [`useForesight`](./useForesight.md) hook. We disable Next's own prefetching (`prefetch={false}`) and prefetch from the callback instead. On mobile devices ForesightJS falls back to the configured [`touchDeviceStrategy`](../configuration/global-settings.md#touch-device-settings).
+Below is a wrapper around the Next.js `Link` component using [`<Foresight as={Link}>`](./foresight-component.md). `<Foresight>` splits out its own options (`hitSlop`, `foresightName`, `meta`, `reactivateAfter`, `enabled`) and forwards the rest straight to `Link`. We disable Next's own prefetching (`prefetch={false}`) and prefetch from the callback instead. On mobile devices ForesightJS falls back to the configured [`touchDeviceStrategy`](../configuration/global-settings.md#touch-device-settings).
 
 This wrapper accepts string `href` values. Include query parameters in the string, for example `"/products?category=books"`.
 
 ```tsx
 "use client"
-import { useForesight, type ForesightOptions } from "@foresightjs/react"
-import Link, { type LinkProps } from "next/link"
+import { Foresight, type ForesightAsProps } from "@foresightjs/react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 
-interface ForesightLinkProps
-  extends Omit<LinkProps, "prefetch" | "href">, Omit<ForesightOptions, "callback"> {
+type ForesightLinkProps = Omit<ForesightAsProps<typeof Link>, "as" | "callback" | "prefetch"> & {
   href: string
-  children: React.ReactNode
-  className?: string
 }
 
-export function ForesightLink({
-  children,
-  className,
-  hitSlop,
-  name,
-  meta,
-  reactivateAfter,
-  enabled,
-  ...props
-}: ForesightLinkProps) {
+export function ForesightLink(props: ForesightLinkProps) {
   const router = useRouter() // import from "next/navigation" not "next/router"
-  const { elementRef } = useForesight<HTMLAnchorElement>({
-    callback: () => router.prefetch(props.href),
-    hitSlop,
-    name,
-    meta,
-    reactivateAfter,
-    enabled,
-  })
 
   return (
-    <Link {...props} ref={elementRef} prefetch={false} className={className}>
-      {children}
-    </Link>
+    <Foresight
+      as={Link}
+      prefetch={false}
+      callback={() => router.prefetch(props.href)}
+      {...props}
+    />
   )
 }
 ```
@@ -79,7 +62,7 @@ import { ForesightLink } from "./ForesightLink"
 
 export default function Navigation() {
   return (
-    <ForesightLink href="/home" name="nav-home">
+    <ForesightLink href="/home" foresightName="nav-home">
       Home
     </ForesightLink>
   )

@@ -26,14 +26,14 @@ ForesightJS starts earlier than `preload="intent"` by predicting the target from
 
 ## ForesightLink Component
 
-Use TanStack Router's [`createLink`](https://tanstack.com/router/latest/docs/framework/react/guide/custom-link) utility together with [`useForesight`](./useForesight.md). This keeps full type-safety and autocomplete for `to`, `params`, `search`, and `hash` while letting ForesightJS call `router.preloadRoute()` before the cursor reaches the link.
+Use TanStack Router's [`createLink`](https://tanstack.com/router/latest/docs/framework/react/guide/custom-link) utility together with [`<Foresight as="a">`](../react/foresight-component.md). `<Foresight as="a">` merges the forwarded ref with its internal registration ref automatically and forwards all Foresight options, while `createLink` keeps full type-safety and autocomplete for `to`, `params`, `search`, and `hash`.
 
 We pass `preload={false}` so TanStack Router does not also trigger its own hover or viewport preloading. On mobile devices ForesightJS falls back to the configured [`touchDeviceStrategy`](../configuration/global-settings.md#touch-device-settings).
 
 ```tsx title="src/components/ForesightLink.tsx"
 import { forwardRef, type AnchorHTMLAttributes } from "react"
 import { createLink, useRouter, type LinkComponent } from "@tanstack/react-router"
-import { useForesight, type ForesightOptions } from "@foresightjs/react"
+import { Foresight, type ForesightOptions } from "@foresightjs/react"
 
 interface ForesightAnchorProps
   extends AnchorHTMLAttributes<HTMLAnchorElement>, Omit<ForesightOptions, "callback"> {
@@ -41,29 +41,16 @@ interface ForesightAnchorProps
 }
 
 const ForesightAnchor = forwardRef<HTMLAnchorElement, ForesightAnchorProps>(
-  function ForesightAnchor(
-    { onForesightPredict, hitSlop, name, meta, reactivateAfter, enabled, ...props },
-    forwardedRef
-  ) {
-    const { elementRef } = useForesight<HTMLAnchorElement>({
-      callback: () => onForesightPredict?.(),
-      hitSlop,
-      name,
-      meta,
-      reactivateAfter,
-      enabled,
-    })
-
-    const setRef = (node: HTMLAnchorElement | null) => {
-      elementRef(node)
-      if (typeof forwardedRef === "function") {
-        forwardedRef(node)
-      } else if (forwardedRef) {
-        forwardedRef.current = node
-      }
-    }
-
-    return <a {...props} ref={setRef} />
+  function ForesightAnchor({ onForesightPredict, name, ...props }, ref) {
+    return (
+      <Foresight
+        as="a"
+        ref={ref}
+        foresightName={name}
+        callback={() => onForesightPredict?.()}
+        {...props}
+      />
+    )
   }
 )
 

@@ -60,7 +60,7 @@ To make options reactive, pass a ref, reactive object, or getter. The composable
 
 ## Reactive state
 
-Every [state](../configuration/registration-options.md#state-fields) field comes back as a reactive ref, so reading it in your template re-renders when it changes. The ones you'll reach for most:
+Every [state](../configuration/registration-options.md#state-fields) field comes back as a reactive ref, so reading it in your template re-renders when it changes. The return value also includes `reactivate()` to re-arm a finished element so its callback can fire again without waiting for `reactivateAfter`. The state fields you'll reach for most:
 
 - `status` → `"idle"` waiting for a hit, `"running"` while your (awaited) callback is mid-flight, `"succeeded"` or `"failed"` once it completed
 - `isActive` → eligible to fire (not disabled, not on a limited connection, not parked)

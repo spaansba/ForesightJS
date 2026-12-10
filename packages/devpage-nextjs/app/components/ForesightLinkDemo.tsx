@@ -25,7 +25,7 @@ export const ForesightLinkDemo = () => {
           <ForesightLink
             key={href}
             href={href}
-            name={name}
+            foresightName={name}
             hitSlop={20}
             meta={{ href }}
             onPrefetch={setCallbackHref}
