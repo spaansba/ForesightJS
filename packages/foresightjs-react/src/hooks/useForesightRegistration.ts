@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useInsertionEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { createForesightRegistration, type ForesightRegistration } from "js.foresight"
 import type { ForesightOptions } from "../types"
 
@@ -13,10 +13,8 @@ export const useForesightRegistration = <T extends HTMLElement = HTMLElement>(
 } => {
   const [handle] = useState(() => createForesightRegistration(options))
   const latestOptionsRef = useRef(options)
-
-  useInsertionEffect(() => {
-    latestOptionsRef.current = options
-  })
+  // oxlint-disable-next-line react/refs
+  latestOptionsRef.current = options
 
   useEffect(() => {
     handle.setOptions(options)
