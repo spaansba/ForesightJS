@@ -1,6 +1,6 @@
 {
   "name": "@foresightjs/solid",
-  "version": "0.0.0",
+  "version": "5.0.0",
   "description": "Solid 2.0 bindings for ForesightJS - ref directives and primitives to register elements with the ForesightManager from Solid components.",
   "type": "module",
   "sideEffects": false,

@@ -1,6 +1,6 @@
 {
   "name": "@foresightjs/react",
-  "version": "1.0.1",
+  "version": "5.0.0",
   "description": "React bindings for ForesightJS - hooks and helpers to register elements with the ForesightManager from React components.",
   "type": "module",
   "sideEffects": false,
