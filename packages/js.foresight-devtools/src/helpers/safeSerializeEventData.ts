@@ -3,7 +3,6 @@ import type {
   ForesightElementState,
   ForesightEvent,
   ForesightEventMap,
-  ForesightManagerData,
   ForesightManagerSettings,
   ForesightMeta,
   HitSlop,
@@ -11,6 +10,7 @@ import type {
   ScrollDirection,
   UpdatedManagerSetting,
 } from "js.foresight"
+import type { ForesightManager } from "js.foresight"
 import type { CallbackHits } from "./callbackHits"
 
 export type SerializedEventType = ForesightEvent | "serializationError" | "managerDataPayload"
@@ -117,12 +117,12 @@ export type SerializedEventData =
   | SerializationErrorPayload
 
 export const safeSerializeManagerData = (
-  data: ForesightManagerData,
+  manager: ForesightManager,
   callbackHits: CallbackHits,
   logId: string
 ): ManagerDataPayload => {
   const registeredElements: Array<ForesightElementState & { elementInfo: string }> = []
-  data.registeredElements.forEach((state, element) => {
+  manager.registeredElements.forEach((state, element) => {
     registeredElements.push({
       ...state,
       elementInfo: `${element.id ? `#${element.id}` : ""}${
@@ -137,7 +137,7 @@ export const safeSerializeManagerData = (
     logId: logId,
     globalCallbackHits: callbackHits,
     localizedTimestamp: new Date().toLocaleTimeString(),
-    managerSettings: data.settings,
+    managerSettings: manager.getSnapshot().settings,
     registeredElements: registeredElements,
     summary: `${registeredElements.length} elements, ${callbackHits.total} hits`,
   }
