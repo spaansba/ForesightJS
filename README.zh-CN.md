@@ -142,9 +142,7 @@ pnpm add @foresightjs/solid js.foresight
 import { foresight } from "@foresightjs/solid"
 
 export const PrefetchButton = () => (
-  <button ref={foresight({ callback: () => console.log("prefetch logic here") })}>
-    Prefetch
-  </button>
+  <button ref={foresight({ callback: () => console.log("prefetch logic here") })}>Prefetch</button>
 )
 ```
 
