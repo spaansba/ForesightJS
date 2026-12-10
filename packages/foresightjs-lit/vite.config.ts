@@ -1,6 +1,5 @@
 import { fileURLToPath } from "node:url"
 import { defineConfig } from "vite-plus"
-import { playwright } from "vite-plus/test/browser-playwright"
 
 export default defineConfig({
   resolve: {
@@ -33,30 +32,16 @@ export default defineConfig({
           name: "browser",
           environment: "jsdom",
           include: ["tests/**/*.test.ts"],
-          exclude: ["tests/ssr.test.ts", "tests/docs.test.ts", "tests/**/*.browser.test.ts"],
+          exclude: ["tests/ssr.test.ts"],
           setupFiles: ["../js.foresight/test-env.ts"],
         },
       },
       {
         extends: true,
         test: {
-          name: "chromium",
-          include: ["tests/**/*.browser.test.ts"],
-          globalSetup: ["tests/hydrate.globalSetup.ts"],
-          browser: {
-            enabled: true,
-            headless: true,
-            provider: playwright(),
-            instances: [{ browser: "chromium" }],
-          },
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: "node",
+          name: "ssr",
           environment: "node",
-          include: ["tests/ssr.test.ts", "tests/docs.test.ts"],
+          include: ["tests/ssr.test.ts"],
         },
       },
     ],

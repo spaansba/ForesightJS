@@ -560,12 +560,6 @@ importers:
       '@lit-labs/ssr':
         specifier: ^4.1.0
         version: 4.1.0(@types/node@26.6.6)
-      '@lit-labs/ssr-client':
-        specifier: ^1.1.8
-        version: 1.1.8
-      '@vitest/browser-playwright':
-        specifier: 'catalog:'
-        version: 5.1.0(@vitest/browser-preview@5.1.0)(@vitest/browser@5.1.0)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@26.6.6)(@volar/typescript@2.4.30(typescript@6.0.3))(@vue/language-core@3.3.14)(esbuild@0.28.2)(jiti@2.7.0)(less@4.6.7)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.4)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))(yaml@2.9.1))(playwright@1.65.1)(vitest@5.1.0)
       js.foresight:
         specifier: workspace:*
         version: link:../js.foresight
@@ -575,9 +569,6 @@ importers:
       lit:
         specifier: ^3.3.3
         version: 3.3.3
-      playwright:
-        specifier: 1.65.1
-        version: 1.65.1
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
