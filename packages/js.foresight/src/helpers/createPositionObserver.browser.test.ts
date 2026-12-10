@@ -476,6 +476,25 @@ describe("createPositionObserver", () => {
     await expectReported(box)
   })
 
+  it("keeps reporting during scroll after all probed elements were unobserved", async () => {
+    const first = createBox()
+    await observe(first)
+
+    document.dispatchEvent(new Event("scroll"))
+    observer.unobserve(first)
+
+    const second = createBox({ top: "300px" })
+    await observe(second)
+    const before = entries.length
+
+    for (let i = 1; i <= 10; i++) {
+      window.scrollTo(0, i * 2)
+      await new Promise(requestAnimationFrame)
+    }
+
+    expect(entries.length).toBeGreaterThan(before)
+  })
+
   it("stays accurate across rapid multi-frame scrolling", async () => {
     const boxes = Array.from({ length: 30 }, (_, i) =>
       createBox({ top: `${50 + i * 60}px`, left: "50px", width: "100px", height: "40px" })

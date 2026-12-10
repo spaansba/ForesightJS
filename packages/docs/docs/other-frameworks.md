@@ -15,7 +15,7 @@ last_updated:
 
 # Other Frameworks
 
-There are official packages for [React](./react/quick-start.md), [Vue](./vue/quick-start.md), [Angular](./angular/quick-start.md), [Astro](./astro/quick-start.md), and [Svelte](./svelte/quick-start.md). For every other framework (Solid, etc.) `js.foresight` has everything you need to build your own thin binding. This page shows the two pieces involved: registering from a component lifecycle, and the subscribe pattern for reactive state.
+There are official packages for [React](./react/quick-start.md) (including [Preact](./react/preact.md) via `preact/compat`), [Vue](./vue/quick-start.md), [Angular](./angular/quick-start.md), [Astro](./astro/quick-start.md), and [Svelte](./svelte/quick-start.md). For every other framework (Solid, etc.) `js.foresight` has everything you need to build your own thin binding. This page shows the two pieces involved: registering from a component lifecycle, and the subscribe pattern for reactive state.
 
 ## Registering from a component
 

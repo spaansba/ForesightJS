@@ -30,6 +30,7 @@ const sidebars: SidebarsConfig = {
             "react/nextjs",
             "react/react-router",
             "react/tanstack-router",
+            "react/preact",
           ],
         },
         {

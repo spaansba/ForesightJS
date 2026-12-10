@@ -24,7 +24,7 @@ npm install @foresightjs/react js.foresight
 - `Foresight` -> component form of useForesight, rendering an element with `as` or accepting a render prop
 - `useForesightEvent` -> subscribe to a ForesightManager event for the lifetime of the component
 
-For usage and examples, see the [React documentation](https://foresightjs.com/docs/react/quick-start), including guides for [Next.js](https://foresightjs.com/docs/react/nextjs) and [React Router](https://foresightjs.com/docs/react/react-router).
+For usage and examples, see the [React documentation](https://foresightjs.com/docs/react/quick-start), including guides for [Next.js](https://foresightjs.com/docs/react/nextjs) and [React Router](https://foresightjs.com/docs/react/react-router). It also works in [Preact](https://foresightjs.com/docs/react/preact) through `preact/compat`.
 
 ## Quick start
 
