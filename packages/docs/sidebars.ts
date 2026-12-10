@@ -50,7 +50,7 @@ const sidebars: SidebarsConfig = {
     {
       type: "category",
       label: "Guides",
-      items: ["react/nextjs", "react/react-router"],
+      items: ["react/nextjs", "react/react-router", "react/preact"],
     },
     {
       type: "category",
