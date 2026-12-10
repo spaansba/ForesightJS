@@ -26,6 +26,7 @@ export class ForesightService {
       return {
         state: signal(UNREGISTERED_SNAPSHOT).asReadonly(),
         setOptions: () => {},
+        reactivate: () => {},
         unregister: () => {},
       }
     }
@@ -59,6 +60,10 @@ export class ForesightService {
 
       setOptions: nextOptions => {
         this.zone.runOutsideAngular(() => handle.setOptions(withZonedCallback(nextOptions)))
+      },
+
+      reactivate: () => {
+        this.zone.runOutsideAngular(() => handle.reactivate())
       },
 
       unregister: () => {

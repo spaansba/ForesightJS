@@ -1,5 +1,5 @@
 import { LitElement, html, css } from "lit"
-import { customElement, property } from "lit/decorators.js"
+import { customElement, property, query } from "lit/decorators.js"
 
 import { ForesightManager, type ForesightManagerSettings } from "js.foresight"
 import type { DevtoolsSettings, ShowKey } from "../../../../types/types"
@@ -41,6 +41,12 @@ export class SettingToggle extends LitElement {
     | keyof ForesightManagerSettings
     | keyof DevtoolsSettings
     | ShowSettingKey = "enableMousePrediction"
+
+  @query("input") private input?: HTMLInputElement
+
+  toggle(): void {
+    this.input?.click()
+  }
 
   private handleCheckboxChange(event: Event): void {
     const target = event.target

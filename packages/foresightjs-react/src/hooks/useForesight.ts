@@ -7,5 +7,5 @@ export const useForesight = <T extends HTMLElement = HTMLElement>(
 ): ForesightResult<T> => {
   const { elementRef, handle } = useForesightRegistration<T>(options)
 
-  return useForesightState(handle, { elementRef })
+  return useForesightState(handle, { elementRef, reactivate: handle.reactivate })
 }

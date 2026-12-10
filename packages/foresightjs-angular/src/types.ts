@@ -10,6 +10,7 @@ export type ForesightStateSignal = Signal<Readonly<ForesightElementState>>
 export type ForesightResult = {
   readonly state: ForesightStateSignal
   setOptions: (options: ForesightOptions) => void
+  reactivate: () => void
   unregister: () => void
 }
 

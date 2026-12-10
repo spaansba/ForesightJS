@@ -1,8 +1,9 @@
 import type { ForesightEvent } from "js.foresight"
-import { LitElement, css, html } from "lit"
+import { LitElement, css, html, nothing } from "lit"
 import { customElement, state } from "lit/decorators.js"
 import { repeat } from "lit/directives/repeat.js"
 import type { LoggingLocations } from "../../../types/types"
+import "../base-tab/detail-pane"
 import "../base-tab/tab-content"
 import "../base-tab/tab-header"
 import "../dropdown/multi-select-dropdown"
@@ -41,7 +42,7 @@ export class LogTab extends LitElement {
   private store = getEventLogStore()
   @state() private logDropdown: DropdownOption[]
   @state() private filterDropdown: DropdownOption[]
-  @state() private expandedLogIds: Set<string> = new Set()
+  @state() private selectedLogId: string | null = null
 
   private _unsubscribeStore: (() => void) | null = null
 
@@ -101,20 +102,28 @@ export class LogTab extends LitElement {
     return "Quiet so far. Move the mouse toward a registered element"
   }
 
-  private handleLogToggle = (logId: string): void => {
-    const newExpandedLogIds = new Set(this.expandedLogIds)
-    if (newExpandedLogIds.has(logId)) {
-      newExpandedLogIds.delete(logId)
-    } else {
-      newExpandedLogIds.add(logId)
+  private handleLogSelect = (logId: string): void => {
+    this.selectedLogId = this.selectedLogId === logId ? null : logId
+  }
+
+  private renderDetails() {
+    const log = this.store.logs.find(log => log.logId === this.selectedLogId)
+    if (!log) {
+      return nothing
     }
 
-    this.expandedLogIds = newExpandedLogIds
+    // oxlint-disable-next-line @typescript-eslint/no-unused-vars
+    const { summary: _, ...rest } = log
+    return html`<detail-pane
+      .heading=${log.type}
+      .json=${JSON.stringify(rest, null, 2)}
+      .onClose=${() => (this.selectedLogId = null)}
+    ></detail-pane>`
   }
 
   private clearLogs(): void {
     this.store.clear()
-    this.expandedLogIds.clear()
+    this.selectedLogId = null
   }
 
   private logManagerData = (): void => {
@@ -178,12 +187,13 @@ export class LogTab extends LitElement {
           log => html`
             <single-log
               .log=${log}
-              .isExpanded=${this.expandedLogIds.has(log.logId)}
-              .onToggle=${this.handleLogToggle}
+              .selected=${log.logId === this.selectedLogId}
+              .onSelect=${this.handleLogSelect}
             ></single-log>
           `
         )}
       </tab-content>
+      ${this.renderDetails()}
     `
   }
 }

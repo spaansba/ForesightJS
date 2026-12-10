@@ -127,6 +127,14 @@ it("publishes immutable snapshots through prediction and completion, then unsubs
   expect(snapshot().isRegistered).toBe(false)
 })
 
+it("reactivates a settled element", async () => {
+  render({ callback: vi.fn() })
+  await predict(document.querySelector("a")!)
+  expect(snapshot().status).toBe("succeeded")
+  click(2)
+  expect(snapshot().status).toBe("idle")
+})
+
 it("stops manager event subscriptions on component destruction", async () => {
   const callback = vi.fn()
   const onRegistered = vi.fn()

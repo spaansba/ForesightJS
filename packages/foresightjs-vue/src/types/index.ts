@@ -16,6 +16,8 @@ export type { ForesightOptions }
 export type ForesightResult = ToRefs<Readonly<ForesightElementState>> & {
   /** Template ref function - bind to an element with `:ref="elementRef"`. */
   elementRef: (el: MaybeElement) => void
+  /** Makes a settled element fire again without waiting for `reactivateAfter`. */
+  reactivate: () => void
 }
 
 /**

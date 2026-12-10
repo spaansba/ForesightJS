@@ -21,6 +21,7 @@ export const mockState = {
 export const registerSpy = vi.fn<(opts: ForesightRegisterOptions) => void>()
 export const setOptionsSpy = vi.fn<(element: unknown, opts: Partial<ForesightOptions>) => void>()
 export const unregisterSpy = vi.fn<() => void>()
+export const reactivateSpy = vi.fn<(element: unknown) => void>()
 export const offSpy = vi.fn<() => void>()
 /* oxlint-disable-next-line @typescript-eslint/no-explicit-any */
 export const onSpy = vi.fn<(type: string, listener: (...args: any[]) => void) => () => void>(
@@ -95,6 +96,7 @@ export const mockForesight = (actual: typeof import("js.foresight")) => {
   const mockInstance = {
     register,
     bindElement,
+    reactivate: reactivateSpy,
     on: onSpy,
     registeredElements: mockState.registeredElements,
   }
