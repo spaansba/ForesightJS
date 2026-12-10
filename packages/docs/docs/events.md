@@ -65,7 +65,7 @@ function PrefetchCounter() {
 
 Use [`useForesightEvent`](./vue/useForesightEvent.md) to automatically add and clean up the listener:
 
-```vue
+```html
 <script setup lang="ts">
 import { ref } from "vue"
 import { useForesightEvent } from "@foresightjs/vue"
@@ -83,7 +83,7 @@ useForesightEvent("callbackInvoked", () => {
 
 Use [`useForesightEvent`](./svelte/useForesightEvent.md) to automatically add and clean up the listener:
 
-```svelte
+```html
 <script lang="ts">
 import { useForesightEvent } from "@foresightjs/svelte"
 

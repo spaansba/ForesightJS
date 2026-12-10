@@ -1,33 +1,68 @@
-The biggest change is element state: it is now one explicit lifecycle instead of a set of flags. The rest are API renames and removals of settings and data that few apps used. TypeScript points out every place you still use one.
+Most apps only need to update the package versions above, plus element state or two removed settings if you used them. Everything else is under **Advanced / low-level API changes** below. TypeScript points out every place that changed.
 
-### Element status is the lifecycle
+## Common changes
 
-`status` is now `"idle" | "running" | "succeeded" | "failed"`. It replaces `isPredicted`, `isCallbackRunning` and the old `"success" | "error"` result. An element goes idle → running → succeeded or failed, and back to idle after `reactivateAfter` or `reactivate()`.
+### Element state
 
-| v4                      | v5                       |
-| ----------------------- | ------------------------ |
-| `isPredicted`           | `status !== "idle"`      |
-| `isCallbackRunning`     | `status === "running"`   |
-| `status === "success"`  | `status === "succeeded"` |
-| `status === "error"`    | `status === "failed"`    |
-| `data-predicted`        | `data-foresight-status`            |
-| `data-callback-running` | `data-foresight-status="running"`  |
-| `data-active`           | `data-foresight-active`            |
+[`status`](../configuration/registration-options.md#state-fields) is now `"idle" | "running" | "succeeded" | "failed"`. It replaces `isPredicted`, `isCallbackRunning`, and the old `"success" | "error"` values. An element goes `idle` → `running` → `succeeded` or `failed`, and back to `idle` after [`reactivateAfter`](../configuration/registration-options.md#reactivateafter) or [`reactivate()`](../debugging/static-properties.md#foresightmanagerinstancereactivateelement).
 
-The [`callbackCompleted`](../events.md) event's `status` uses `"succeeded" | "failed"` too. If you style elements with the data attributes, switch your selectors:
+| v4                     | v5                       |
+| ---------------------- | ------------------------ |
+| `isPredicted`          | `status !== "idle"`      |
+| `isCallbackRunning`    | `status === "running"`   |
+| `status === "success"` | `status === "succeeded"` |
+| `status === "error"`   | `status === "failed"`    |
+| `isParked`             | `lifecycle === "parked"` |
+
+- **`isActive` means "a hit fires the callback now"**: idle, registered, enabled, not parked and not on a limited connection. It is no longer `true` while the callback runs.
+- **`isLimitedConnection` moved** from every element to [`ForesightManager.instance.getSnapshot()`](../debugging/static-properties.md#foresightmanagerinstancegetsnapshot)`.isLimitedConnection`.
+- **`enabled`, parking and connection changes never change `status`.** Re-enabling a finished element no longer resets it to `idle` (call [`reactivate()`](../debugging/static-properties.md#foresightmanagerinstancereactivateelement) for that). The [`reactivateAfter`](../configuration/registration-options.md#reactivateafter) cooldown keeps running while an element is disabled or detached.
+
+### Removed global settings
+
+- **`positionHistorySize` is removed.** Mouse velocity now fits positions over the last 80ms regardless of display refresh rate. Remove it from `ForesightManager.initialize()` and `setSettings()` (see [global settings](../configuration/global-settings.md)).
+- **`enableManagerLogging` is removed**, together with all internal console logging. Use [devtools](../debugging/devtools.md) or [events](../events.md) instead.
+
+---
+
+## Advanced / low-level API changes
+
+Only needed if you call `ForesightManager` directly, listen to events manually, type against internal types, or control `ForesightDevtools` programmatically.
+
+<details>
+<summary><strong>CSS data attributes</strong> (<code>data-foresight-status</code>, <code>data-foresight-active</code>)</summary>
+
+If you style elements with the [data attributes](../configuration/global-settings.md#setdataattributes), update your selectors:
+
+| v4                      | v5                                |
+| ----------------------- | --------------------------------- |
+| `data-predicted`        | `data-foresight-status`           |
+| `data-callback-running` | `data-foresight-status="running"` |
+| `data-active`           | `data-foresight-active`           |
 
 ```diff
 - a[data-predicted] { ... }
 + a[data-foresight-status]:not([data-foresight-status="idle"]) { ... }
 ```
 
-What else changed in the state:
+</details>
 
-- **`isActive` means "a hit fires the callback now"**: idle, registered, enabled, not parked and not on a limited connection. It is no longer `true` while the callback runs.
-- **`isLimitedConnection` moved** from every element to `ForesightManager.instance.getSnapshot().isLimitedConnection`. `createUnregisteredSnapshot()` no longer takes an argument.
-- **`enabled`, parking and connection changes never change `status`.** Re-enabling a finished element no longer resets it to `idle`, call `reactivate()` for that. The `reactivateAfter` cooldown keeps running while an element is disabled or detached.
+<details>
+<summary><strong>ForesightManager API</strong> (<code>register</code>, <code>setSettings</code>, <code>getSnapshot</code>, <code>on</code>)</summary>
 
-### `register()` returns a `ForesightRegistration`
+#### Manager method renames
+
+| v4                                                    | v5                                                                                                               |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `ForesightManager.instance.alterGlobalSettings(opts)` | `ForesightManager.instance.setSettings(opts)`                                                                    |
+| `ForesightManager.instance.getManagerData`            | [`ForesightManager.instance.getSnapshot()`](../debugging/static-properties.md#foresightmanagerinstancegetsnapshot) |
+| `managerData.globalSettings`                          | `snapshot.settings` (and `event.managerData.settings` in events)                                                 |
+| `addEventListener(event, fn)` / `removeEventListener` | `const off = ForesightManager.instance.on(event, fn)` (returns unsubscribe)                                      |
+
+- **`removeEventListener()` and `hasListeners()` are removed.** Call the function returned by `on()`, or pass `{ signal }` for `AbortController` cleanup.
+- **`ForesightManager.initialize(settings)`** now applies settings on every call instead of silently ignoring calls after the first.
+
+#### `register()` returns a `ForesightRegistration`
 
 ```diff
   const registration = ForesightManager.instance.register({ element, callback })
@@ -41,35 +76,24 @@ What else changed in the state:
 + registration.setOptions(prev => ({ ...prev, ...partial }))
 ```
 
-- **`ForesightRegisterResult` is replaced by `ForesightRegistration`.** State is no longer spread onto the result; read it through `getSnapshot()`, which returns the shared `UNREGISTERED_SNAPSHOT` after `unregister()`.
-- **`replaceElementOptions()` and `updateElementOptions()` are removed.** Use `registration.setOptions(options)` to replace all options (resetting omitted fields to defaults), or pass a functional updater `registration.setOptions(prev => ({ ...prev, ... }))` for partial updates.
+- **`ForesightRegisterResult` is replaced by [`ForesightRegistration`](../configuration/registration-options.md#registration-return-value).** State is no longer spread onto the result; read it through `getSnapshot()`, which returns the shared `UNREGISTERED_SNAPSHOT` after [`unregister()`](../debugging/static-properties.md#foresightmanagerinstanceunregisterelement-reason).
+- **`replaceElementOptions()` and `updateElementOptions()` are removed.** Use `registration.setOptions(options)` to replace all options (resetting omitted fields to defaults), or pass `prev => ({ ...prev, ... })` for partial updates.
 - **Registering the same element again** replaces its options and returns the same registration.
 - **`getBounds()` and `subscribeToBounds()` are removed from registrations.** Use `ForesightManager.instance.getElementBounds()` and `subscribeToElementBounds()` instead.
-- **`unregister()` defaults to reason `"apiCall"`.** The never emitted `"disconnected"` reason is removed.
+- **`unregister()` defaults to reason `"apiCall"`.** The never-emitted `"disconnected"` reason is removed.
 
-### `ForesightManager` API renames
+#### Slimmer `getSnapshot()`
 
-| v4                                                    | v5                                                                            |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `ForesightManager.instance.alterGlobalSettings(opts)` | `ForesightManager.instance.setSettings(opts)`                                 |
-| `ForesightManager.instance.getManagerData`            | [`ForesightManager.instance.getSnapshot()`](../debugging/static-properties.md#foresightmanagerinstancegetsnapshot) |
-| `managerData.globalSettings`                          | `snapshot.settings` (and `event.managerData.settings` in events)              |
-| `addEventListener(event, fn)` / `removeEventListener` | `const off = ForesightManager.instance.on(event, fn)` (returns unsubscribe)   |
+[`getSnapshot()`](../debugging/static-properties.md#foresightmanagerinstancegetsnapshot) now returns `settings`, `currentDeviceStrategy`, and `isLimitedConnection`.
 
-- **`removeEventListener()` and `hasListeners()` are removed.** Call the function returned by `on()`, or pass `{ signal }` for `AbortController` cleanup.
-- **`ForesightManager.initialize(settings)`** now applies settings on every call instead of silently ignoring calls after the first.
-
-### Slimmer `getSnapshot()`
-
-[`getSnapshot()`](../debugging/static-properties.md#foresightmanagerinstancegetsnapshot) now returns `registeredElements`, `settings`, `currentDeviceStrategy` and `isLimitedConnection`.
-
-| Removed              | Replacement                                                           |
-| -------------------- | --------------------------------------------------------------------- |
-| `globalCallbackHits` | Listen to [`callbackInvoked`](../events.md) and count `event.hitType` |
-| `activeElementCount` | Count `registeredElements` entries with `isActive`                    |
-| `parkedElementCount` | Count `registeredElements` entries with `isParked`                    |
-| `eventListeners`     | None. Keep track of your own listeners                                |
-| `loadedModules`      | None                                                                  |
+| Removed              | Replacement                                                                      |
+| -------------------- | -------------------------------------------------------------------------------- |
+| `registeredElements` | Read [`ForesightManager.instance.registeredElements`](../debugging/static-properties.md#foresightmanagerinstanceregisteredelements) directly |
+| `globalCallbackHits` | Listen to [`callbackInvoked`](../events.md) and count `event.hitType`            |
+| `activeElementCount` | Count `ForesightManager.instance.registeredElements` entries with `isActive`     |
+| `parkedElementCount` | Count `ForesightManager.instance.registeredElements` entries with `lifecycle === "parked"` |
+| `eventListeners`     | None. Keep track of your own listeners                                           |
+| `loadedModules`      | None                                                                             |
 
 ```diff
 - const hits = ForesightManager.instance.getManagerData.globalCallbackHits.total
@@ -77,25 +101,42 @@ What else changed in the state:
 + ForesightManager.instance.on("callbackInvoked", () => hits++)
 ```
 
-### Removed settings
+</details>
 
-- **`positionHistorySize` is removed.** Mouse velocity is now a fit over the positions of the last 80ms, so the history no longer needs tuning and works the same at any display refresh rate. Delete the setting from `ForesightManager.initialize()` and `setSettings()`.
-- **`enableManagerLogging` is removed**, together with all internal console logging. Use the [devtools](../debugging/devtools.md) or [events](../events.md) to see what the manager does.
+<details>
+<summary><strong>Events and TypeScript types</strong></summary>
 
-### `ForesightDevtools` API renames
+#### Event payload changes
 
-| v4                                                    | v5                                          |
-| ----------------------------------------------------- | ------------------------------------------- |
-| `ForesightDevtools.instance.alterDevtoolsSettings(s)` | `ForesightDevtools.instance.setSettings(s)` |
-| `ForesightDevtools.instance.devtoolsSettings`         | `ForesightDevtools.instance.getSnapshot().settings` |
-| `DebuggerBooleanSettingKeys`                          | `ShowKey`                                   |
+See [Events](../events.md) for the updated payload shapes:
 
-- **`ForesightDevtools.initialize()`** now returns `ForesightDevtools | null` (`null` outside the browser), and `ForesightDevtools.instance` throws outside the browser.
+- **`callbackCompleted`**: `elapsed` is renamed to `durationMs`, `errorMessage` is renamed to `error`, and `status` uses `"succeeded" | "failed"`.
+- **`mouseTrajectoryUpdate`**: `trajectoryPositions.currentPoint` and `trajectoryPositions.predictedPoint` are flattened to top-level `currentPoint` and `predictedPoint` (matching `scrollTrajectoryUpdate`), and `trajectoryPositions.positions` is removed.
+- **`CallbackHitType`**: `subType` is removed from `touch` and `viewport` hits. Narrow on `kind` before reading `subType`.
 
-### Smaller type and event changes
+#### Type and helper changes
+
+See [TypeScript](../getting-started/typescript.md) for the current exported types:
 
 - **`ForesightRegisterOptionsWithoutElement` is renamed to `ForesightOptions`** in `js.foresight` and re-exported across all `@foresightjs/*` framework packages.
 - **`UpdateForsightManagerSettings` is renamed to `ForesightManagerSettingsInput`.**
 - **`registerCount` is removed from `ForesightElementState`.**
+- **`createUnregisteredSnapshot()`** no longer takes an argument.
 - **The `CallbackHits` and `ForesightModules` types are no longer exported.**
-- **`mouseTrajectoryUpdate` no longer carries `trajectoryPositions.positions`.** `currentPoint` and `predictedPoint` are unchanged.
+
+</details>
+
+<details>
+<summary><strong>ForesightDevtools programmatic API</strong></summary>
+
+See [DevTools](../debugging/devtools.md) for full usage:
+
+| v4                                                    | v5                                                  |
+| ----------------------------------------------------- | --------------------------------------------------- |
+| `ForesightDevtools.instance.alterDevtoolsSettings(s)` | `ForesightDevtools.instance.setSettings(s)`         |
+| `ForesightDevtools.instance.devtoolsSettings`         | `ForesightDevtools.instance.getSnapshot().settings` |
+| `DebuggerBooleanSettingKeys`                          | `ShowKey`                                           |
+
+- **`ForesightDevtools.initialize()`** now returns `ForesightDevtools | null` (`null` outside the browser), and `ForesightDevtools.instance` throws outside the browser.
+
+</details>

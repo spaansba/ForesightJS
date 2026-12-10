@@ -25,6 +25,10 @@ import MigratingCore from "./_partials/_migrating-core.mdx"
 
 The goal of v4 is to make ForesightJS easier to set up. In v3 there were no official React, Vue, or Angular packages - the docs handed you a hook, composable, and directives to copy into your own project. v4 replaces that with official wrapper packages: [`@foresightjs/react`](./react/quick-start.md), [`@foresightjs/vue`](./vue/quick-start.md), and [`@foresightjs/angular`](./angular/quick-start.md). Install one, delete your copied files, and update a couple of names.
 
+:::tip Upgrading to v5?
+If you are upgrading from v3 to v5, read this page first and then follow [Migrating to v5](./migrating-to-v5.md).
+:::
+
 The breaking changes in core `js.foresight` exist to support these wrappers: frameworks like React, Vue, and Angular need immutable state snapshots and a subscription model to render reactively, so the core's element data was reworked into exactly that. These changes affect you even if you don't use the wrapper packages - see [Core](#core) below.
 
 ## Framework Packages
@@ -35,7 +39,7 @@ The breaking changes in core `js.foresight` exist to support these wrappers: fra
 Install [`@foresightjs/react`](./react/quick-start.md) and delete your hand-rolled `useForesight.ts`:
 
 ```bash
-npm install @foresightjs/react js.foresight
+pnpm add @foresightjs/react js.foresight
 ```
 
 Then update the import and the return shape:
@@ -58,10 +62,10 @@ Then update the import and the return shape:
 Install [`@foresightjs/vue`](./vue/quick-start.md) and delete your hand-rolled `vForesight.ts` / `useForesight.ts`:
 
 ```bash
-npm install @foresightjs/vue js.foresight
+pnpm add @foresightjs/vue js.foresight
 ```
 
-**Directive:**
+**[Directive](./vue/directive.md):**
 
 ```diff
 - import { vForesight } from "@/directives/vForesight"
@@ -70,7 +74,7 @@ npm install @foresightjs/vue js.foresight
   app.directive("foresight", vForesight)
 ```
 
-**Composable:**
+**[Composable](./vue/useForesight.md):**
 
 ```diff
 - import { useForesight } from "./composables/useForesight"
@@ -90,10 +94,10 @@ You also get the [reactive state](./vue/useForesight.md#reactive-state) back as 
 </TabItem>
 <TabItem value="angular" label="Angular">
 
-Install [`@foresightjs/angular`](./angular/quick-start.md), delete your copied directive, and import the standalone directive from the package:
+Install [`@foresightjs/angular`](./angular/quick-start.md), delete your copied directive, and import the standalone [`ForesightDirective`](./angular/directive.md) from the package:
 
 ```bash
-npm install @foresightjs/angular js.foresight
+pnpm add @foresightjs/angular js.foresight
 ```
 
 ```diff

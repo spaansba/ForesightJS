@@ -21,6 +21,7 @@ const sidebars: SidebarsConfig = {
         {
           type: "category",
           label: "React",
+          className: "sidebar-fw sidebar-fw--react",
           items: [
             "react/quick-start",
             "react/useForesight",
@@ -28,22 +29,26 @@ const sidebars: SidebarsConfig = {
             "react/useForesightEvent",
             "react/nextjs",
             "react/react-router",
+            "react/tanstack-router",
           ],
         },
         {
           type: "category",
           label: "Vue",
+          className: "sidebar-fw sidebar-fw--vue",
           items: [
             "vue/quick-start",
             "vue/directive",
             "vue/useForesight",
             "vue/foresight-component",
             "vue/useForesightEvent",
+            "vue/nuxt",
           ],
         },
         {
           type: "category",
           label: "Svelte",
+          className: "sidebar-fw sidebar-fw--svelte",
           items: [
             "svelte/quick-start",
             "svelte/foresight",
@@ -55,6 +60,7 @@ const sidebars: SidebarsConfig = {
         {
           type: "category",
           label: "Angular",
+          className: "sidebar-fw sidebar-fw--angular",
           items: [
             "angular/quick-start",
             "angular/directive",
@@ -66,6 +72,7 @@ const sidebars: SidebarsConfig = {
         {
           type: "category",
           label: "Astro",
+          className: "sidebar-fw sidebar-fw--astro",
           items: [
             "astro/quick-start",
             "astro/integration",
