@@ -67,6 +67,53 @@ const config: Config = {
         },
       } satisfies LLMPluginOptions,
     ],
+    [
+      "@docusaurus/plugin-client-redirects",
+      {
+        redirects: [
+          { from: "/docs/Behind_the_Scenes", to: "/docs/getting-started/prediction-strategies" },
+          {
+            from: "/docs/getting-started/initialize-the-manager",
+            to: "/docs/getting-started/quick-start",
+          },
+          ...["react", "vue", "angular", "astro", "svelte"].flatMap(framework => [
+            {
+              from: `/docs/${framework}/what-is-foresightjs`,
+              to: "/docs/getting-started/what-is-foresightjs",
+            },
+            {
+              from: `/docs/${framework}/behind-the-scenes`,
+              to: "/docs/getting-started/prediction-strategies",
+            },
+            {
+              from: `/docs/${framework}/prediction-strategies`,
+              to: "/docs/getting-started/prediction-strategies",
+            },
+            { from: `/docs/${framework}/installation`, to: `/docs/${framework}/quick-start` },
+            {
+              from: `/docs/${framework}/initialize-the-manager`,
+              to: `/docs/${framework}/quick-start`,
+            },
+            {
+              from: `/docs/${framework}/configuration/global-settings`,
+              to: "/docs/configuration/global-settings",
+            },
+            {
+              from: `/docs/${framework}/configuration/registration-options`,
+              to: "/docs/configuration/registration-options",
+            },
+            { from: `/docs/${framework}/typescript`, to: "/docs/getting-started/typescript" },
+            { from: `/docs/${framework}/events`, to: "/docs/events" },
+            { from: `/docs/${framework}/devtools`, to: "/docs/debugging/devtools" },
+            {
+              from: `/docs/${framework}/static-properties`,
+              to: "/docs/debugging/static-properties",
+            },
+            { from: `/docs/${framework}/ai-context`, to: "/docs/ai-context" },
+          ]),
+        ],
+      },
+    ],
   ],
 
   themeConfig: {

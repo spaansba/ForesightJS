@@ -1,6 +1,5 @@
 import Link from "@docusaurus/Link"
 import { ForesightManager } from "js.foresight"
-import { Star, Download } from "lucide-react"
 import { useEffect, useState } from "react"
 import styles from "./hero.module.css"
 import { FrameworkInstallTabs } from "./FrameworkInstallTabs"
@@ -49,8 +48,34 @@ export const Hero = () => {
       nameTags: false,
     },
     isControlPanelDefaultMinimized: true,
-    logging: { callbackCompleted: true, callbackInvoked: true, managerSettingsChanged: true },
+    logging: {
+      callbackCompleted: true,
+      callbackInvoked: true,
+      managerSettingsChanged: true,
+    },
   })
+
+  useEffect(() => {
+    const seenKey = "foresight-docs-devtools-highlighted"
+    if (sessionStorage.getItem(seenKey)) {
+      return
+    }
+    const controller = new AbortController()
+    ForesightManager.instance.on(
+      "callbackInvoked",
+      e => {
+        if (e.hitType.kind !== "mouse") {
+          return
+        }
+        ForesightDevtools.instance.highlight("predicted where you were heading, see how")
+        sessionStorage.setItem(seenKey, "1")
+        controller.abort()
+      },
+      { signal: controller.signal }
+    )
+
+    return () => controller.abort()
+  }, [])
 
   const turnOffDebugMode = () => {
     ForesightDevtools.instance.setSettings({
@@ -59,70 +84,49 @@ export const Hero = () => {
   }
 
   return (
-    <>
-      <section className={styles.heroSection}>
-        <div className={styles.heroContainer}>
-          <div className={styles.heroContent}>
-            <div className={styles.heroText}>
-              <h1 className={styles.heroTitle}>
-                Your User's Next Move.
-                <br />
-                <span className={styles.heroTitleAccent}>Already Fetched.</span>
-              </h1>
-              <p className={styles.heroDescription}>
-                ForesightJS predicts user intent from mouse and keyboard cues to deliver instant
-                navigation with zero waste.
-              </p>
+    <section className={styles.hero}>
+      <div className={`site-container ${styles.grid}`}>
+        <div>
+          <h1 className={styles.title}>Prefetch what users are about to click</h1>
+          <p className={styles.description}>
+            ForesightJS predicts user intent from mouse, keyboard and scroll cues, so prefetching
+            starts before the click and only for what the user is heading toward.
+          </p>
 
-              <div className={styles.heroActions}>
-                <Link
-                  className="site-btn site-btn--primary"
-                  to="/docs/getting-started/what-is-foresightjs"
-                  onClick={turnOffDebugMode}
-                >
-                  Get Started
-                </Link>
-                <Link
-                  className="site-btn site-btn--secondary"
-                  to="https://foresightjs.com/llms-full.txt"
-                  onClick={turnOffDebugMode}
-                >
-                  Get LLM Context
-                </Link>
-              </div>
+          <div className={styles.actions}>
+            <Link
+              className="site-btn site-btn--primary"
+              to="/docs/getting-started/what-is-foresightjs"
+              onClick={turnOffDebugMode}
+            >
+              Get started
+            </Link>
 
-              {(stats.githubStars > 0 || stats.npmDownloads > 0) && (
-                <div className={styles.heroStats}>
-                  {stats.githubStars > 0 && (
-                    <a
-                      className={styles.stat}
-                      href="https://github.com/spaansba/ForesightJS"
-                      target="_blank"
-                    >
-                      <Star size={16} className={styles.statIcon} />
-                      <span>{stats.githubStars.toLocaleString()} Stars on GitHub</span>
-                    </a>
-                  )}
-                  {stats.npmDownloads > 0 && (
-                    <a
-                      className={styles.stat}
-                      href="https://www.npmjs.com/package/js.foresight"
-                      target="_blank"
-                    >
-                      <Download size={16} className={styles.statIcon} />
-                      <span>{stats.npmDownloads.toLocaleString()} Went Before You</span>
-                    </a>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className={styles.heroDemo}>
-              <FrameworkInstallTabs />
-            </div>
+            {stats.githubStars > 0 && (
+              <a
+                className={styles.stat}
+                href="https://github.com/spaansba/ForesightJS"
+                target="_blank"
+              >
+                <span className={styles.statValue}>{stats.githubStars.toLocaleString()}</span>{" "}
+                GitHub stars
+              </a>
+            )}
+            {stats.npmDownloads > 0 && (
+              <a
+                className={styles.stat}
+                href="https://www.npmjs.com/package/js.foresight"
+                target="_blank"
+              >
+                <span className={styles.statValue}>{stats.npmDownloads.toLocaleString()}</span>{" "}
+                downloads
+              </a>
+            )}
           </div>
         </div>
-      </section>
-    </>
+
+        <FrameworkInstallTabs />
+      </div>
+    </section>
   )
 }

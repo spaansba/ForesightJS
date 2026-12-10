@@ -63,7 +63,7 @@ Strategy for links covered by `prefetchAll`. Native values (`tap`, `hover`, `vie
 
 - **Type:** `Partial<ForesightManagerSettingsInput>`
 
-[Global settings](../configuration/global-settings.md) forwarded to `ForesightManager.initialize`. See [Initialize the Manager](../getting-started/initialize-the-manager.md).
+[Global settings](../configuration/global-settings.md) forwarded to `ForesightManager.initialize`. See [Quick start](./quick-start.md#global-settings-optional).
 
 ### `linkDefaults`
 

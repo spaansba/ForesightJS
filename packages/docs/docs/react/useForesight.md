@@ -16,7 +16,7 @@ last_updated:
 
 # useForesight
 
-`useForesight` registers a single element with the [`ForesightManager`](../getting-started/initialize-the-manager.md) and gives you back a ref to attach plus the element's reactive prediction state.
+`useForesight` registers a single element with the [`ForesightManager`](./quick-start.md#global-settings-optional) and gives you back a ref to attach plus the element's reactive prediction state.
 
 ```tsx
 import { useForesight } from "@foresightjs/react"

@@ -9,8 +9,8 @@ const sidebars: SidebarsConfig = {
       label: "Getting Started",
       items: [
         "getting-started/what-is-foresightjs",
+        "getting-started/prediction-strategies",
         "getting-started/quick-start",
-        "getting-started/initialize-the-manager",
         "getting-started/typescript",
       ],
     },
@@ -22,7 +22,6 @@ const sidebars: SidebarsConfig = {
           type: "category",
           label: "React",
           items: [
-            "react/installation",
             "react/quick-start",
             "react/useForesight",
             "react/foresight-component",
@@ -35,7 +34,6 @@ const sidebars: SidebarsConfig = {
           type: "category",
           label: "Vue",
           items: [
-            "vue/installation",
             "vue/quick-start",
             "vue/directive",
             "vue/useForesight",
@@ -47,7 +45,6 @@ const sidebars: SidebarsConfig = {
           type: "category",
           label: "Svelte",
           items: [
-            "svelte/installation",
             "svelte/quick-start",
             "svelte/foresight",
             "svelte/useForesight",
@@ -59,7 +56,6 @@ const sidebars: SidebarsConfig = {
           type: "category",
           label: "Angular",
           items: [
-            "angular/installation",
             "angular/quick-start",
             "angular/directive",
             "angular/foresight-service",
@@ -71,7 +67,6 @@ const sidebars: SidebarsConfig = {
           type: "category",
           label: "Astro",
           items: [
-            "astro/installation",
             "astro/quick-start",
             "astro/integration",
             "astro/data-attributes",
@@ -93,7 +88,6 @@ const sidebars: SidebarsConfig = {
       label: "Debugging",
       items: ["debugging/devtools", "debugging/static-properties"],
     },
-    "behind-the-scenes",
     {
       type: "category",
       label: "Migration Guides",

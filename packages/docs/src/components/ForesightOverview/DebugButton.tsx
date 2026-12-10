@@ -1,22 +1,25 @@
 import useDebugMode from "../../hooks/useDebugMode"
-import React from "react"
-import styles from "./styles.module.css"
 import Tooltip from "./Tooltip"
 
 const DebugButton = () => {
   const { toggleDebugMode, debugMode } = useDebugMode()
 
-  const tooltipText = debugMode
-    ? "Turn off debug mode to see what users experience without visual indicators"
-    : "Enable ForesightDevtools to see visual indicators in the bottom-right when ForesightJS predicts user intent"
-
   return (
-    <Tooltip content={tooltipText} position="top">
+    <Tooltip
+      content={
+        debugMode
+          ? "Hide the devtools to see what users experience"
+          : "Show the devtools overlays and control panel"
+      }
+    >
       <button
-        className={`${styles.debugButton} ${debugMode ? styles.active : ""}`}
+        type="button"
+        className="site-btn site-btn--secondary site-btn--small"
         onClick={toggleDebugMode}
+        aria-pressed={debugMode}
       >
-        Debug Mode: {debugMode ? "on " : "off"}
+        <span className="site-marker" data-state={debugMode ? "on" : undefined} />
+        Devtools {debugMode ? "on" : "off"}
       </button>
     </Tooltip>
   )

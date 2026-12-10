@@ -1,0 +1,35 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--site-line);
+  border-radius: var(--site-radius);
+  background: var(--site-raised);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  color: var(--site-muted);
+  cursor: default;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.card:focus-visible {
+  outline: 1px solid var(--site-text);
+  outline-offset: 2px;
+}
+
+.card[data-foresight-status="succeeded"] {
+  border-color: var(--site-muted);
+  color: var(--site-text);
+}
