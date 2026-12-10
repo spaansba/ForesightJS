@@ -34,9 +34,8 @@ export type ForesightComponentOptions = Omit<ForesightOptions, "name"> & {
  * attach. In the render-prop form bind it yourself (`:ref="elementRef"`); in
  * the `as` form it is already bound to the rendered element.
  */
-export type ForesightSlotProps = Readonly<ForesightElementState> & {
-  elementRef: ForesightResult["elementRef"]
-}
+export type ForesightSlotProps = Readonly<ForesightElementState> &
+  Pick<ForesightResult, "elementRef" | "reactivate">
 
 /**
  * Props for the `Foresight` component. Shared by the component's `defineProps`
