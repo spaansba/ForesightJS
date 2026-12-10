@@ -128,6 +128,36 @@ const sidebars: SidebarsConfig = {
     },
     "svelte/ai-context",
   ],
+  solidSidebar: [
+    {
+      type: "category",
+      label: "Getting Started",
+      items: ["solid/what-is-foresightjs", "solid/prediction-strategies", "solid/quick-start"],
+    },
+    {
+      type: "category",
+      label: "API",
+      items: ["solid/foresight", "solid/useForesight", "solid/useForesightEvent"],
+    },
+    {
+      type: "category",
+      label: "Guides",
+      items: ["solid/solid-router"],
+    },
+    {
+      type: "category",
+      label: "Configuration",
+      items: ["solid/configuration/global-settings", "solid/configuration/registration-options"],
+    },
+    "solid/typescript",
+    "solid/events",
+    {
+      type: "category",
+      label: "Debugging",
+      items: ["solid/devtools", "solid/static-properties"],
+    },
+    "solid/ai-context",
+  ],
   angularSidebar: [
     {
       type: "category",

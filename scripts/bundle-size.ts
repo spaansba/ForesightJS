@@ -20,6 +20,7 @@ const packages = [
     budgetKb: 1.75,
   },
   { dir: "packages/foresightjs-react", entries: ["dist/index.mjs"], budgetKb: 1.4 },
+  { dir: "packages/foresightjs-solid", entries: ["dist/index.mjs"], budgetKb: 0.6 },
   { dir: "packages/foresightjs-svelte", entries: ["dist/index.js"], budgetKb: 0.6 },
   { dir: "packages/foresightjs-vue", entries: ["dist/index.mjs"], budgetKb: 1.6 },
 ]

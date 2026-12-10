@@ -3,17 +3,28 @@ import angular from "@analogjs/vite-plugin-angular"
 import react from "@vitejs/plugin-react"
 import vue from "@vitejs/plugin-vue"
 import { svelte } from "@sveltejs/vite-plugin-svelte"
+import solid from "@solidjs/vite-plugin"
 import tailwindcss from "@tailwindcss/vite"
 import path from "path"
 
-// One Vite app running FOUR frameworks. plugin-react handles .tsx/.jsx,
-// plugin-vue handles .vue, plugin-svelte handles .svelte, and the Analog plugin
+// One Vite app running FIVE frameworks. plugin-solid handles .tsx under
+// src/solid, plugin-react handles every other .tsx/.jsx, plugin-vue handles
+// .vue, plugin-svelte handles .svelte, and the Analog plugin
 // Angular-compiles only the .ts files that contain Angular decorators (it uses
 // oxc to detect them, so the React/Vue/Svelte/shared .ts files pass straight
 // through untouched).
+const solidFiles = /\/src\/solid\//
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: lazyPlugins(() => [angular(), react(), vue(), svelte(), tailwindcss()]),
+  plugins: lazyPlugins(() => [
+    angular(),
+    react({ exclude: [/\/node_modules\//, solidFiles] }),
+    solid({ include: "src/solid/**" }),
+    vue(),
+    svelte(),
+    tailwindcss(),
+  ]),
   optimizeDeps: {
     exclude: [
       "js.foresight",
@@ -22,6 +33,7 @@ export default defineConfig({
       "@foresightjs/vue",
       "@foresightjs/svelte",
       "@foresightjs/angular",
+      "@foresightjs/solid",
     ],
   },
   resolve: {
@@ -33,6 +45,7 @@ export default defineConfig({
       "@foresightjs/vue": path.resolve(__dirname, "../foresightjs-vue/src/index.ts"),
       "@foresightjs/svelte": path.resolve(__dirname, "../foresightjs-svelte/src/index.ts"),
       "@foresightjs/angular": path.resolve(__dirname, "../foresightjs-angular/src/index.ts"),
+      "@foresightjs/solid": path.resolve(__dirname, "../foresightjs-solid/src/index.ts"),
     },
   },
 })
