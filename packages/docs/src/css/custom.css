@@ -56,8 +56,8 @@
 }
 
 /* Fix h2 color in docs */
-[data-theme="dark"] h2 {
-  color: white !important;
+[data-theme="dark"] .markdown h2 {
+  color: white;
 }
 
 /* Remove active color on navbar links */
@@ -248,9 +248,13 @@
   text-decoration: none;
 }
 
-.site-btn--primary,
-.site-btn--primary:hover {
+.site-btn--primary {
   background: var(--site-text);
+  color: var(--site-bg);
+}
+
+.site-btn--primary:hover {
+  background: color-mix(in srgb, var(--site-text) 88%, var(--site-bg));
   color: var(--site-bg);
 }
 

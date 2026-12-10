@@ -105,11 +105,13 @@ const TestingGround = ({ prefetch }: { prefetch: boolean }) => {
             <p className={styles.description}>
               <span>{opened.page.description}</span>
             </p>
-            <div className={styles.skeleton}>
-              <span />
-              <span />
-              <span />
-            </div>
+            {opened.loading && (
+              <div className={styles.skeleton}>
+                <span />
+                <span />
+                <span />
+              </div>
+            )}
           </div>
         )}
       </div>

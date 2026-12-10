@@ -5,7 +5,6 @@
 }
 
 .card {
-  all: unset;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -14,8 +13,10 @@
   border: 1px solid var(--site-line);
   border-radius: var(--site-radius);
   background: var(--site-raised);
+  font: inherit;
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
+  text-align: left;
   color: var(--site-muted);
   cursor: default;
   transition:

@@ -50,7 +50,7 @@
   text-decoration-color: var(--site-muted);
 }
 
-@media screen and (max-width: 996px) {
+@media screen and (max-width: 1024px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 40px;

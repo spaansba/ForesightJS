@@ -55,6 +55,28 @@ export const Hero = () => {
     },
   })
 
+  useEffect(() => {
+    const seenKey = "foresight-docs-devtools-highlighted"
+    if (sessionStorage.getItem(seenKey)) {
+      return
+    }
+    const controller = new AbortController()
+    ForesightManager.instance.on(
+      "callbackInvoked",
+      e => {
+        if (e.hitType.kind !== "mouse") {
+          return
+        }
+        ForesightDevtools.instance.highlight("predicted where you were heading, see how")
+        sessionStorage.setItem(seenKey, "1")
+        controller.abort()
+      },
+      { signal: controller.signal }
+    )
+
+    return () => controller.abort()
+  }, [])
+
   const turnOffDebugMode = () => {
     ForesightDevtools.instance.setSettings({
       show: { controlPanel: false },

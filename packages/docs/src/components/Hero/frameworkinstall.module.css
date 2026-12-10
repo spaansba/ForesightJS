@@ -23,10 +23,12 @@
 }
 
 .tab {
-  all: unset;
   display: flex;
   align-items: center;
   padding: 0 10px;
+  border: 0;
+  background: none;
+  font: inherit;
   color: var(--site-muted);
   cursor: pointer;
   transition: color 0.15s ease;
@@ -74,13 +76,16 @@
 }
 
 .copy {
-  all: unset;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 24px;
   height: 24px;
+  padding: 0;
+  border: 0;
   border-radius: var(--site-radius);
+  background: none;
+  font: inherit;
   color: var(--site-muted);
   cursor: pointer;
   transition:

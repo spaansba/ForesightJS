@@ -14,14 +14,17 @@
 }
 
 .link {
-  all: unset;
   display: flex;
   align-items: center;
   gap: 10px;
   height: 32px;
   padding: 0 10px;
-  font-size: 0.875rem;
+  border: 0;
   border-radius: var(--site-radius);
+  background: none;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
   color: var(--site-muted);
   cursor: pointer;
   transition:
@@ -82,7 +85,7 @@
 
 .skeleton span {
   height: 12px;
-  background: var(--site-raised);
+  background: var(--site-hover);
 }
 
 .skeleton span:nth-child(2) {
@@ -97,8 +100,7 @@
   animation: pulse 0.8s ease-in-out infinite alternate;
 }
 
-.page[data-loading] :is(.meta, .title, .description) span,
-.page[data-loading] .skeleton span {
+.page[data-loading] :is(.meta, .title, .description) span {
   background: var(--site-hover);
   color: transparent;
 }

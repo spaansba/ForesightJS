@@ -35,7 +35,7 @@
   pointer-events: none;
 }
 
-@media (max-width: 1024px) {
+@media screen and (max-width: 1024px) {
   .compare {
     grid-template-columns: minmax(0, 1fr);
     gap: 40px;
