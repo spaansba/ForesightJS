@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
-import { LitElement, html, nothing, render } from "lit"
+import { LitElement, html, nothing, render, type RootPart } from "lit"
 import { ForesightManager, type ForesightCallback, type ForesightOptions } from "js.foresight"
 import { ForesightController, ForesightEventController, foresight } from "../src/index"
 
@@ -54,6 +54,24 @@ class ControllerHost extends LitElement {
 }
 customElements.define("controller-host", ControllerHost)
 
+class SwapHost extends LitElement {
+  static override properties = { second: { attribute: false } }
+  declare second: boolean
+  readonly target = new ForesightController(this, { callback: () => {} })
+
+  constructor() {
+    super()
+    this.second = false
+  }
+
+  override render() {
+    return this.second
+      ? html`<button ${this.target.attach}>second</button>`
+      : html`<a ${this.target.attach}>first</a>`
+  }
+}
+customElements.define("swap-host", SwapHost)
+
 class EventHost extends LitElement {
   registered: string[] = []
   readonly events = new ForesightEventController(this, "elementRegistered", event => {
@@ -76,7 +94,6 @@ const mount = async <T extends LitElement>(tag: string, props: Partial<T> = {}):
 
 const anchorOf = (host: LitElement) => host.shadowRoot!.querySelector("a")!
 
-// Match the core manager tests: inject a prediction hit into the real manager.
 const predict = async (node: Element) => {
   // @ts-expect-error - accessing private state to inject a deterministic hit
   const entry = manager.elementEntries.get(node)
@@ -125,6 +142,19 @@ describe("foresight directive", () => {
     host.show = false
     await host.updateComplete
     expect(manager.registeredElements.size).toBe(0)
+  })
+
+  it("waits for a disconnected part to connect before registering", () => {
+    const container = document.createElement("div")
+    document.body.append(container)
+    const part: RootPart = render(html`<a ${foresight({ callback: () => {} })}></a>`, container, {
+      isConnected: false,
+    })
+    const anchor = container.querySelector("a")!
+    expect(manager.registeredElements.has(anchor)).toBe(false)
+
+    part.setConnected(true)
+    expect(manager.registeredElements.has(anchor)).toBe(true)
   })
 
   it("throws outside an element position", () => {
@@ -176,6 +206,42 @@ describe("ForesightController", () => {
     document.body.append(host)
     await host.updateComplete
     expect(host.about.state.isRegistered).toBe(true)
+  })
+})
+
+describe("ForesightController edge cases", () => {
+  it("follows attach to a new element when the template swaps it", async () => {
+    const host = await mount<SwapHost>("swap-host")
+    const first = anchorOf(host)
+
+    host.second = true
+    await host.updateComplete
+    const second = host.shadowRoot!.querySelector("button")!
+    expect(manager.registeredElements.has(first)).toBe(false)
+    expect(manager.registeredElements.has(second)).toBe(true)
+    expect(host.target.state.isRegistered).toBe(true)
+  })
+
+  it("does not re-render a host removed before its first update completes", async () => {
+    class RemovedHost extends ControllerHost {
+      override firstUpdated() {
+        this.remove()
+      }
+    }
+    customElements.define("removed-host", RemovedHost)
+    const host = await mount<RemovedHost>("removed-host", { options: { callback: vi.fn() } })
+    await new Promise(resolve => setTimeout(resolve, 10))
+    expect(host.isConnected).toBe(false)
+    expect(host.renders).toBe(1)
+  })
+
+  it("re-arms a settled element with reactivate", async () => {
+    const host = await mount<ControllerHost>("controller-host", { options: { callback: vi.fn() } })
+    await predict(anchorOf(host))
+    expect(host.about.state.status).toBe("succeeded")
+
+    host.about.reactivate()
+    expect(host.about.state.status).toBe("idle")
   })
 })
 

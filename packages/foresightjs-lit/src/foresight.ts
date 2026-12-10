@@ -11,8 +11,8 @@ import { createForesightRegistration, type BindableForesightRegistration } from 
 import type { ForesightOptions } from "./types.js"
 
 class ForesightDirective extends AsyncDirective {
-  private handle?: BindableForesightRegistration
-  private element?: Element
+  #handle?: BindableForesightRegistration
+  #element?: Element
 
   constructor(partInfo: PartInfo) {
     super(partInfo)
@@ -27,23 +27,25 @@ class ForesightDirective extends AsyncDirective {
   }
 
   override update(part: ElementPart, [options]: DirectiveParameters<this>) {
-    if (this.handle) {
-      this.handle.setOptions(options)
+    if (this.#handle) {
+      this.#handle.setOptions(options)
     } else {
-      this.handle = createForesightRegistration(options)
-      this.element = part.element
-      this.handle.register(part.element)
+      this.#handle = createForesightRegistration(options)
+      this.#element = part.element
+      if (this.isConnected) {
+        this.#handle.register(part.element)
+      }
     }
 
     return nothing
   }
 
   protected override disconnected() {
-    this.handle?.unregister()
+    this.#handle?.unregister()
   }
 
   protected override reconnected() {
-    this.handle?.register(this.element)
+    this.#handle?.register(this.#element)
   }
 }
 

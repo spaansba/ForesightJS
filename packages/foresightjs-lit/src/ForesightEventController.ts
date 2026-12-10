@@ -18,6 +18,10 @@ export class ForesightEventController<K extends ForesightEvent> implements React
   }
 
   hostConnected(): void {
+    if (typeof document === "undefined") {
+      return
+    }
+
     this.#off = ForesightManager.instance.on(this.#eventType, this.#listener)
   }
 

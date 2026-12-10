@@ -23,7 +23,7 @@ Requires Lit 3.
 ## What's included
 
 - `foresight` -> element directive to register an element with an options object
-- `ForesightController` -> reactive controller that registers one element and re-renders the host with its state
+- `ForesightController` -> reactive controller that registers one element, re-renders the host with its state, and exposes `reactivate()`
 - `ForesightEventController` -> reactive controller that subscribes to a ForesightManager event while the host is connected
 
 Everything works inside shadow DOM. For usage and examples, see the [Lit documentation](https://foresightjs.com/docs/lit/quick-start).

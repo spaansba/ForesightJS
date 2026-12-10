@@ -17,6 +17,7 @@ export class ForesightController implements ReactiveController {
   readonly #options: ForesightOptionsInput
   #handle?: BindableForesightRegistration
   #unsubscribe?: () => void
+  #isUpdating = false
 
   /** Element directive that registers the element it is bound to. */
   readonly attach = ref(element => this.#handle?.register(element))
@@ -32,19 +33,30 @@ export class ForesightController implements ReactiveController {
     return this.#handle?.getSnapshot() ?? UNREGISTERED_SNAPSHOT
   }
 
+  /** Re-arms a settled element so its callback can fire again. */
+  reactivate(): void {
+    this.#handle?.reactivate()
+  }
+
   hostConnected(): void {
     this.#subscribe()
   }
 
   hostUpdate(): void {
-    const options = typeof this.#options === "function" ? this.#options() : this.#options
+    this.#isUpdating = true
 
-    if (this.#handle) {
-      this.#handle.setOptions(options)
-    } else {
-      this.#handle = createForesightRegistration(options)
+    if (!this.#handle) {
+      this.#handle = createForesightRegistration(
+        typeof this.#options === "function" ? this.#options() : this.#options
+      )
       this.#subscribe()
+    } else if (typeof this.#options === "function") {
+      this.#handle.setOptions(this.#options())
     }
+  }
+
+  hostUpdated(): void {
+    this.#isUpdating = false
   }
 
   hostDisconnected(): void {
@@ -54,9 +66,24 @@ export class ForesightController implements ReactiveController {
 
   #subscribe(): void {
     if (this.#handle && !this.#unsubscribe) {
-      this.#unsubscribe = this.#handle.subscribe(() => {
-        void this.#host.updateComplete.then(() => this.#host.requestUpdate())
-      })
+      this.#unsubscribe = this.#handle.subscribe(this.#onChange)
     }
+  }
+
+  readonly #onChange = () => {
+    if (!this.#isUpdating) {
+      this.#host.requestUpdate()
+
+      return
+    }
+
+    this.#host.updateComplete.then(
+      () => {
+        if (this.#unsubscribe) {
+          this.#host.requestUpdate()
+        }
+      },
+      () => {}
+    )
   }
 }

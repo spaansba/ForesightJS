@@ -5,7 +5,6 @@ import { demoState, statsRows } from "../../shared/demo"
 import { LightElement, StoreController, define } from "../base"
 import { rows } from "../ui"
 
-// A real shadow root, to check registration and prediction inside encapsulated DOM.
 class ShadowTarget extends LitElement {
   static override styles = css`
     button {

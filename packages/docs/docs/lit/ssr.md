@@ -19,7 +19,7 @@ last_updated:
 `@foresightjs/lit` is safe to import and use in components that render on the server with [Lit SSR](https://lit.dev/docs/ssr/overview/).
 
 - Importing the package and constructing a `ForesightController` or `ForesightEventController` does not touch browser globals or the manager.
-- The `foresight` directive and controllers only talk to the `ForesightManager` in the browser, when the host connects or the element renders. Lit SSR does not run element-part directive updates, so nothing registers on the server.
+- The `foresight` directive and controllers only talk to the `ForesightManager` in the browser. Lit SSR does not run element-part directive updates or `hostUpdate`, so nothing registers on the server. `ForesightEventController` also skips subscribing when there is no `document`, so it stays inert with `LitElementRenderer.renderOptions` `connectedCallback: true`.
 - After hydration, elements register as usual.
 
 Initialize the manager in a browser-only entry module, not in code that also runs on the server:

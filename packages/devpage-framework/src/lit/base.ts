@@ -1,8 +1,6 @@
 import { LitElement, type ReactiveController, type ReactiveControllerHost } from "lit"
 import type { Store } from "../shared/store"
 
-// Light DOM so the page-wide Tailwind classes apply. `display: contents` keeps
-// the custom element out of flex and grid layouts, like a framework component.
 export class LightElement extends LitElement {
   override createRenderRoot() {
     return this

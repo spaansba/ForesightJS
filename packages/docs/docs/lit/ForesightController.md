@@ -75,6 +75,20 @@ class AboutLink extends LitElement {
 }
 ```
 
+## Reactivate
+
+`reactivate()` re-arms a settled element so its callback can fire again, for example from a retry button:
+
+```ts
+html`
+  ${
+    this.#about.state.status === "failed"
+      ? html`<button @click=${() => this.#about.reactivate()}>Retry</button>`
+      : nothing
+  }
+`
+```
+
 ## Reactive state
 
 `state` holds every [state](./configuration/registration-options.md#state-fields) field. It is an immutable snapshot that is replaced on every logical change, and the host re-renders when it changes. The ones you'll reach for most:

@@ -30,7 +30,6 @@ class EventsPage extends LightElement {
     }
   }
 
-  // Event controllers are fixed to one type. Swap the controller to follow the select.
   override willUpdate() {
     const { focused } = this.#log.value
     if (focused === this.#focusedType) {
