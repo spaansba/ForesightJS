@@ -1,4 +1,4 @@
-import { css, html, LitElement } from "lit"
+import { css, html, LitElement, nothing } from "lit"
 import { customElement, state } from "lit/decorators.js"
 import { virtualize } from "@lit-labs/virtualizer/virtualize.js"
 
@@ -19,6 +19,7 @@ import type { CallbackHits } from "../../../helpers/callbackHits"
 import { ForesightDevtools } from "../../foresight-devtools"
 import "../base-tab/tab-content"
 import "../base-tab/tab-header"
+import "../base-tab/detail-pane"
 import "../dropdown/single-select-dropdown"
 import type { DropdownOption } from "../dropdown/single-select-dropdown"
 import "../element-tab/single-element"
@@ -29,77 +30,75 @@ const EMPTY_MESSAGE =
 
 @customElement("element-tab")
 export class ElementTab extends LitElement {
-  static styles = css`
-    :host {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-    }
+  static styles = [
+    css`
+      :host {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
 
-    /* The list scrolls itself: the virtualizer looks up its scroll container
+      /* The list scrolls itself: the virtualizer looks up its scroll container
        on connect, before tab-content has rendered the slot it sits in. */
-    .list {
-      height: 100%;
-      scrollbar-width: thin;
-      scrollbar-color: var(--fs-line) transparent;
-    }
+      .list {
+        height: 100%;
+        scrollbar-width: thin;
+        scrollbar-color: var(--fs-line) transparent;
+      }
 
-    /* The virtualizer positions rows absolutely, so they need an explicit width. */
-    single-element {
-      width: 100%;
-    }
+      /* The virtualizer positions rows absolutely, so they need an explicit width. */
+      single-element {
+        width: 100%;
+      }
 
-    .section-header.inactive-header {
-      margin-top: 8px;
-    }
+      .section-header {
+        all: unset;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        box-sizing: border-box;
+        height: 22px;
+        padding: 0 10px;
+        color: var(--fs-muted);
+        cursor: pointer;
+      }
 
-    .section-header {
-      all: unset;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      box-sizing: border-box;
-      height: 22px;
-      padding: 0 10px;
-      color: var(--fs-muted);
-      cursor: pointer;
-    }
+      .section-header:hover {
+        color: var(--fs-text);
+      }
 
-    .section-header:hover {
-      color: var(--fs-text);
-    }
+      .section-header:focus-visible {
+        outline: 1px dashed var(--fs-text);
+        outline-offset: -1px;
+      }
 
-    .section-header:focus-visible {
-      outline: 1px dashed var(--fs-text);
-      outline-offset: -1px;
-    }
+      .rule {
+        flex: 1;
+        border-top: 1px dashed var(--fs-line);
+      }
 
-    .rule {
-      flex: 1;
-      border-top: 1px dashed var(--fs-line);
-    }
+      .collapsed .rule {
+        border-top-style: solid;
+      }
 
-    .collapsed .rule {
-      border-top-style: solid;
-    }
+      .section-header svg {
+        width: 11px;
+        height: 11px;
+        transform: rotate(90deg);
+        transition: transform 0.12s ease;
+      }
 
-    .section-header svg {
-      width: 11px;
-      height: 11px;
-      transform: rotate(90deg);
-      transition: transform 0.12s ease;
-    }
-
-    .section-header.collapsed svg {
-      transform: none;
-    }
-  `
+      .section-header.collapsed svg {
+        transform: none;
+      }
+    `,
+  ]
 
   @state() private sortDropdown: DropdownOption[]
   @state() private sortOrder: SortElementList
   @state() private elementListItems: Map<ForesightElement, ForesightElementState> = new Map()
-  @state() private expandedElementIds: Set<string> = new Set()
+  @state() private selectedElement: ForesightElement | null = null
   @state() private activeSectionCollapsed = false
   @state() private inactiveSectionCollapsed = false
   private _abortController: AbortController | null = null
@@ -136,15 +135,8 @@ export class ElementTab extends LitElement {
     this._elementsCacheDirty = true
   }
 
-  private handleElementToggle = (elementId: string): void => {
-    const newExpandedElementIds = new Set(this.expandedElementIds)
-    if (newExpandedElementIds.has(elementId)) {
-      newExpandedElementIds.delete(elementId)
-    } else {
-      newExpandedElementIds.add(elementId)
-    }
-
-    this.expandedElementIds = newExpandedElementIds
+  private handleElementSelect = (element: ForesightElement): void => {
+    this.selectedElement = this.selectedElement === element ? null : element
   }
 
   private _generateHitsChipTitle(hitCounts: CallbackHits): string {
@@ -262,6 +254,9 @@ export class ElementTab extends LitElement {
       (e: ElementUnregisteredEvent) => {
         this._unsubscribeFromElement(e.element)
         this.elementListItems.delete(e.element)
+        if (this.selectedElement === e.element) {
+          this.selectedElement = null
+        }
         // Drop any queued update so a later debounce flush can't re-add it.
         this._pendingElementUpdates.delete(e.element)
         this._elementsCacheDirty = true
@@ -457,8 +452,8 @@ export class ElementTab extends LitElement {
         <single-element
           .element=${row.element}
           .state=${row.state}
-          .isExpanded=${this.expandedElementIds.has(row.state.id)}
-          .onToggle=${this.handleElementToggle}
+          .selected=${row.element === this.selectedElement}
+          .onSelect=${this.handleElementSelect}
         ></single-element>
       `
     }
@@ -474,6 +469,19 @@ export class ElementTab extends LitElement {
         ${CHEVRON_SVG} ${row.section}<span class="rule"></span>${row.count}
       </button>
     `
+  }
+
+  private renderDetails() {
+    const state = this.selectedElement && this.elementListItems.get(this.selectedElement)
+    if (!state) {
+      return nothing
+    }
+
+    return html`<detail-pane
+      .heading=${state.name}
+      .json=${JSON.stringify(state, null, 2)}
+      .onClose=${() => (this.selectedElement = null)}
+    ></detail-pane>`
   }
 
   render() {
@@ -505,6 +513,7 @@ export class ElementTab extends LitElement {
           })}
         </div>
       </tab-content>
+      ${this.renderDetails()}
     `
   }
 }

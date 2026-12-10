@@ -5,27 +5,19 @@ import type {
 } from "js.foresight"
 import { LitElement, html, css } from "lit"
 import { customElement, property, state } from "lit/decorators.js"
-import "../base-tab/expandable-item"
 import "./reactivate-countdown"
 import { ForesightManager } from "js.foresight"
 import { DISABLED_SVG, ENABLE_SVG, UNREGISTER_SVG } from "../../../svg/svg-icons"
-import { buttonStyles } from "../shared-styles"
+import { buttonStyles, selectableRowStyles } from "../shared-styles"
 
 @customElement("single-element")
 export class SingleElement extends LitElement {
   static styles = [
     buttonStyles,
+    selectableRowStyles,
     css`
-      :host {
-        display: block;
-      }
-
       .row {
-        display: flex;
-        align-items: center;
         gap: 8px;
-        flex: 1;
-        min-width: 0;
       }
 
       .marker {
@@ -114,8 +106,8 @@ export class SingleElement extends LitElement {
 
   @property({ attribute: false }) element!: ForesightElement
   @property({ attribute: false }) state!: ForesightElementState
-  @property() isExpanded: boolean = false
-  @property() onToggle: ((elementId: string) => void) | undefined
+  @property({ type: Boolean, reflect: true }) selected: boolean = false
+  @property({ attribute: false }) onSelect: ((element: ForesightElement) => void) | undefined
 
   @state() private currentDeviceStrategy: string = "mouse"
   private _abortController: AbortController | null = null
@@ -201,14 +193,6 @@ export class SingleElement extends LitElement {
     return labels[this.getStatus()]
   }
 
-  private formatElementDetails(): string {
-    if (!this.isExpanded) {
-      return ""
-    }
-
-    return JSON.stringify({ ...this.state, summary: this.getStatusText() }, null, 2)
-  }
-
   private handleUnregister = (e: MouseEvent) => {
     e.stopPropagation()
     ForesightManager.instance.unregister(this.element, "devtools")
@@ -223,40 +207,33 @@ export class SingleElement extends LitElement {
     const status = this.getStatus()
 
     return html`
-      <expandable-item
-        .itemId=${this.state.id}
-        .isExpanded=${this.isExpanded}
-        .onToggle=${this.onToggle}
-      >
-        <div slot="content" class="row">
-          <span class="marker ${status}" title=${this.getStatusText()}></span>
-          <span class="name ${status}">${this.state.name}</span>
-          ${this.getInactiveReasons().map(
-            reason => html`<span class="reason" title=${reason.description}>${reason.label}</span>`
-          )}
-          ${
-            this.state.isEnabled
-              ? html`<reactivate-countdown
-                  .element=${this.element}
-                  .state=${this.state}
-                ></reactivate-countdown>`
-              : ""
-          }
-          <span class="actions">
-            <button
-              class="btn"
-              @click="${this.handleToggleEnabled}"
-              title="${this.state.isEnabled ? "Disable" : "Enable"}"
-            >
-              ${this.state.isEnabled ? DISABLED_SVG : ENABLE_SVG}
-            </button>
-            <button class="btn danger" @click="${this.handleUnregister}" title="Unregister">
-              ${UNREGISTER_SVG}
-            </button>
-          </span>
-        </div>
-        <div slot="details">${this.formatElementDetails()}</div>
-      </expandable-item>
+      <div class="row" @click=${() => this.onSelect?.(this.element)}>
+        <span class="marker ${status}" title=${this.getStatusText()}></span>
+        <span class="name ${status}">${this.state.name}</span>
+        ${this.getInactiveReasons().map(
+          reason => html`<span class="reason" title=${reason.description}>${reason.label}</span>`
+        )}
+        ${
+          this.state.isEnabled
+            ? html`<reactivate-countdown
+                .element=${this.element}
+                .state=${this.state}
+              ></reactivate-countdown>`
+            : ""
+        }
+        <span class="actions">
+          <button
+            class="btn"
+            @click="${this.handleToggleEnabled}"
+            title="${this.state.isEnabled ? "Disable" : "Enable"}"
+          >
+            ${this.state.isEnabled ? DISABLED_SVG : ENABLE_SVG}
+          </button>
+          <button class="btn danger" @click="${this.handleUnregister}" title="Unregister">
+            ${UNREGISTER_SVG}
+          </button>
+        </span>
+      </div>
     `
   }
 }

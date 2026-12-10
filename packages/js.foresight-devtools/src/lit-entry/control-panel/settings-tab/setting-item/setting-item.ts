@@ -25,7 +25,8 @@ export class SettingItem extends LitElement {
       .label {
         color: var(--fs-text);
         white-space: nowrap;
-        cursor: default;
+        font-family: var(--fs-mono);
+        font-size: 11px;
       }
 
       .controls {
