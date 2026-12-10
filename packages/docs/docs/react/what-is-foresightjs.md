@@ -16,10 +16,10 @@ import Introduction from "../\_partials/\_introduction.mdx"
 
 # Introduction
 
-<Introduction />
+<Introduction strategiesUrl="/docs/react/prediction-strategies" />
 
 ## Next steps
 
 In React you use ForesightJS through `@foresightjs/react`. Hooks and a component register your elements and expose their prediction state.
 
-Head to the [Quick start](./quick-start.md) to install it and register your first element. To learn what triggers your callbacks and how to tune them, read [Prediction strategies](./prediction-strategies.md).
+Head to the [Quick start](./quick-start.md) to install it and register your first element.

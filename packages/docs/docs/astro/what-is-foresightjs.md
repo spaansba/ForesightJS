@@ -16,10 +16,10 @@ import Introduction from "../\_partials/\_introduction.mdx"
 
 # Introduction
 
-<Introduction />
+<Introduction strategiesUrl="/docs/astro/prediction-strategies" />
 
 ## Next steps
 
 In Astro you use ForesightJS through the `@foresightjs/astro` integration. It plugs into Astro's [built-in prefetch](https://docs.astro.build/en/guides/prefetch/) as an extra strategy: links are prefetched the moment intent is predicted instead of on hover or viewport entry.
 
-Head to the [Quick start](./quick-start.md) to install it and register your first element. To learn what triggers your callbacks and how to tune them, read [Prediction strategies](./prediction-strategies.md).
+Head to the [Quick start](./quick-start.md) to install it and register your first element.

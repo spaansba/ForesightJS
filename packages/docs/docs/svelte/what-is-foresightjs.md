@@ -17,10 +17,10 @@ import Introduction from "../\_partials/\_introduction.mdx"
 
 # Introduction
 
-<Introduction />
+<Introduction strategiesUrl="/docs/svelte/prediction-strategies" />
 
 ## Next steps
 
 In Svelte you use ForesightJS through `@foresightjs/svelte`. The `foresight` attachment registers your elements, and `useForesight` exposes their prediction state.
 
-Head to the [Quick start](./quick-start.md) to install it and register your first element. To learn what triggers your callbacks and how to tune them, read [Prediction strategies](./prediction-strategies.md).
+Head to the [Quick start](./quick-start.md) to install it and register your first element.

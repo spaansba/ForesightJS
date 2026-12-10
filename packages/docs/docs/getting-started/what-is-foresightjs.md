@@ -18,10 +18,10 @@ import Introduction from "../\_partials/\_introduction.mdx"
 
 # Introduction
 
-<Introduction />
+<Introduction strategiesUrl="/docs/getting-started/prediction-strategies" />
 
 ## Next steps
 
 ForesightJS has official packages for [React](../react/what-is-foresightjs.md), [Vue](../vue/what-is-foresightjs.md), [Angular](../angular/what-is-foresightjs.md), [Astro](../astro/what-is-foresightjs.md) and [Svelte](../svelte/what-is-foresightjs.md). Switch with the dropdown at the top of the sidebar. These pages cover `js.foresight` itself, for other frameworks or when you want full control.
 
-Head to the [Quick start](./quick-start.md) to install it and register your first element. To learn what triggers your callbacks and how to tune them, read [Prediction strategies](./prediction-strategies.md).
+Head to the [Quick start](./quick-start.md) to install it and register your first element.

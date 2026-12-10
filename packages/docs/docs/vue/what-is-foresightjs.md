@@ -17,10 +17,10 @@ import Introduction from "../\_partials/\_introduction.mdx"
 
 # Introduction
 
-<Introduction />
+<Introduction strategiesUrl="/docs/vue/prediction-strategies" />
 
 ## Next steps
 
 In Vue you use ForesightJS through `@foresightjs/vue`. The `v-foresight` directive registers your elements, and composables expose their prediction state.
 
-Head to the [Quick start](./quick-start.md) to install it and register your first element. To learn what triggers your callbacks and how to tune them, read [Prediction strategies](./prediction-strategies.md).
+Head to the [Quick start](./quick-start.md) to install it and register your first element.

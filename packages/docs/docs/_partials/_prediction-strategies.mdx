@@ -1,7 +1,5 @@
 ForesightJS watches how a user moves through your page and calls an element's `callback` just before they reach it. It does this with a separate predictor for each way people navigate. All of them run at the same time, and whichever one predicts an element first triggers it.
 
-Each section below explains what a predictor does, when it fires and which settings tune it. Open **How it works** for the algorithms behind each one.
-
 ## Mouse prediction {#mouse-prediction}
 
 Predicts where the cursor is heading from its current speed and direction.
@@ -23,7 +21,7 @@ It then extrapolates along that velocity for `trajectoryPredictionTime`. The ext
 
 The segment from the current to the predicted position is tested against each element's rectangle, expanded by its `hitSlop`, with the Liang-Barsky line-clipping algorithm. The segment is clipped against the rectangle's four edges, and it intersects when the entry parameter is less than or equal to the exit parameter.
 
-Element rectangles come from [position tracking](#architecture), so no layout is forced on each cursor move.
+Element rectangles come from [element position tracking](#architecture), so no layout is forced on each cursor move.
 
 </details>
 
@@ -69,7 +67,7 @@ Animations and layout shifts move elements the same way scrolling does, so they 
 <details>
 <summary>How it works</summary>
 
-Scroll prediction reuses the per-frame position batches from position tracking (see [Architecture](#architecture)). The delta between an element's previous and new bounding rectangle gives the scroll direction, computed once per frame.
+Scroll prediction reuses the per-frame position batches from element position tracking (see [Architecture](#architecture)). The delta between an element's previous and new bounding rectangle gives the scroll direction, computed once per frame.
 
 From the cursor it casts a segment `scrollMargin` pixels long in that direction and runs the same Liang-Barsky test as mouse prediction against each element's rectangle.
 
@@ -121,15 +119,17 @@ You don't need any of this to use ForesightJS. It's here for contributors and th
 </details>
 
 <details>
-<summary>Position tracking</summary>
+<summary>Element position tracking</summary>
 
 Predictions need each element's current bounding rectangle. Calling `getBoundingClientRect()` on every update forces layout, so ForesightJS lets observers report changes instead:
 
-- **`MutationObserver`** detects when registered elements are detached from or reattached to the DOM. Detached elements are parked (kept registered but inactive) and resumed on reattach, which keeps prediction working across re-renders and re-parenting.
+- **`MutationObserver`** detects when registered elements are detached from or reattached to the DOM. Detached elements are parked: they stay registered but inactive, with [`isParked`](../configuration/registration-options.md#state-fields) set to `true`, and resume when reattached. This keeps prediction working across re-renders and re-parenting.
 - **A built-in position observer**, inspired by [Shopify's position-observer](https://github.com/Shopify/position-observer), tracks position changes asynchronously without polling. It layers several observers:
   1. An `IntersectionObserver` with `threshold: [0, 1]` tracks which elements are in the viewport
   2. A `ResizeObserver` tracks size changes of visible elements
   3. Per-element `IntersectionObserver`s with a `rootMargin` fitted to the element's bounds detect layout shifts and CSS transforms while the page is idle
   4. During scrolling, a passive `scroll` listener pauses the per-element observers and measures all visible elements through one shared `IntersectionObserver`, batching updates into a single callback per frame
+
+Only active elements are observed. Elements that are parked, disabled, already fired or blocked by a slow connection are unobserved, and when no element is active, ForesightJS stops observing altogether.
 
 </details>

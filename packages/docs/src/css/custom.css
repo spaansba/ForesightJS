@@ -75,8 +75,8 @@
   --ifm-alert-border-color: var(--ifm-color-emphasis-300);
   --ifm-alert-border-width: 1px;
   --ifm-alert-border-left-width: 1px;
-  --ifm-alert-padding-vertical: 0.75rem;
-  --ifm-alert-padding-horizontal: 1rem;
+  --ifm-alert-padding-vertical: 0;
+  --ifm-alert-padding-horizontal: 0;
   --docusaurus-details-decoration-color: var(--ifm-color-emphasis-600);
   --docusaurus-details-summary-arrow-size: 0.3rem;
   border-radius: var(--site-radius);
@@ -84,6 +84,7 @@
 }
 
 .markdown details.alert > summary {
+  padding: 0.75rem 1rem 0.75rem 2rem;
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--ifm-color-emphasis-700);
@@ -95,10 +96,13 @@
 }
 
 .markdown details.alert > summary::before {
-  top: 0.4rem;
+  top: calc(50% - var(--docusaurus-details-summary-arrow-size));
+  left: 1rem;
 }
 
 .markdown details.alert > div > div {
+  margin: 0 1rem;
+  padding: 0.75rem 0;
   border-top-color: var(--ifm-color-emphasis-200);
 }
 

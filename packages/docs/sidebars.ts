@@ -16,8 +16,8 @@ const sidebars: SidebarsConfig = {
       label: "Getting Started",
       items: [
         "getting-started/what-is-foresightjs",
-        "getting-started/quick-start",
         "getting-started/prediction-strategies",
+        "getting-started/quick-start",
       ],
     },
     {
@@ -40,7 +40,7 @@ const sidebars: SidebarsConfig = {
     {
       type: "category",
       label: "Getting Started",
-      items: ["react/what-is-foresightjs", "react/quick-start", "react/prediction-strategies"],
+      items: ["react/what-is-foresightjs", "react/prediction-strategies", "react/quick-start"],
     },
     {
       type: "category",
@@ -71,7 +71,7 @@ const sidebars: SidebarsConfig = {
     {
       type: "category",
       label: "Getting Started",
-      items: ["vue/what-is-foresightjs", "vue/quick-start", "vue/prediction-strategies"],
+      items: ["vue/what-is-foresightjs", "vue/prediction-strategies", "vue/quick-start"],
     },
     {
       type: "category",
@@ -102,7 +102,7 @@ const sidebars: SidebarsConfig = {
     {
       type: "category",
       label: "Getting Started",
-      items: ["svelte/what-is-foresightjs", "svelte/quick-start", "svelte/prediction-strategies"],
+      items: ["svelte/what-is-foresightjs", "svelte/prediction-strategies", "svelte/quick-start"],
     },
     {
       type: "category",
@@ -134,8 +134,8 @@ const sidebars: SidebarsConfig = {
       label: "Getting Started",
       items: [
         "angular/what-is-foresightjs",
-        "angular/quick-start",
         "angular/prediction-strategies",
+        "angular/quick-start",
       ],
     },
     {
@@ -170,7 +170,7 @@ const sidebars: SidebarsConfig = {
     {
       type: "category",
       label: "Getting Started",
-      items: ["astro/what-is-foresightjs", "astro/quick-start", "astro/prediction-strategies"],
+      items: ["astro/what-is-foresightjs", "astro/prediction-strategies", "astro/quick-start"],
     },
     {
       type: "category",

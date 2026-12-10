@@ -1,3 +1,4 @@
+import Link from "@docusaurus/Link"
 import sizes from "@site/src/bundle-size.json"
 
 ForesightJS predicts which element a user is about to interact with and calls your prefetch logic before they get there. It starts earlier than hover prefetching, loads less than viewport prefetching, and works for keyboard and touch users too. It works out of the box without configuration and weighs **{`~${sizes.gzip} KB`}** gzipped.
@@ -8,7 +9,7 @@ Prefetching comes down to three questions:
 - **How** to load and cache it
 - **When** to start
 
-ForesightJS answers **when**. You answer **what** and **how** in the `callback` you give each registered element.
+ForesightJS answers **when**, using <Link to={props.strategiesUrl}>prediction strategies</Link> for mouse, keyboard, scroll and touch input. You answer **what** and **how** in the `callback` you give each registered element.
 
 ## Why ForesightJS
 
