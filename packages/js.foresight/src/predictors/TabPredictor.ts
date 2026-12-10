@@ -4,27 +4,40 @@ import type { PredictorContext } from "./types"
 
 export const startTabPredictor = (ctx: PredictorContext, signal: AbortSignal) => {
   let lastKeyDown: KeyboardEvent | null = null
-  let tabbableElementsCache: FocusableElement[] = []
-  let lastFocusedIndex: number | null = null
+  // tabbable uses element.getBoundingClientRect under the hood, to avoid a lot of computations we cache its values
+  let cache: { elements: FocusableElement[]; focusedIndex: number } | null = null
 
-  const predict = (target: HTMLElement, isReversed: boolean): void => {
-    // tabbable uses element.getBoundingClientRect under the hood, to avoid a lot of computations we cache its values
-    if (!tabbableElementsCache.length || lastFocusedIndex === -1) {
-      tabbableElementsCache = tabbable(document.documentElement)
+  const locate = (target: HTMLElement, isReversed: boolean) => {
+    if (cache) {
+      const focusedIndex = getFocusedElementIndex(
+        isReversed,
+        cache.focusedIndex,
+        cache.elements,
+        target
+      )
+      if (focusedIndex !== -1) {
+        return { elements: cache.elements, focusedIndex }
+      }
     }
 
-    const currentIndex = getFocusedElementIndex(
-      isReversed,
-      lastFocusedIndex,
-      tabbableElementsCache,
-      target
-    )
-    lastFocusedIndex = currentIndex
+    const elements = tabbable(document.documentElement)
+    const focusedIndex = elements.indexOf(target)
+
+    return focusedIndex === -1 ? null : { elements, focusedIndex }
+  }
+
+  const predict = (target: HTMLElement, isReversed: boolean): void => {
+    cache = locate(target, isReversed)
+    if (!cache) {
+      return
+    }
+
+    const { elements, focusedIndex } = cache
 
     const subType = isReversed ? "reverse" : "forwards"
 
     for (let i = 0; i <= ctx.settings.tabOffset; i++) {
-      const element = tabbableElementsCache[isReversed ? currentIndex - i : currentIndex + i]
+      const element = elements[isReversed ? focusedIndex - i : focusedIndex + i]
 
       if (!(element instanceof Element)) {
         continue
@@ -71,8 +84,7 @@ export const startTabPredictor = (ctx: PredictorContext, signal: AbortSignal) =>
   return {
     predict,
     invalidateCache: () => {
-      tabbableElementsCache = []
-      lastFocusedIndex = null
+      cache = null
     },
   }
 }

@@ -87,11 +87,6 @@ describe("getFocusedElementIndex", () => {
   })
 
   describe("edge cases", () => {
-    it("should use linear search when lastFocusedIndex is null", () => {
-      const result = getFocusedElementIndex(false, null, tabbableElements, element2)
-      expect(result).toBe(2)
-    })
-
     it("should return -1 when element is not in the cache", () => {
       const outsideElement = document.createElement("div")
       const result = getFocusedElementIndex(false, 1, tabbableElements, outsideElement)
@@ -100,14 +95,8 @@ describe("getFocusedElementIndex", () => {
 
     it("should handle empty tabbable elements array", () => {
       const emptyArray: FocusableElement[] = []
-      const result = getFocusedElementIndex(false, null, emptyArray, element0)
+      const result = getFocusedElementIndex(false, 0, emptyArray, element0)
       expect(result).toBe(-1)
-    })
-
-    it("should handle single element array", () => {
-      const singleElementArray = [element0] as FocusableElement[]
-      const result = getFocusedElementIndex(false, null, singleElementArray, element0)
-      expect(result).toBe(0)
     })
 
     it("should handle single element array with prediction", () => {
@@ -176,7 +165,7 @@ describe("getFocusedElementIndex", () => {
   describe("real-world scenarios", () => {
     it("should handle typical tab navigation flow", () => {
       // Simulate a user tabbing through elements sequentially
-      let lastIndex: number | null = null
+      let lastIndex = 0
 
       // User tabs to first element
       lastIndex = getFocusedElementIndex(false, lastIndex, tabbableElements, element0)
