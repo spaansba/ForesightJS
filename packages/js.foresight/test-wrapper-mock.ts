@@ -39,7 +39,11 @@ beforeEach(() => {
 export const mockForesight = (actual: typeof import("js.foresight")) => {
   // Stable registered snapshot: useSyncExternalStore requires getSnapshot to
   // return a cached value between store updates.
-  const registeredSnapshot = { ...actual.createUnregisteredSnapshot(), isRegistered: true }
+  const registeredSnapshot = {
+    ...actual.createUnregisteredSnapshot(),
+    lifecycle: "attached" as const,
+    isRegistered: true,
+  }
 
   const register = (opts: ForesightRegisterOptions) => {
     registerSpy(opts)

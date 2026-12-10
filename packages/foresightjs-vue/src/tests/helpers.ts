@@ -7,6 +7,7 @@ import { mockState } from "./setup"
 export const emitSnapshot = async (partial: Partial<ForesightElementState>) => {
   mockState.currentSnapshot = {
     ...createUnregisteredSnapshot(),
+    lifecycle: "attached",
     isRegistered: true,
     ...partial,
   }

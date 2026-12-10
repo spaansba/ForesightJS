@@ -17,6 +17,7 @@ import {
   deriveState,
   isScannable,
   isSettled,
+  lifecycleOf,
   reactivateDelay,
   type ElementPatch,
 } from "../helpers/elementState"
@@ -572,8 +573,7 @@ export class ForesightManager {
     }
 
     const finalState = this.updateElementState(entry, {
-      isRegistered: false,
-      isParked: false,
+      lifecycle: "unregistered",
       status: "idle",
     })
 
@@ -785,7 +785,7 @@ export class ForesightManager {
     }
 
     for (const entry of this.elementEntries.values()) {
-      this.updateElementState(entry, { isParked: !entry.element.isConnected })
+      this.updateElementState(entry, { lifecycle: lifecycleOf(entry.element) })
     }
   }
 

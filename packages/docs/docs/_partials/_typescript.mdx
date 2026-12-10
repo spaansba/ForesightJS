@@ -45,9 +45,9 @@ type ForesightElementState = {
   meta: ForesightMeta
   hitSlop: Exclude<HitSlop, number>
   isIntersectingWithViewport: boolean
+  lifecycle: "unregistered" | "attached" | "parked"
   isRegistered: boolean
   isActive: boolean
-  isParked: boolean
   isEnabled: boolean
   status: "idle" | "running" | "succeeded" | "failed"
   hitCount: number
