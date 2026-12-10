@@ -176,6 +176,7 @@ describe("useForesight", () => {
 
     mockState.currentSnapshot = {
       ...createUnregisteredSnapshot(),
+      lifecycle: "attached",
       isRegistered: true,
       status: "succeeded",
     }

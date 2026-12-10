@@ -70,20 +70,18 @@ export type ForesightElementState = {
   hitSlop: Exclude<HitSlop, number>
   /** Time in ms after which a finished element goes back to `idle` (Infinity = never). */
   reactivateAfter: number
-  /** Whether the element is tracked by the manager. Stays `true` from registration
-   * until it is unregistered. Detaching it from the DOM parks it instead (see `isParked`). */
+  /** Where the element is in its registration lifecycle, see {@link ElementLifecycle}. */
+  lifecycle: ElementLifecycle
+  /** Whether the element is tracked by the manager: `lifecycle` is not `unregistered`. */
   isRegistered: boolean
   /** Whether prediction is enabled for this element (the `enabled` option). */
   isEnabled: boolean
-  /** Whether the element is detached from the DOM. It stays registered and resumes
-   * automatically when it reconnects. */
-  isParked: boolean
   /** Whether the element is currently intersecting the viewport. */
   isIntersectingWithViewport: boolean
   /** Where the element is in its prediction lifecycle, see {@link ElementStatus}. */
   status: ElementStatus
   /** Whether a prediction hit fires the callback right now: `status` is `idle`, the
-   * element is registered, enabled and not parked, and the connection is not limited
+   * element is `attached` and enabled, and the connection is not limited
    * (see {@link ForesightManagerData.isLimitedConnection}). */
   isActive: boolean
   /** Number of times the callback has fired for this element. */
@@ -93,6 +91,14 @@ export type ForesightElementState = {
   /** Error message of the most recent completed callback run, `null` when it succeeded. */
   error: string | null
 }
+
+/**
+ * Registration lifecycle of an element.
+ * - `unregistered`: not tracked by the manager
+ * - `attached`: registered and in the DOM
+ * - `parked`: registered but detached from the DOM. Resumes automatically when it reconnects
+ */
+export type ElementLifecycle = "unregistered" | "attached" | "parked"
 
 /**
  * Prediction lifecycle of a registered element.

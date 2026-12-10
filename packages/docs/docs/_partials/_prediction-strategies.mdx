@@ -123,7 +123,7 @@ You don't need any of this to use ForesightJS. It's here for contributors and th
 
 Predictions need each element's current bounding rectangle. Calling `getBoundingClientRect()` on every update forces layout, so ForesightJS lets observers report changes instead. This happens in two steps.
 
-**1. Deciding which elements to track.** While any element is registered, a `MutationObserver` watches the DOM. When a registered element is detached it is parked: it stays registered but inactive, with [`isParked`](../configuration/registration-options.md#state-fields) set to `true`, and resumes when reattached. This keeps prediction working across re-renders and re-parenting.
+**1. Deciding which elements to track.** While any element is registered, a `MutationObserver` watches the DOM. When a registered element is detached it is parked: it stays registered but inactive, with [`lifecycle`](../configuration/registration-options.md#state-fields) set to `"parked"`, and resumes when reattached. This keeps prediction working across re-renders and re-parenting.
 
 Only active elements are tracked. Elements that are parked, disabled, already fired or blocked by a [slow connection](../configuration/global-settings.md#minimumconnectiontype) are skipped, and when no element is active, ForesightJS stops tracking altogether.
 

@@ -8,6 +8,7 @@ export type {
   ForesightElement,
   ForesightElementState,
   ElementBounds,
+  ElementLifecycle,
   ElementStatus,
   ForesightRegistration,
   BindableForesightRegistration,

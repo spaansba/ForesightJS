@@ -321,7 +321,7 @@ export class ElementTab extends LitElement {
     // membership, isActive and isIntersectingWithViewport.
     for (const [element, state] of this._pendingElementUpdates) {
       const previous = this.elementListItems.get(element)
-      if (previous?.isParked !== state.isParked) {
+      if (previous?.lifecycle !== state.lifecycle) {
         this._documentOrder = null
       }
 

@@ -142,7 +142,7 @@ export class SingleElement extends LitElement {
   }
 
   private getInactiveReasons(): { label: string; description: string }[] {
-    const { isEnabled, isParked, status } = this.state
+    const { isEnabled, lifecycle, status } = this.state
     const reasons: { label: string; description: string }[] = []
 
     if (!isEnabled) {
@@ -152,7 +152,7 @@ export class SingleElement extends LitElement {
       })
     }
 
-    if (isParked) {
+    if (lifecycle === "parked") {
       reasons.push({
         label: "parked",
         description: "Detached from the DOM. Stays registered and wakes up when it reconnects",

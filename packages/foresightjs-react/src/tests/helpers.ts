@@ -8,6 +8,7 @@ export const emitSnapshot = async (partial: Partial<ForesightElementState>) => {
   await act(async () => {
     mockState.currentSnapshot = {
       ...createUnregisteredSnapshot(),
+      lifecycle: "attached",
       isRegistered: true,
       ...partial,
     }
