@@ -226,9 +226,9 @@ ForesightManager.instance.register({
 
 ForesightJS 根据设备类型采用不同的预测策略：
 
-**桌面端/键盘用户**：鼠标轨迹预测、键盘导航跟踪，以及基于滚动的预取。[了解更多](https://foresightjs.com/docs/getting-started/what-is-foresightjs#keyboardmouse-users)
+**桌面端/键盘用户**：[鼠标轨迹预测](https://foresightjs.com/docs/getting-started/prediction-strategies#mouse-prediction)、[键盘导航跟踪](https://foresightjs.com/docs/getting-started/prediction-strategies#keyboard-prediction)，以及[基于滚动的预取](https://foresightjs.com/docs/getting-started/prediction-strategies#scroll-prediction)。
 
-**移动设备**：视口进入检测和触摸开始事件（可通过 [`touchDeviceStrategy`](https://foresightjs.com/docs/configuration/global-settings#touchdevicestrategy) 配置）。[了解更多](https://foresightjs.com/docs/getting-started/what-is-foresightjs#touch-devices)
+**移动设备**：视口进入检测和触摸开始事件（可通过 [`touchDeviceStrategy`](https://foresightjs.com/docs/configuration/global-settings#touchdevicestrategy) 配置）。[了解更多](https://foresightjs.com/docs/getting-started/prediction-strategies#touch-device-users)
 
 ## 配置
 

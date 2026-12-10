@@ -226,9 +226,9 @@ Using another framework (Qwik, etc.)? See [Other Frameworks](https://foresightjs
 
 ForesightJS uses different prediction strategies depending on the device type:
 
-**Desktop/Keyboard Users**: Mouse trajectory prediction, keyboard navigation tracking, and scroll-based prefetching. [Read more](https://foresightjs.com/docs/getting-started/what-is-foresightjs#keyboardmouse-users)
+**Desktop/Keyboard Users**: [Mouse trajectory prediction](https://foresightjs.com/docs/getting-started/prediction-strategies#mouse-prediction), [keyboard navigation tracking](https://foresightjs.com/docs/getting-started/prediction-strategies#keyboard-prediction), and [scroll-based prefetching](https://foresightjs.com/docs/getting-started/prediction-strategies#scroll-prediction).
 
-**Mobile Devices**: Viewport enter detection and touch start events (configurable via [`touchDeviceStrategy`](https://foresightjs.com/docs/configuration/global-settings#touchdevicestrategy)). [Read more](https://foresightjs.com/docs/getting-started/what-is-foresightjs#touch-devices)
+**Mobile Devices**: Viewport enter detection and touch start events (configurable via [`touchDeviceStrategy`](https://foresightjs.com/docs/configuration/global-settings#touchdevicestrategy)). [Read more](https://foresightjs.com/docs/getting-started/prediction-strategies#touch-device-users)
 
 ## Configuration
 
