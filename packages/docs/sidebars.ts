@@ -158,6 +158,36 @@ const sidebars: SidebarsConfig = {
     },
     "solid/ai-context",
   ],
+  litSidebar: [
+    {
+      type: "category",
+      label: "Getting Started",
+      items: ["lit/what-is-foresightjs", "lit/prediction-strategies", "lit/quick-start"],
+    },
+    {
+      type: "category",
+      label: "API",
+      items: ["lit/foresight", "lit/ForesightController", "lit/ForesightEventController"],
+    },
+    {
+      type: "category",
+      label: "Guides",
+      items: ["lit/ssr"],
+    },
+    {
+      type: "category",
+      label: "Configuration",
+      items: ["lit/configuration/global-settings", "lit/configuration/registration-options"],
+    },
+    "lit/typescript",
+    "lit/events",
+    {
+      type: "category",
+      label: "Debugging",
+      items: ["lit/devtools", "lit/static-properties"],
+    },
+    "lit/ai-context",
+  ],
   angularSidebar: [
     {
       type: "category",

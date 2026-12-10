@@ -16,6 +16,7 @@ export default defineConfig({
       "packages/foresightjs-angular",
       "packages/foresightjs-svelte",
       "packages/foresightjs-solid",
+      "packages/foresightjs-lit",
     ],
   },
   lint: {

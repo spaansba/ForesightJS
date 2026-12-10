@@ -22,6 +22,6 @@ import Introduction from "../\_partials/\_introduction.mdx"
 
 ## Next steps
 
-ForesightJS has official packages for [React](../react/what-is-foresightjs.md), [Vue](../vue/what-is-foresightjs.md), [Angular](../angular/what-is-foresightjs.md), [Astro](../astro/what-is-foresightjs.md), [Svelte](../svelte/what-is-foresightjs.md) and [Solid](../solid/what-is-foresightjs.md). Switch with the dropdown at the top of the sidebar. These pages cover `js.foresight` itself, for other frameworks or when you want full control.
+ForesightJS has official packages for [React](../react/what-is-foresightjs.md), [Vue](../vue/what-is-foresightjs.md), [Angular](../angular/what-is-foresightjs.md), [Astro](../astro/what-is-foresightjs.md), [Svelte](../svelte/what-is-foresightjs.md), [Solid](../solid/what-is-foresightjs.md) and [Lit](../lit/what-is-foresightjs.md). Switch with the dropdown at the top of the sidebar. These pages cover `js.foresight` itself, for other frameworks or when you want full control.
 
 Head to the [Quick start](./quick-start.md) to install it and register your first element.
