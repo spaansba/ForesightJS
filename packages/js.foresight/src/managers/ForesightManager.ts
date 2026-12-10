@@ -113,12 +113,13 @@ export class ForesightManager {
   private activeCount = 0
   private isLimitedConnection = false
 
-  private predictor: Predictor | null = null
+  private prediction: {
+    predictor: Predictor | null
+    rafId: number | null
+    pending: PointerEvent | null
+  } | null = null
   private predictorContext: PredictorContext
 
-  private isPredicting = false
-  private pendingPointerEvent: PointerEvent | null = null
-  private rafId: number | null = null
   private domObserver: MutationObserver | null = null
   private currentDeviceStrategy: CurrentDeviceStrategy = userUsesTouchDevice() ? "touch" : "mouse"
 
@@ -506,14 +507,14 @@ export class ForesightManager {
 
     if (next.isActive) {
       this.activeCount++
-      if (this.isPredicting) {
-        this.predictor?.observe(entry.element)
+      if (this.prediction) {
+        this.prediction.predictor?.observe(entry.element)
       } else {
         this.startPrediction()
       }
     } else {
       this.activeCount--
-      this.predictor?.unobserve(entry.element)
+      this.prediction?.predictor?.unobserve(entry.element)
       if (this.activeCount === 0) {
         this.stopPrediction()
       }
@@ -664,22 +665,27 @@ export class ForesightManager {
     }
   }
 
-  private restartPredictor(): void {
-    this.predictor?.stop()
-    this.predictor = startPredictor(this.currentDeviceStrategy, this.predictorContext)
-    if (!this.predictor) {
+  private restartPredictor(prediction: NonNullable<typeof this.prediction>): void {
+    prediction.predictor?.stop()
+    const predictor = startPredictor(this.currentDeviceStrategy, this.predictorContext)
+    prediction.predictor = predictor
+    if (!predictor) {
       return
     }
 
     for (const [element, entry] of this.elementEntries) {
       if (entry.state.isActive) {
-        this.predictor.observe(element)
+        predictor.observe(element)
       }
     }
   }
 
   private handlePointerMove = (e: PointerEvent): void => {
-    this.pendingPointerEvent = e
+    const prediction = this.prediction
+    if (!prediction) {
+      return
+    }
+    prediction.pending = e
 
     if (e.pointerType && e.pointerType !== this.currentDeviceStrategy) {
       const prevStrategy = this.currentDeviceStrategy
@@ -694,49 +700,46 @@ export class ForesightManager {
       this.currentDeviceStrategy = nextStrategy
       this.snapshot = null
       if ((prevStrategy === "touch") !== (nextStrategy === "touch")) {
-        this.restartPredictor()
+        this.restartPredictor(prediction)
       }
     }
 
-    if (this.rafId || !this.predictor?.onPointerMove) {
+    if (prediction.rafId !== null || !prediction.predictor?.onPointerMove) {
       return
     }
 
-    this.rafId = requestAnimationFrame(() => {
-      this.rafId = null
-
-      if (this.pendingPointerEvent) {
-        this.predictor?.onPointerMove?.(this.pendingPointerEvent)
+    prediction.rafId = requestAnimationFrame(() => {
+      const { pending } = prediction
+      prediction.rafId = null
+      prediction.pending = null
+      if (pending) {
+        prediction.predictor?.onPointerMove?.(pending)
       }
     })
   }
 
   private startPrediction(): void {
-    if (this.isPredicting || typeof document === "undefined") {
+    if (this.prediction || typeof document === "undefined") {
       return
     }
 
-    this.isPredicting = true
-    this.restartPredictor()
+    this.prediction = { predictor: null, rafId: null, pending: null }
+    this.restartPredictor(this.prediction)
     document.addEventListener("pointermove", this.handlePointerMove, { passive: true })
   }
 
   private stopPrediction(): void {
-    if (!this.isPredicting) {
+    const prediction = this.prediction
+    if (!prediction) {
       return
     }
 
-    this.isPredicting = false
+    this.prediction = null
     document.removeEventListener("pointermove", this.handlePointerMove)
-    this.predictor?.stop()
-    this.predictor = null
-
-    if (this.rafId) {
-      cancelAnimationFrame(this.rafId)
-      this.rafId = null
+    prediction.predictor?.stop()
+    if (prediction.rafId !== null) {
+      cancelAnimationFrame(prediction.rafId)
     }
-
-    this.pendingPointerEvent = null
   }
 
   private startDomObserver(): void {
@@ -771,7 +774,7 @@ export class ForesightManager {
       return
     }
 
-    this.predictor?.invalidateTabCache?.()
+    this.prediction?.predictor?.invalidateTabCache?.()
 
     if (
       !mutationsList.some(
@@ -800,8 +803,8 @@ export class ForesightManager {
     for (const change of changedSettings) {
       switch (change.setting) {
         case "touchDeviceStrategy":
-          if (this.isPredicting && this.currentDeviceStrategy === "touch") {
-            this.restartPredictor()
+          if (this.prediction && this.currentDeviceStrategy === "touch") {
+            this.restartPredictor(this.prediction)
           }
           break
         case "defaultHitSlop":
