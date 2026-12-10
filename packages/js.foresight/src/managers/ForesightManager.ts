@@ -324,7 +324,10 @@ export class ForesightManager {
         originalRect: rect,
         expandedRect: getExpandedRect(rect, entry.state.hitSlop),
       })
-      this.updateElementState(entry, { isIntersectingWithViewport: initialViewportState(rect) })
+      this.updateElementState(entry, {
+        isIntersectingWithViewport: initialViewportState(rect),
+        lifecycle: lifecycleOf(entry.element),
+      })
     }
   }
 
