@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
-import { StrictMode, useLayoutEffect, useRef } from "react"
-import { render } from "@testing-library/react"
+import { forwardRef, StrictMode, useLayoutEffect, useRef } from "react"
+import { act, render } from "@testing-library/react"
 import { ForesightManager } from "js.foresight"
 import { Foresight, useForesight } from "./index"
 
@@ -176,6 +176,18 @@ describe("against the real ForesightManager", () => {
     expect(element.textContent).toBe("cta")
 
     unmount()
+    expect(registeredElements.has(element)).toBe(false)
+  })
+
+  it("Foresight `as` unregisters when the component drops its node", async () => {
+    const Toggle = forwardRef<HTMLButtonElement, { show: boolean }>(({ show }, ref) =>
+      show ? <button ref={ref} /> : null
+    )
+    const { container, rerender } = render(<Foresight as={Toggle} show callback={() => {}} />)
+    const element = container.querySelector("button")!
+    expect(registeredElements.has(element)).toBe(true)
+
+    await act(async () => rerender(<Foresight as={Toggle} show={false} callback={() => {}} />))
     expect(registeredElements.has(element)).toBe(false)
   })
 })

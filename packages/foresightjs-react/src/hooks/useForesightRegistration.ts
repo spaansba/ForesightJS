@@ -34,10 +34,17 @@ export const useForesightRegistration = <T extends HTMLElement = HTMLElement>(
     (node: T | null) => {
       nodeRef.current = node
 
-      if (node) {
-        handle.setOptions(latestOptionsRef.current)
+      if (!node) {
+        queueMicrotask(() => {
+          if (!nodeRef.current) {
+            handle.register(null)
+          }
+        })
+
+        return
       }
 
+      handle.setOptions(latestOptionsRef.current)
       handle.register(node)
     },
     [handle]
