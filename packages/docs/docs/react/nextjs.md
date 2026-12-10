@@ -45,12 +45,7 @@ export function ForesightLink(props: ForesightLinkProps) {
   const router = useRouter() // import from "next/navigation" not "next/router"
 
   return (
-    <Foresight
-      as={Link}
-      prefetch={false}
-      callback={() => router.prefetch(props.href)}
-      {...props}
-    />
+    <Foresight as={Link} prefetch={false} callback={() => router.prefetch(props.href)} {...props} />
   )
 }
 ```

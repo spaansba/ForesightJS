@@ -52,12 +52,12 @@ If you style elements with the [data attributes](../configuration/global-setting
 
 #### Manager method renames
 
-| v4                                                    | v5                                                                                                               |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `ForesightManager.instance.alterGlobalSettings(opts)` | `ForesightManager.instance.setSettings(opts)`                                                                    |
+| v4                                                    | v5                                                                                                                 |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `ForesightManager.instance.alterGlobalSettings(opts)` | `ForesightManager.instance.setSettings(opts)`                                                                      |
 | `ForesightManager.instance.getManagerData`            | [`ForesightManager.instance.getSnapshot()`](../debugging/static-properties.md#foresightmanagerinstancegetsnapshot) |
-| `managerData.globalSettings`                          | `snapshot.settings` (and `event.managerData.settings` in events)                                                 |
-| `addEventListener(event, fn)` / `removeEventListener` | `const off = ForesightManager.instance.on(event, fn)` (returns unsubscribe)                                      |
+| `managerData.globalSettings`                          | `snapshot.settings` (and `event.managerData.settings` in events)                                                   |
+| `addEventListener(event, fn)` / `removeEventListener` | `const off = ForesightManager.instance.on(event, fn)` (returns unsubscribe)                                        |
 
 - **`removeEventListener()` and `hasListeners()` are removed.** Call the function returned by `on()`, or pass `{ signal }` for `AbortController` cleanup.
 - **`ForesightManager.initialize(settings)`** now applies settings on every call instead of silently ignoring calls after the first.
@@ -86,14 +86,14 @@ If you style elements with the [data attributes](../configuration/global-setting
 
 [`getSnapshot()`](../debugging/static-properties.md#foresightmanagerinstancegetsnapshot) now returns `settings`, `currentDeviceStrategy`, and `isLimitedConnection`.
 
-| Removed              | Replacement                                                                      |
-| -------------------- | -------------------------------------------------------------------------------- |
+| Removed              | Replacement                                                                                                                                  |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `registeredElements` | Read [`ForesightManager.instance.registeredElements`](../debugging/static-properties.md#foresightmanagerinstanceregisteredelements) directly |
-| `globalCallbackHits` | Listen to [`callbackInvoked`](../events.md) and count `event.hitType`            |
-| `activeElementCount` | Count `ForesightManager.instance.registeredElements` entries with `isActive`     |
-| `parkedElementCount` | Count `ForesightManager.instance.registeredElements` entries with `lifecycle === "parked"` |
-| `eventListeners`     | None. Keep track of your own listeners                                           |
-| `loadedModules`      | None                                                                             |
+| `globalCallbackHits` | Listen to [`callbackInvoked`](../events.md) and count `event.hitType`                                                                        |
+| `activeElementCount` | Count `ForesightManager.instance.registeredElements` entries with `isActive`                                                                 |
+| `parkedElementCount` | Count `ForesightManager.instance.registeredElements` entries with `lifecycle === "parked"`                                                   |
+| `eventListeners`     | None. Keep track of your own listeners                                                                                                       |
+| `loadedModules`      | None                                                                                                                                         |
 
 ```diff
 - const hits = ForesightManager.instance.getManagerData.globalCallbackHits.total

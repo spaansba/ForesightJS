@@ -42,12 +42,7 @@ export function ForesightLink(props: ForesightLinkProps) {
   return (
     <>
       {shouldPrefetch && <PrefetchPageLinks page={page} />}
-      <Foresight
-        as={Link}
-        prefetch="none"
-        callback={() => setShouldPrefetch(true)}
-        {...props}
-      />
+      <Foresight as={Link} prefetch="none" callback={() => setShouldPrefetch(true)} {...props} />
     </>
   )
 }
