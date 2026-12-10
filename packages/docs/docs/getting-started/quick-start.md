@@ -20,7 +20,7 @@ last_updated:
 pnpm add js.foresight
 ```
 
-Using React, Vue, Angular, Astro or Svelte? Their official packages handle registration for you. Switch framework with the dropdown at the top of the sidebar.
+Using React, Vue, Angular, Astro, Svelte or Solid? Their official packages handle registration for you. Switch framework with the dropdown at the top of the sidebar.
 
 ## Register an element
 

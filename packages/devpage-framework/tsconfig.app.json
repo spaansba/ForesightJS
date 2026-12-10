@@ -4,5 +4,9 @@
     "noEmit": false
   },
   "include": ["src", "../foresightjs-angular/src"],
-  "exclude": ["../foresightjs-angular/src/**/*.test.ts", "../foresightjs-angular/src/tests"]
+  "exclude": [
+    "src/solid",
+    "../foresightjs-angular/src/**/*.test.ts",
+    "../foresightjs-angular/src/tests"
+  ]
 }

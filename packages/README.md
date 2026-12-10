@@ -48,11 +48,17 @@ Official Svelte 5 bindings: the `foresight` attachment, `useForesight` for react
 
 **Published as:** `@foresightjs/svelte` on npm
 
+### [foresightjs-solid](./foresightjs-solid/)
+
+Official Solid 2.0 bindings: the `foresight` ref directive, `useForesight` for reactive element state, and `useForesightEvent`. SSR-safe.
+
+**Published as:** `@foresightjs/solid` on npm
+
 ## Development Packages
 
 ### [devpage-framework](./devpage-framework/) · [devpage-nextjs](./devpage-nextjs/) · [devpage-astro](./devpage-astro/)
 
-Development environments for testing and debugging ForesightJS against each framework. Used by maintainers for live testing with immediate feedback. `devpage-framework` runs the React, Vue, Angular, and Svelte demos on a single page, sharing one `ForesightManager` singleton. Toggle between them with one click.
+Development environments for testing and debugging ForesightJS against each framework. Used by maintainers for live testing with immediate feedback. `devpage-framework` runs the React, Vue, Angular, Svelte, and Solid demos on a single page, sharing one `ForesightManager` singleton. Toggle between them with one click.
 
 ### [docs](./docs/)
 

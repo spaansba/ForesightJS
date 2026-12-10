@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "verbatimModuleSyntax": true,
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
+    "noEmit": true
+  },
+  "include": ["src/**/*.ts", "tests/**/*.ts", "tests/**/*.tsx"]
+}

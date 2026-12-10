@@ -61,6 +61,18 @@ import { foresight } from '@foresightjs/svelte'
 </a>`,
   },
   {
+    name: "solid",
+    docsLink: "/docs/solid/quick-start",
+    docsLabel: "Solid docs",
+    command: "pnpm add @foresightjs/solid js.foresight",
+    language: "jsx",
+    code: `import { foresight } from '@foresightjs/solid'
+
+<a href="/checkout" ref={foresight({ callback: prefetch })}>
+  Checkout
+</a>`,
+  },
+  {
     name: "angular",
     docsLink: "/docs/angular/quick-start",
     docsLabel: "Angular docs",
