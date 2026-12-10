@@ -12,7 +12,7 @@ To install the `ForesightJS` Development Tools package, use your preferred packa
 ```bash
 pnpm add -D js.foresight-devtools
 # or
-pnpm add -D js.foresight-devtools
+npm install -D js.foresight-devtools
 # or
 yarn add -D js.foresight-devtools
 ```
@@ -91,6 +91,25 @@ You can also print out the complete [`ForesightManager.instance.getSnapshot()`](
 :::caution
 Avoid logging frequently emitted events to the browser console, as it can noticeably slow down your development environment. Use the control panel for this instead.
 :::
+
+## Programmatic API
+
+Once initialized in the browser, `ForesightDevtools.instance` exposes a few runtime methods (`ForesightDevtools.initialize()` returns `null` outside the browser, and `ForesightDevtools.instance` throws there):
+
+- **`setSettings(settings)`**: updates devtools settings at runtime (`show`, `sortElementList`, `logging`, etc.).
+- **`getSnapshot()`**: returns `{ settings }` with the current devtools configuration.
+- **`highlight()`**: pulses the minimized control panel button to draw attention to it (useful in interactive demos or onboarding).
+
+```javascript
+const devtools = ForesightDevtools.initialize()
+
+devtools?.setSettings({
+  show: { mouseTrajectory: false },
+})
+
+const { settings } = devtools?.getSnapshot() ?? {}
+devtools?.highlight()
+```
 
 :::note
 Element overlay visualization and visibility sorting in the control panel only work with desktop/mouse prediction strategies. When debugging `touchDeviceStrategy` configurations, these features are not available as touch strategies don't track the same positioning data.

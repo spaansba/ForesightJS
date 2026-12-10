@@ -77,7 +77,7 @@ class AboutLink extends LitElement {
 
 ## Reactive state
 
-`state` holds every [state](../configuration/registration-options.md#state-fields) field. It is an immutable snapshot that is replaced on every logical change, and the host re-renders when it changes. The ones you'll reach for most:
+`state` holds every [state](../configuration/registration-options.md#state-fields) field. It is an immutable snapshot that is replaced on every logical change, and the host re-renders when it changes. The controller also exposes `reactivate()` to re-arm a finished element so its callback can fire again without waiting for `reactivateAfter`. The state fields you'll reach for most:
 
 - `status` → `"idle"` waiting for a hit, `"running"` while your (awaited) callback is mid-flight, `"succeeded"` or `"failed"` once it completed
 - `isActive` → eligible to fire (not disabled, not on a limited connection, not parked)

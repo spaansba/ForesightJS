@@ -26,7 +26,8 @@ Starting with v5, **all ForesightJS packages are lockstep-versioned**: `js.fores
 <TabItem value="js" label="JavaScript" default>
 
 ```bash
-pnpm add js.foresight@5 js.foresight-devtools@5
+pnpm add js.foresight@5
+pnpm add -D js.foresight-devtools@5
 ```
 
 </TabItem>
@@ -100,7 +101,8 @@ The [directive](./angular/directive.md) and [component](./angular/foresight-comp
 <TabItem value="astro" label="Astro">
 
 ```bash
-pnpm add @foresightjs/astro@5 js.foresight@5 js.foresight-devtools@5
+pnpm add @foresightjs/astro@5 js.foresight@5
+pnpm add -D js.foresight-devtools@5
 ```
 
 The [integration](./astro/integration.md) options are unchanged. [`registerForesight()`](./astro/register-foresight.md) now returns `ForesightRegistration[]` instead of `ForesightRegisterResult[]`. Remove `positionHistorySize` and `enableManagerLogging` if you pass them as [global settings](./configuration/global-settings.md), and update any CSS that targets `data-predicted` or `data-callback-running`, see below.

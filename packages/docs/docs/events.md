@@ -96,6 +96,50 @@ Use [`useForesightEvent`](./svelte/useForesightEvent.md) to automatically add an
 ```
 
 </TabItem>
+<TabItem value="solid" label="Solid">
+
+Use [`useForesightEvent`](./solid/useForesightEvent.md) to automatically add and clean up the listener:
+
+```tsx
+import { createSignal } from "solid-js"
+import { useForesightEvent } from "@foresightjs/solid"
+
+export const PrefetchCounter = () => {
+  const [hits, setHits] = createSignal(0)
+
+  useForesightEvent("callbackInvoked", () => {
+    setHits(h => h + 1)
+  })
+
+  return <p>{hits()} prefetches triggered</p>
+}
+```
+
+</TabItem>
+<TabItem value="lit" label="Lit">
+
+Use [`ForesightEventController`](./lit/ForesightEventController.md) to automatically subscribe while connected:
+
+```ts
+import { LitElement, html } from "lit"
+import { customElement, state } from "lit/decorators.js"
+import { ForesightEventController } from "@foresightjs/lit"
+
+@customElement("prefetch-counter")
+class PrefetchCounter extends LitElement {
+  @state() accessor hits = 0
+
+  #hits = new ForesightEventController(this, "callbackInvoked", () => {
+    this.hits++
+  })
+
+  render() {
+    return html`<p>${this.hits} prefetches triggered</p>`
+  }
+}
+```
+
+</TabItem>
 <TabItem value="angular" label="Angular">
 
 Use [`injectForesightEvent`](./angular/injectForesightEvent.md) to automatically add and clean up the listener:

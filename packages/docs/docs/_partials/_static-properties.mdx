@@ -125,3 +125,36 @@ The return will look something like this:
   }
 }
 ```
+
+## ForesightManager.instance.setSettings(settings)
+
+Updates global manager settings at runtime. Only the fields you pass are updated; omitted fields stay unchanged.
+
+```javascript
+ForesightManager.instance.setSettings({
+  trajectoryPredictionTime: 100,
+  defaultHitSlop: 20,
+})
+```
+
+See [Global Settings](../configuration/global-settings.md) for all available options.
+
+## ForesightManager.instance.on(event, listener, options?)
+
+Subscribes to a `ForesightManager` [event](../events.md) and returns an unsubscribe function. Also accepts `{ signal }` for `AbortController` cleanup.
+
+```javascript
+const off = ForesightManager.instance.on("callbackInvoked", event => {
+  console.log(event.state.name, event.hitType.kind)
+})
+
+off()
+```
+
+## ForesightManager.instance.getElementBounds(element)
+
+Returns the element's current `ElementBounds` (`originalRect` and `hitSlop` expanded `hitRect`), or `undefined` if the element is not registered or not currently tracked. Primarily used by devtools and custom overlays.
+
+## ForesightManager.instance.subscribeToElementBounds(element, listener)
+
+Subscribes to geometry updates (`ElementBounds`) for a registered element and returns an unsubscribe function. Fires when the element's tracked bounds change on scroll, resize, or layout shifts.

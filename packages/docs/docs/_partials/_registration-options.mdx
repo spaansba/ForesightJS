@@ -207,7 +207,7 @@ const registrations = ForesightManager.instance.register({
 | Field                        | Type                                             | Description                                                                   |
 | ---------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------- |
 | `id`                         | `string`                                         | Unique ID assigned on registration.                                           |
-| `name`                       | `string`                                         | Debug name (`name` option, element `id`, or `"unnamed"`).                     |
+| `name`                       | `string`                                         | Debug name (`name` option, or derived from the element's text, `aria-label`, `#id`, or link pathname). |
 | `meta`                       | `ForesightMeta`                                  | Custom metadata passed via [`meta`](#meta).                                   |
 | `hitSlop`                    | `Exclude<HitSlop, number>`                       | Normalized hit slop applied to this element.                                  |
 | `lifecycle`                  | `"unregistered" \| "attached" \| "parked"`       | `parked` while detached from the DOM (kept registered, resumes on reconnect). |
