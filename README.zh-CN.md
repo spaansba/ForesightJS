@@ -17,7 +17,7 @@ _在上面的 GIF 中，[ForesightJS DevTools](https://foresightjs.com/docs/debu
 
 ## 快速开始
 
-ForesightJS 官方提供了 React、Vue、Angular、Astro、Svelte、Solid 和 Lit 的包。选择你使用的框架：
+选择你使用的框架：
 
 <details>
 <summary><b>React</b> · <code>@foresightjs/react</code> (NEW)</summary>
@@ -38,7 +38,20 @@ function PrefetchButton() {
 }
 ```
 
-[React 文档](https://foresightjs.com/docs/react/quick-start) · [Next.js](https://foresightjs.com/docs/react/nextjs) · [React Router](https://foresightjs.com/docs/react/react-router) · [Preact](https://foresightjs.com/docs/react/preact)
+[React 文档](https://foresightjs.com/docs/react/quick-start) · [Next.js](https://foresightjs.com/docs/react/nextjs) · [React Router](https://foresightjs.com/docs/react/react-router)
+
+</details>
+
+<details>
+<summary><b>Preact</b> · <code>@foresightjs/react</code> (NEW)</summary>
+
+```bash
+pnpm add @foresightjs/react js.foresight
+```
+
+通过 `preact/compat` 使用（[`@preact/preset-vite`](https://github.com/preactjs/preset-vite) 会自动配置别名），用法与 React 完全相同。
+
+[Preact 文档](https://foresightjs.com/docs/react/preact)
 
 </details>
 

@@ -17,7 +17,7 @@ _In the GIF above, the [ForesightJS DevTools](https://foresightjs.com/docs/debug
 
 ## Quick Start
 
-ForesightJS has official packages for React, Vue, Angular, Astro, Svelte, Solid and Lit. Pick yours:
+Pick your framework:
 
 <details>
 <summary><b>React</b> · <code>@foresightjs/react</code> (NEW)</summary>
@@ -38,7 +38,20 @@ function PrefetchButton() {
 }
 ```
 
-[React docs](https://foresightjs.com/docs/react/quick-start) · [Next.js](https://foresightjs.com/docs/react/nextjs) · [React Router](https://foresightjs.com/docs/react/react-router) · [Preact](https://foresightjs.com/docs/react/preact)
+[React docs](https://foresightjs.com/docs/react/quick-start) · [Next.js](https://foresightjs.com/docs/react/nextjs) · [React Router](https://foresightjs.com/docs/react/react-router)
+
+</details>
+
+<details>
+<summary><b>Preact</b> · <code>@foresightjs/react</code> (NEW)</summary>
+
+```bash
+pnpm add @foresightjs/react js.foresight
+```
+
+Works through `preact/compat` ([`@preact/preset-vite`](https://github.com/preactjs/preset-vite) sets up the aliases). Then use it exactly like React.
+
+[Preact docs](https://foresightjs.com/docs/react/preact)
 
 </details>
 
