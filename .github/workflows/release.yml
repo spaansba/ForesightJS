@@ -26,7 +26,7 @@ jobs:
 
       - uses: changesets/action@v2.1.2
         with:
-          version: vp run version-packages
-          publish: vp run release
+          version-script: vp run version-packages
+          publish-script: vp run release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
