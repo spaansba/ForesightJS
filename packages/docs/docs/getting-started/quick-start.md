@@ -14,13 +14,15 @@ last_updated:
 
 # Quick Start
 
+:::tip Using a framework?
+This page covers vanilla JavaScript (`js.foresight`). If you use [React](../react/quick-start.md), [Vue](../vue/quick-start.md), [Angular](../angular/quick-start.md), [Astro](../astro/quick-start.md) or [Svelte](../svelte/quick-start.md), use the official package instead; it handles registration and cleanup for you.
+:::
+
 ## Install
 
 ```bash
 pnpm add js.foresight
 ```
-
-Using React, Vue, Angular, Astro or Svelte? Their official packages handle registration for you. Switch framework with the dropdown at the top of the sidebar.
 
 ## Register an element
 
@@ -36,7 +38,7 @@ ForesightManager.instance.register({
 That's it. When ForesightJS predicts the user is heading for the button, your callback runs.
 
 :::note Unregister removed elements
-Call `ForesightManager.instance.unregister(element)` when you remove an element for good. Detached elements stay registered (so they can resume if reattached) and can't be garbage collected until you do.
+Call [`ForesightManager.instance.unregister(element)`](../debugging/static-properties.md#foresightmanagerinstanceunregisterelement-reason) when you remove an element for good. Detached elements stay registered (so they can resume if reattached) and can't be garbage collected until you do.
 :::
 
 ## Registration options

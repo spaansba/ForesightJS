@@ -22,6 +22,6 @@ import Introduction from "../\_partials/\_introduction.mdx"
 
 ## Next steps
 
-ForesightJS has official packages for [React](../react/quick-start.md), [Vue](../vue/quick-start.md), [Angular](../angular/quick-start.md), [Astro](../astro/quick-start.md) and [Svelte](../svelte/quick-start.md). Switch with the dropdown at the top of the sidebar. These pages cover `js.foresight` itself, for other frameworks or when you want full control.
+ForesightJS has official packages for [React](../react/quick-start.md), [Vue](../vue/quick-start.md), [Angular](../angular/quick-start.md), [Astro](../astro/quick-start.md) and [Svelte](../svelte/quick-start.md). These Getting Started pages cover `js.foresight` itself, for vanilla JS, other frameworks, or when you want full control.
 
 Head to the [Quick start](./quick-start.md) to install it and register your first element.
