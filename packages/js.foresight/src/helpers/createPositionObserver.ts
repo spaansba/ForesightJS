@@ -85,7 +85,6 @@ export const createPositionObserver = (
   let viewport = getViewport()
   let flushScheduled = false
   let disconnected = false
-  let probe: "idle" | "container" | "all" = "idle"
   let scrollTimer: ReturnType<typeof setTimeout> | undefined
 
   const flush = () => {
@@ -283,7 +282,6 @@ export const createPositionObserver = (
   // Single shared zero-reflow observer used during active scrolling so we do
   // not allocate per-element observers on every scroll frame.
   const probeObserver = new IntersectionObserver(entries => {
-    probe = "idle"
     probeObserver.disconnect()
     if (disconnected) {
       return
@@ -320,12 +318,9 @@ export const createPositionObserver = (
 
     const scrollTarget = event.target
     if (isDocumentScroll(scrollTarget)) {
-      inView.forEach(untrack)
-      if (probe !== "all") {
-        probe = "all"
-        for (const element of inView.keys()) {
-          probeObserver.observe(element)
-        }
+      for (const [element, state] of inView) {
+        untrack(state)
+        probeObserver.observe(element)
       }
     } else {
       if (!(scrollTarget instanceof Node)) {
@@ -340,10 +335,7 @@ export const createPositionObserver = (
 
         affected = true
         untrack(state)
-        if (probe !== "all") {
-          probe = "container"
-          probeObserver.observe(element)
-        }
+        probeObserver.observe(element)
       }
 
       if (!affected) {
