@@ -68,6 +68,40 @@
   color: inherit !important;
 }
 
+.markdown details.alert {
+  --ifm-alert-background-color: transparent;
+  --ifm-alert-background-color-highlight: color-mix(in srgb, currentColor 10%, transparent);
+  --ifm-alert-foreground-color: inherit;
+  --ifm-alert-border-color: var(--ifm-color-emphasis-300);
+  --ifm-alert-border-width: 1px;
+  --ifm-alert-border-left-width: 1px;
+  --ifm-alert-padding-vertical: 0.75rem;
+  --ifm-alert-padding-horizontal: 1rem;
+  --docusaurus-details-decoration-color: var(--ifm-color-emphasis-600);
+  --docusaurus-details-summary-arrow-size: 0.3rem;
+  border-radius: var(--site-radius);
+  box-shadow: none;
+}
+
+.markdown details.alert > summary {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ifm-color-emphasis-700);
+  transition: color 0.15s ease;
+}
+
+.markdown details.alert > summary:hover {
+  color: var(--ifm-color-emphasis-900);
+}
+
+.markdown details.alert > summary::before {
+  top: 0.4rem;
+}
+
+.markdown details.alert > div > div {
+  border-top-color: var(--ifm-color-emphasis-200);
+}
+
 /* Homepage */
 .site-container {
   max-width: 1200px;

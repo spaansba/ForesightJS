@@ -27,14 +27,6 @@ const EQUIVALENTS: Array<Partial<Record<FrameworkId, string>>> = [
     svelte: "/docs/svelte/what-is-foresightjs",
   },
   {
-    js: "/docs/getting-started/initialize-the-manager",
-    react: "/docs/react/initialize-the-manager",
-    vue: "/docs/vue/initialize-the-manager",
-    angular: "/docs/angular/initialize-the-manager",
-    astro: "/docs/astro/initialize-the-manager",
-    svelte: "/docs/svelte/initialize-the-manager",
-  },
-  {
     js: "/docs/getting-started/quick-start",
     react: "/docs/react/quick-start",
     vue: "/docs/vue/quick-start",
@@ -97,12 +89,12 @@ const EQUIVALENTS: Array<Partial<Record<FrameworkId, string>>> = [
     angular: "/docs/angular/migrating-to-v4",
   },
   {
-    js: "/docs/Behind_the_Scenes",
-    react: "/docs/react/behind-the-scenes",
-    vue: "/docs/vue/behind-the-scenes",
-    angular: "/docs/angular/behind-the-scenes",
-    astro: "/docs/astro/behind-the-scenes",
-    svelte: "/docs/svelte/behind-the-scenes",
+    js: "/docs/getting-started/prediction-strategies",
+    react: "/docs/react/prediction-strategies",
+    vue: "/docs/vue/prediction-strategies",
+    angular: "/docs/angular/prediction-strategies",
+    astro: "/docs/astro/prediction-strategies",
+    svelte: "/docs/svelte/prediction-strategies",
   },
   {
     js: "/docs/ai-context",

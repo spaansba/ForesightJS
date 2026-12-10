@@ -1,0 +1,21 @@
+import sizes from "@site/src/bundle-size.json"
+
+ForesightJS predicts which element a user is about to interact with and calls your prefetch logic before they get there. It starts earlier than hover prefetching, loads less than viewport prefetching, and works for keyboard and touch users too. It works out of the box without configuration and weighs **{`~${sizes.gzip} KB`}** gzipped.
+
+Prefetching comes down to three questions:
+
+- **What** to load
+- **How** to load and cache it
+- **When** to start
+
+ForesightJS answers **when**. You answer **what** and **how** in the `callback` you give each registered element.
+
+## Why ForesightJS
+
+ForesightJS is a performance tool for pages where navigation speed matters and links lead to work worth prefetching. It fixes three gaps in the usual approaches.
+
+**Hover prefetching starts late.** It only fires once the cursor is already on the link, so the 100-200ms the user spends moving toward it goes unused. ForesightJS predicts the target from the cursor's path and starts before it arrives.
+
+**Viewport prefetching loads what users never click.** It fetches every link that scrolls into view, while users click only a few. ForesightJS only prefetches the links users are heading for.
+
+**Keyboard users get less.** Hover prefetching never fires for them, and focus-based prefetching only starts once the link is already focused. ForesightJS follows Tab navigation and starts a few tab stops early.

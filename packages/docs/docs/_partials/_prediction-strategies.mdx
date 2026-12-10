@@ -1,0 +1,146 @@
+import sizes from "@site/src/bundle-size.json"
+
+ForesightJS watches how a user moves through your page and calls an element's `callback` just before they reach it. It does this with a separate predictor for each way people navigate. All of them run at the same time, and whichever one predicts an element first triggers it.
+
+Each section below explains what a predictor does, when it fires and which settings tune it. Open **How it works** for the algorithms behind each one.
+
+## Mouse prediction {#mouse-prediction}
+
+Predicts where the cursor is heading from its current speed and direction.
+
+**Fires when** the cursor's predicted path crosses a registered element. This usually happens well before the cursor arrives, which gives your callback a head start on the click.
+
+**Tune it with**
+
+- [`trajectoryPredictionTime`](../configuration/global-settings.md#trajectorypredictiontime) (default `120` ms): how far ahead to look. Higher values fire earlier but guess wrong more often.
+- [`hitSlop`](../configuration/registration-options.md#hitslop) per element, or [`defaultHitSlop`](../configuration/global-settings.md#defaulthitslop) globally (default `0`): grows the element's target area so near misses still count.
+- [`enableMousePrediction`](../configuration/global-settings.md#enablemouseprediction): turns it off.
+
+<details>
+<summary>How it works</summary>
+
+`pointermove` events from mouse and pen input feed a short history of positions and timestamps. ForesightJS fits a least-squares velocity through the samples from the last 80ms. Using a time window instead of a fixed number of samples makes the estimate independent of the display's refresh rate, and a movement that starts after a pause is picked up immediately.
+
+It then extrapolates along that velocity for `trajectoryPredictionTime`. The extrapolation is damped: reach grows with the logarithm of the speed instead of linearly. Real cursors brake harder the faster they move, so this keeps fast flicks from overshooting the element the user is heading for.
+
+The segment from the current to the predicted position is tested against each element's rectangle, expanded by its `hitSlop`, with the Liang-Barsky line-clipping algorithm. The segment is clipped against the rectangle's four edges, and it intersects when the entry parameter is less than or equal to the exit parameter.
+
+Element rectangles come from [position tracking](#architecture), so no layout is forced on each cursor move.
+
+</details>
+
+## Keyboard prediction {#keyboard-prediction}
+
+Predicts which elements a keyboard user will reach next with <kbd>Tab</kbd>.
+
+**Fires when** the user tabs to within `tabOffset` tab stops of a registered element. It follows the direction they are moving in, so <kbd>Shift</kbd>+<kbd>Tab</kbd> predicts backward.
+
+**Tune it with**
+
+- [`tabOffset`](../configuration/global-settings.md#taboffset) (default `2`): how many tab stops ahead to look.
+- [`enableTabPrediction`](../configuration/global-settings.md#enabletabprediction): turns it off.
+
+The keyboard predictor is only downloaded once the user first presses <kbd>Tab</kbd>, so mouse-only users never load it.
+
+<details>
+<summary>How it works</summary>
+
+A `keydown` for <kbd>Tab</kbd> followed by a `focusin` marks tab navigation. ForesightJS then:
+
+1. Finds the newly focused element's index in the page's tab order
+2. Takes the direction from whether <kbd>Shift</kbd> was held
+3. Fires every registered element within `tabOffset` stops in that direction
+
+The tab order comes from the [`tabbable`](https://github.com/focus-trap/tabbable) library. It measures elements with `getBoundingClientRect()`, so the result is cached and invalidated on DOM mutations.
+
+</details>
+
+## Scroll prediction {#scroll-prediction}
+
+Predicts which elements the user is about to scroll the cursor onto.
+
+**Fires when** the user scrolls and a registered element lies within `scrollMargin` pixels of the cursor, in the direction of the scroll.
+
+**Tune it with**
+
+- [`scrollMargin`](../configuration/global-settings.md#scrollmargin) (default `150` px): how far ahead of the cursor to look.
+- [`enableScrollPrediction`](../configuration/global-settings.md#enablescrollprediction): turns it off.
+
+Animations and layout shifts move elements the same way scrolling does, so they can trigger scroll prediction too.
+
+<details>
+<summary>How it works</summary>
+
+Scroll prediction reuses the per-frame position batches from position tracking (see [Architecture](#architecture)). The delta between an element's previous and new bounding rectangle gives the scroll direction, computed once per frame.
+
+From the cursor it casts a segment `scrollMargin` pixels long in that direction and runs the same Liang-Barsky test as mouse prediction against each element's rectangle.
+
+</details>
+
+## Touch devices {#touch-device-users}
+
+Touch screens have no cursor, so mouse and scroll prediction don't apply. Pick a strategy with [`touchDeviceStrategy`](../configuration/global-settings.md#touchdevicestrategy):
+
+| Strategy                     | Fires when                                             | Good for                                                      |
+| ---------------------------- | ------------------------------------------------------ | ------------------------------------------------------------- |
+| `"onTouchStart"` _(default)_ | A finger touches the element, before the tap completes | Precise prefetching with almost no wasted requests            |
+| `"viewport"`                 | The element scrolls into view                          | Content users are likely to open, when you can spare the data |
+| `"none"`                     | Never                                                  | Turning touch prediction off                                  |
+
+Pen input counts as a pointer, so it uses mouse, keyboard and scroll prediction instead.
+
+<details>
+<summary>How it works</summary>
+
+**Viewport**: an `IntersectionObserver` reports when a registered element enters the viewport, and its callback fires right away.
+
+**Touch start**: a `pointerdown` listener on registered elements fires the callback when a finger lands, before the browser dispatches `click`.
+
+</details>
+
+## When callbacks run
+
+By default each element fires its callback **once**. After that it stays inactive unless you set [`reactivateAfter`](../configuration/registration-options.md#reactivateafter).
+
+1. **Register**: the element becomes active and is watched by every enabled predictor
+2. **Predict**: a predictor triggers the element and its `status` becomes `"running"`
+3. **Finish**: when the callback resolves, `status` becomes `"succeeded"` or `"failed"`
+4. **Reactivate**: after `reactivateAfter` (default `Infinity`) the element becomes active again
+
+Removing an element from the DOM does not unregister it. ForesightJS pauses it and picks it back up when it is reattached. Call `ForesightManager.instance.unregister(element)` to remove it for good.
+
+On slow connections or with data saver enabled, elements stay inactive and never fire. See [`minimumConnectionType`](../configuration/global-settings.md#minimumconnectiontype).
+
+## Bundle size {#bundle-optimization}
+
+The full library is **{`~${sizes.min} KB`}** minified (**{`~${sizes.gzip} KB`}** gzipped) including its dependencies, but you never load all of it up front. The keyboard predictor and its `tabbable` dependency are split into their own chunk:
+
+| Chunk    | Size                  | Contains                                        | Loaded when                                         |
+| -------- | --------------------- | ----------------------------------------------- | --------------------------------------------------- |
+| Core     | {`~${sizes.core} KB`} | The manager, mouse, scroll and touch predictors | Always (initial load)                               |
+| Keyboard | {`~${sizes.tab} KB`}  | Keyboard predictor and `tabbable`               | First `Tab` key press (`enableTabPrediction: true`) |
+
+## Architecture
+
+You don't need any of this to use ForesightJS. It's here for contributors and the curious.
+
+<details>
+<summary>The manager</summary>
+
+`ForesightManager` is a singleton that owns all prediction logic, registered elements and global settings. Elements live in a `Map` keyed by the element itself. Registering the same element again patches its options in place, so its identity, state and subscriptions carry over, and omitted options keep their current values.
+
+</details>
+
+<details>
+<summary>Position tracking</summary>
+
+Predictions need each element's current bounding rectangle. Calling `getBoundingClientRect()` on every update forces layout, so ForesightJS lets observers report changes instead:
+
+- **`MutationObserver`** detects when registered elements are detached from or reattached to the DOM. Detached elements are parked (kept registered but inactive) and resumed on reattach, which keeps prediction working across re-renders and re-parenting.
+- **A built-in position observer**, inspired by [Shopify's position-observer](https://github.com/Shopify/position-observer), tracks position changes asynchronously without polling. It layers several observers:
+  1. An `IntersectionObserver` with `threshold: [0, 1]` tracks which elements are in the viewport
+  2. A `ResizeObserver` tracks size changes of visible elements
+  3. Per-element `IntersectionObserver`s with a `rootMargin` fitted to the element's bounds detect layout shifts and CSS transforms while the page is idle
+  4. During scrolling, a passive `scroll` listener pauses the per-element observers and measures all visible elements through one shared `IntersectionObserver`, batching updates into a single callback per frame
+
+</details>

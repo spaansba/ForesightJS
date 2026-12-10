@@ -6,7 +6,7 @@
 
 Official React bindings for [ForesightJS](https://foresightjs.com/), a lightweight library that predicts user intent (mouse trajectory, keyboard navigation, scroll, touch) to trigger callbacks like prefetching _before_ the user interacts.
 
-- **Docs:** [foresightjs.com/docs/react/installation](https://foresightjs.com/docs/react/installation)
+- **Docs:** [foresightjs.com/docs/react/quick-start](https://foresightjs.com/docs/react/quick-start)
 - **Core library:** [`js.foresight`](https://www.npmjs.com/package/js.foresight)
 - **Playground:** [foresightjs.com](https://foresightjs.com/#playground)
 
@@ -24,7 +24,7 @@ npm install @foresightjs/react js.foresight
 - `Foresight` -> component form of useForesight, rendering an element with `as` or accepting a render prop
 - `useForesightEvent` -> subscribe to a ForesightManager event for the lifetime of the component
 
-For usage and examples, see the [React documentation](https://foresightjs.com/docs/react/installation), including guides for [Next.js](https://foresightjs.com/docs/react/nextjs) and [React Router](https://foresightjs.com/docs/react/react-router).
+For usage and examples, see the [React documentation](https://foresightjs.com/docs/react/quick-start), including guides for [Next.js](https://foresightjs.com/docs/react/nextjs) and [React Router](https://foresightjs.com/docs/react/react-router).
 
 ## Quick start
 

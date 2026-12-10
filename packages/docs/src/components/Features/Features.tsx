@@ -7,20 +7,20 @@ const devices = [
     techniques: [
       {
         name: "Mouse trajectory",
-        href: "/docs/Behind_the_Scenes#mouse-prediction",
+        href: "/docs/getting-started/prediction-strategies#mouse-prediction",
         kind: "mouse",
         description:
           "Reads cursor movement to predict which link the user is heading toward and prefetches before they arrive.",
       },
       {
         name: "Keyboard navigation",
-        href: "/docs/Behind_the_Scenes#keyboard-prediction",
+        href: "/docs/getting-started/prediction-strategies#keyboard-prediction",
         kind: "tab",
         description: "Prefetches once the user is N tab stops away from a registered element.",
       },
       {
         name: "Scroll",
-        href: "/docs/Behind_the_Scenes#scroll-prediction",
+        href: "/docs/getting-started/prediction-strategies#scroll-prediction",
         kind: "scroll",
         description:
           "Predicts which elements will be reached from the scroll direction and prefetches them on the way.",
@@ -32,13 +32,13 @@ const devices = [
     techniques: [
       {
         name: "Viewport enter",
-        href: "/docs/Behind_the_Scenes#touch-device-users",
+        href: "/docs/getting-started/prediction-strategies#touch-device-users",
         kind: "touch",
         description: "Prefetches when a registered element scrolls into the viewport.",
       },
       {
         name: "onTouchStart",
-        href: "/docs/Behind_the_Scenes#touch-device-users",
+        href: "/docs/getting-started/prediction-strategies#touch-device-users",
         kind: "touch",
         description: "Starts prefetching on the first touch, before the tap completes.",
       },

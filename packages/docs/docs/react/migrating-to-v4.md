@@ -15,7 +15,7 @@ import MigratingCore from '../\_partials/\_migrating-core.mdx';
 
 # Migrating to v4
 
-In v3 there was no React package - the docs handed you a `useForesight` hook to copy into your own project. v4 replaces that with the official [`@foresightjs/react`](./installation.md) package. Install it, delete your copied file, and update a couple of names.
+In v3 there was no React package - the docs handed you a `useForesight` hook to copy into your own project. v4 replaces that with the official [`@foresightjs/react`](./quick-start.md) package. Install it, delete your copied file, and update a couple of names.
 
 Install the package and delete your hand-rolled `useForesight.ts`:
 

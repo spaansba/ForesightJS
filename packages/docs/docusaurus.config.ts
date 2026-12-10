@@ -73,6 +73,29 @@ const config: Config = {
         },
       } satisfies LLMPluginOptions,
     ],
+    [
+      "@docusaurus/plugin-client-redirects",
+      {
+        redirects: [
+          { from: "/docs/Behind_the_Scenes", to: "/docs/getting-started/prediction-strategies" },
+          {
+            from: "/docs/getting-started/initialize-the-manager",
+            to: "/docs/getting-started/quick-start",
+          },
+          ...["react", "vue", "angular", "astro", "svelte"].flatMap(framework => [
+            {
+              from: `/docs/${framework}/behind-the-scenes`,
+              to: `/docs/${framework}/prediction-strategies`,
+            },
+            { from: `/docs/${framework}/installation`, to: `/docs/${framework}/quick-start` },
+            {
+              from: `/docs/${framework}/initialize-the-manager`,
+              to: `/docs/${framework}/quick-start`,
+            },
+          ]),
+        ],
+      },
+    ],
   ],
 
   themeConfig: {

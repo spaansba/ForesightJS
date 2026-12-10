@@ -6,7 +6,7 @@
 
 Official Vue 3 bindings for [ForesightJS](https://foresightjs.com/), a lightweight library that predicts user intent (mouse trajectory, keyboard navigation, scroll, touch) to trigger callbacks like prefetching _before_ the user interacts.
 
-- **Docs:** [foresightjs.com/docs/vue/installation](https://foresightjs.com/docs/vue/installation)
+- **Docs:** [foresightjs.com/docs/vue/quick-start](https://foresightjs.com/docs/vue/quick-start)
 - **Core library:** [`js.foresight`](https://www.npmjs.com/package/js.foresight)
 - **Playground:** [foresightjs.com](https://foresightjs.com/#playground)
 
@@ -25,7 +25,7 @@ npm install @foresightjs/vue js.foresight
 - `Foresight` -> component form of useForesight with a scoped slot
 - `useForesightEvent` -> subscribe to a ForesightManager event for the lifetime of the calling scope
 
-For usage and examples, see the [Vue documentation](https://foresightjs.com/docs/vue/installation).
+For usage and examples, see the [Vue documentation](https://foresightjs.com/docs/vue/quick-start).
 
 ## Quick start
 

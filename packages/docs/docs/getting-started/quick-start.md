@@ -14,71 +14,77 @@ last_updated:
 
 # Quick Start
 
-Register your first element with `ForesightJS` and see how prediction works.
-
-## Basic Usage Example
-
-This example is vanilla JS. Most people use ForesightJS with a framework, covered [below](#using-a-framework).
-
-```javascript
-import { ForesightManager } from "js.foresight"
-
-const myButton = document.querySelector("#my-button")
-
-ForesightManager.instance.register({
-  element: myButton,
-  callback: () => console.log("prefetch logic here"),
-})
-```
-
-That's it!
-
-:::note Remember to unregister
-If you permanently remove a registered element from the DOM, call `ForesightManager.instance.unregister(element)` to stop tracking it. Detaching an element does not unregister it. It is parked (kept registered but inactive) and resumes if it reattaches, so an element you discard without unregistering stays parked and cannot be garbage collected. The official React, Vue, Angular, and Svelte integrations do this for you on unmount, and the Astro integration unregisters links that leave the DOM.
-:::
-
-## Provide registration options
-
-For finer control, pass any of these options:
-
-```javascript
-import { ForesightManager } from "js.foresight"
-
-const myButton = document.querySelector("#my-button")
-
-ForesightManager.instance.register({
-  element: myButton,
-  callback: () => console.log("prefetch logic here"),
-  hitSlop: 50, // slop around the element, making its hitbox bigger
-  name: "My Foresight button!", // name visible in the debug tools
-  meta: {
-    route: "/about",
-  }, // your custom meta data for analytics
-  reactivateAfter: 5 * 60 * 1000, // time for the element to reactivate after the callback has been hit
-})
-```
-
-## Using a framework?
-
-ForesightJS is framework agnostic, but official [React](../react/installation.md), [Vue](../vue/installation.md), [Angular](../angular/installation.md), [Astro](../astro/installation.md), and [Svelte](../svelte/installation.md) packages exist that handle registration for you. Switch framework with the dropdown at the top of the sidebar to read those docs. Using something else? See [Other Frameworks](../other-frameworks.md) for how to build your own binding.
-
-## Development Tools
-
-ForesightJS has dedicated [Development Tools](../debugging/devtools.md) that help you understand and tune how prediction is working in your application:
+## Install
 
 ```bash
-pnpm add js.foresight-devtools
-# or
-npm install js.foresight-devtools
-# or
-yarn add js.foresight-devtools
+npm install js.foresight
+```
+
+Using React, Vue, Angular, Astro or Svelte? Their official packages handle registration for you. Switch framework with the dropdown at the top of the sidebar.
+
+## Register an element
+
+```javascript
+import { ForesightManager } from "js.foresight"
+
+ForesightManager.instance.register({
+  element: document.querySelector("#my-button"),
+  callback: () => console.log("prefetch logic here"),
+})
+```
+
+That's it. When ForesightJS predicts the user is heading for the button, your callback runs.
+
+:::note Unregister removed elements
+Call `ForesightManager.instance.unregister(element)` when you remove an element for good. Detached elements stay registered (so they can resume if reattached) and can't be garbage collected until you do.
+:::
+
+## Registration options
+
+Pass more options to tune an element:
+
+```javascript
+ForesightManager.instance.register({
+  element: document.querySelector("#my-button"),
+  callback: () => console.log("prefetch logic here"),
+  hitSlop: 50, // grow the hit area by 50px on every side
+  name: "my-button", // shown in the devtools
+  meta: { route: "/about" }, // your own data, e.g. for analytics
+  reactivateAfter: 5 * 60 * 1000, // fire again after 5 minutes
+})
+```
+
+See [registration options](../configuration/registration-options.md) for the full list.
+
+## Global settings (optional)
+
+The manager starts with sensible defaults the first time you register an element. To change them, call `initialize` once at your app's entry point, before registering anything:
+
+```javascript
+import { ForesightManager } from "js.foresight"
+
+ForesightManager.initialize({
+  trajectoryPredictionTime: 80,
+  touchDeviceStrategy: "viewport",
+})
+```
+
+See [global settings](../configuration/global-settings.md) for every option.
+
+## Devtools
+
+The [devtools](../debugging/devtools.md) draw predictions on the page and show every registered element, which helps when tuning settings:
+
+```bash
+npm install -D js.foresight-devtools
 ```
 
 ```javascript
 import { ForesightDevtools } from "js.foresight-devtools"
 
-// Initialize development tools
-ForesightDevtools.initialize({
-  // optional props
-})
+ForesightDevtools.initialize()
 ```
+
+## Next steps
+
+Read [Prediction strategies](./prediction-strategies.md) to see what triggers your callbacks and how to tune each strategy.

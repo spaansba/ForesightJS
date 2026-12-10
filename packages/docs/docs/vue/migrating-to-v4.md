@@ -16,7 +16,7 @@ import MigratingCore from '../\_partials/\_migrating-core.mdx';
 
 # Migrating to v4
 
-In v3 there was no Vue package - the docs handed you a directive and composable to copy into your own project. v4 replaces those with the official [`@foresightjs/vue`](./installation.md) package. Install it, delete your copied files, and update a couple of names.
+In v3 there was no Vue package - the docs handed you a directive and composable to copy into your own project. v4 replaces those with the official [`@foresightjs/vue`](./quick-start.md) package. Install it, delete your copied files, and update a couple of names.
 
 Install the package and delete your hand-rolled `vForesight.ts` / `useForesight.ts`:
 

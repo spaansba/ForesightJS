@@ -12,21 +12,14 @@ last_updated:
   author: Bart Spaans
 ---
 
-import WhatIsIntro from "../\_partials/\_what-is-intro.mdx"
-import WhatIsBody from "../\_partials/\_what-is-body.mdx"
+import Introduction from "../\_partials/\_introduction.mdx"
 
-# What is ForesightJS
+# Introduction
 
-<WhatIsIntro />
+<Introduction />
 
-In Angular you use ForesightJS through the official `@foresightjs/angular` package: the `[fsForesight]` directive registers your elements, `ForesightService` gives you a manual registration API, and Angular signals expose prediction state.
+## Next steps
 
-## Installation
+In Angular you use ForesightJS through `@foresightjs/angular`. The `[fsForesight]` directive registers your elements, `ForesightService` gives you manual registration, and signals expose prediction state.
 
-```bash
-npm install @foresightjs/angular js.foresight
-```
-
-Continue with [Installation](./installation.md) and the [Quick Start](./quick-start.md).
-
-<WhatIsBody />
+Head to the [Quick start](./quick-start.md) to install it and register your first element. To learn what triggers your callbacks and how to tune them, read [Prediction strategies](./prediction-strategies.md).

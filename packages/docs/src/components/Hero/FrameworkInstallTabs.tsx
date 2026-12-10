@@ -20,7 +20,7 @@ ForesightManager.instance.register({
   },
   {
     name: "react",
-    docsLink: "/docs/react/installation",
+    docsLink: "/docs/react/quick-start",
     docsLabel: "React docs",
     command: "pnpm add @foresightjs/react",
     language: "jsx",
@@ -32,7 +32,7 @@ ForesightManager.instance.register({
   },
   {
     name: "vue",
-    docsLink: "/docs/vue/installation",
+    docsLink: "/docs/vue/quick-start",
     docsLabel: "Vue docs",
     command: "pnpm add @foresightjs/vue",
     language: "markup",
@@ -48,7 +48,7 @@ import { Foresight } from '@foresightjs/vue'
   },
   {
     name: "svelte",
-    docsLink: "/docs/svelte/installation",
+    docsLink: "/docs/svelte/quick-start",
     docsLabel: "Svelte docs",
     command: "pnpm add @foresightjs/svelte js.foresight",
     language: "markup",
@@ -62,7 +62,7 @@ import { foresight } from '@foresightjs/svelte'
   },
   {
     name: "angular",
-    docsLink: "/docs/angular/installation",
+    docsLink: "/docs/angular/quick-start",
     docsLabel: "Angular docs",
     command: "pnpm add @foresightjs/angular js.foresight",
     language: "typescript",
@@ -77,7 +77,7 @@ import { foresight } from '@foresightjs/svelte'
   },
   {
     name: "astro",
-    docsLink: "/docs/astro/installation",
+    docsLink: "/docs/astro/quick-start",
     docsLabel: "Astro docs",
     command: "pnpm add @foresightjs/astro js.foresight",
     language: "jsx",

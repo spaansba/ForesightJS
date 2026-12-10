@@ -15,11 +15,17 @@ last_updated:
 
 # Quick Start
 
-This guide walks through registering your first element with ForesightJS in Angular and reading its prediction state.
+## Install
 
-## Basic Usage Example
+```bash
+npm install @foresightjs/angular js.foresight
+```
 
-The simplest way to register an element is the [`[fsForesight]`](./directive.md) directive. Import the standalone directive, put it on an element, and give it a callback:
+The package gives you the standalone [`[fsForesight]`](./directive.md) directive, plus [`ForesightService`](./foresight-service.md), [`ForesightComponent`](./foresight-component.md) and [`injectForesightEvent`](./injectForesightEvent.md) for manual registration and events.
+
+## Register an element
+
+Import the directive, put it on an element and give it a callback:
 
 ```ts
 import { Component } from "@angular/core"
@@ -29,7 +35,7 @@ import { ForesightDirective } from "@foresightjs/angular"
   selector: "app-nav",
   standalone: true,
   imports: [ForesightDirective],
-  template: ` <button [fsForesight]="prefetchPricing">Pricing</button> `,
+  template: `<button [fsForesight]="prefetchPricing">Pricing</button>`,
 })
 export class NavComponent {
   readonly prefetchPricing = () => {
@@ -38,15 +44,11 @@ export class NavComponent {
 }
 ```
 
-That's it.
+That's it. When ForesightJS predicts the user is heading for the button, your callback runs. The directive unregisters the element when it is destroyed.
 
-:::note Unregistration is automatic
-The directive registers the element when it appears and unregisters it when it is destroyed, so you never have to call `unregister()` yourself. The same applies to [`ForesightComponent`](./foresight-component.md).
-:::
+## Registration options
 
-## Provide registration options
-
-If you want more control, pass a full options object instead of just a callback:
+Pass an options object instead of just a callback:
 
 ```html
 <button
@@ -67,35 +69,43 @@ See [registration options](./configuration/registration-options.md) for the full
 
 ## Reading prediction state
 
-Export the directive as `foresight` to read its Angular signal state in the template:
+Export the directive as `foresight` to read its signal state in the template:
 
 ```html
-<a
-  href="/pricing"
-  [fsForesight]="prefetchPricing"
-  fsForesightName="pricing-link"
-  #foresight="foresight"
->
+<a href="/pricing" [fsForesight]="prefetchPricing" #foresight="foresight">
   {{ foresight.state().status === "succeeded" ? "Pricing ready" : "Pricing" }}
 </a>
 ```
 
-## Development Tools
+## Global settings (optional)
 
-ForesightJS has dedicated [Development Tools](./devtools.md) that help you understand and tune how prediction is working in your application:
+The manager starts with sensible defaults the first time you register an element. To change them, call `initialize` once in your `main.ts`, before your app renders:
+
+```ts
+import { ForesightManager } from "@foresightjs/angular"
+
+ForesightManager.initialize({
+  trajectoryPredictionTime: 80,
+  touchDeviceStrategy: "viewport",
+})
+```
+
+See [global settings](./configuration/global-settings.md) for every option.
+
+## Devtools
+
+The [devtools](./devtools.md) draw predictions on the page and show every registered element, which helps when tuning settings:
 
 ```bash
-pnpm add js.foresight-devtools
-# or
-npm install js.foresight-devtools
-# or
-yarn add js.foresight-devtools
+npm install -D js.foresight-devtools
 ```
 
 ```ts
 import { ForesightDevtools } from "js.foresight-devtools"
 
-ForesightDevtools.initialize({
-  // optional props
-})
+ForesightDevtools.initialize()
 ```
+
+## Next steps
+
+Read [Prediction strategies](./prediction-strategies.md) to see what triggers your callbacks and how to tune each strategy.
