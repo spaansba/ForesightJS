@@ -83,3 +83,23 @@ Every [state](./configuration/registration-options.md#state-fields) field comes 
   </a>
 </template>
 ```
+
+## Reactivating
+
+Once the callback completes, the element stays `"succeeded"` or `"failed"` until `reactivateAfter` passes. Call `reactivate` to make it fire again sooner, for example when a reused element's target changes:
+
+```html
+<script setup lang="ts">
+  const props = defineProps<{ href: string }>()
+
+  const { elementRef, reactivate } = useForesight(() => ({
+    callback: () => prefetch(props.href),
+  }))
+
+  watch(() => props.href, reactivate)
+</script>
+
+<template>
+  <a :ref="elementRef" :href="href">Next</a>
+</template>
+```

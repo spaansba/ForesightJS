@@ -56,7 +56,7 @@ You can change these on every render. The hook updates the existing registration
 
 ## Reactive state
 
-Everything other than `elementRef` on the return value is the element's current [state](./configuration/registration-options.md#state-fields), and it re-renders your component when it changes. The ones you'll reach for most:
+Everything other than `elementRef` and [`reactivate`](#reactivating) on the return value is the element's current [state](./configuration/registration-options.md#state-fields), and it re-renders your component when it changes. The ones you'll reach for most:
 
 - `status` → `"idle"` waiting for a hit, `"running"` while your (awaited) callback is mid-flight, `"succeeded"` or `"failed"` once it completed
 - `isActive` → eligible to fire (not disabled, not on a limited connection, not parked)
@@ -81,6 +81,26 @@ function PrefetchLink() {
       style={{ outline: status !== "idle" ? "1px solid orange" : undefined }}
     >
       About {status === "running" && "…"}
+    </a>
+  )
+}
+```
+
+## Reactivating
+
+Once the callback completes, the element stays `"succeeded"` or `"failed"` until `reactivateAfter` passes. Call `reactivate` to make it fire again sooner, for example when a reused element's target changes:
+
+```tsx
+function NextPageLink({ href }: { href: string }) {
+  const { elementRef, reactivate } = useForesight<HTMLAnchorElement>({
+    callback: () => prefetch(href),
+  })
+
+  useEffect(() => reactivate(), [href, reactivate])
+
+  return (
+    <a ref={elementRef} href={href}>
+      Next
     </a>
   )
 }

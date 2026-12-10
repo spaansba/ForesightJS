@@ -11,4 +11,6 @@ export type ForesightResult = {
   attach: Attachment
   /** Reactive state snapshot. Read it through the result to keep reactivity. */
   readonly state: Readonly<ForesightElementState>
+  /** Makes a settled element fire again without waiting for `reactivateAfter`. */
+  reactivate: () => void
 }

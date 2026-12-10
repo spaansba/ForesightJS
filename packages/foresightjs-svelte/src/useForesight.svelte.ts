@@ -22,6 +22,8 @@ export const useForesight = (options: ForesightOptionsInput): ForesightResult =>
       return handle.getSnapshot()
     },
 
+    reactivate: handle.reactivate,
+
     attach: element => {
       currentElement = element
       attachForesight(handle, element, options)
