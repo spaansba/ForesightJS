@@ -19,7 +19,7 @@ last_updated:
 ## Install
 
 ```bash
-npm install @foresightjs/vue js.foresight
+pnpm add @foresightjs/vue js.foresight
 ```
 
 The package gives you the [`v-foresight`](./directive.md) directive, the [`useForesight`](./useForesight.md) and [`useForesightEvent`](./useForesightEvent.md) composables and the [`Foresight`](./foresight-component.md) component.
@@ -100,7 +100,7 @@ See [global settings](./configuration/global-settings.md) for every option.
 The [devtools](./devtools.md) draw predictions on the page and show every registered element, which helps when tuning settings:
 
 ```bash
-npm install -D js.foresight-devtools
+pnpm add -D js.foresight-devtools
 ```
 
 ```ts

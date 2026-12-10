@@ -72,6 +72,7 @@
   --ifm-alert-background-color: transparent;
   --ifm-alert-background-color-highlight: color-mix(in srgb, currentColor 10%, transparent);
   --ifm-alert-foreground-color: inherit;
+  --ifm-link-color: var(--ifm-color-primary);
   --ifm-alert-border-color: var(--ifm-color-emphasis-300);
   --ifm-alert-border-width: 1px;
   --ifm-alert-border-left-width: 1px;

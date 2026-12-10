@@ -67,7 +67,7 @@ Animations and layout shifts move elements the same way scrolling does, so they 
 <details>
 <summary>How it works</summary>
 
-Scroll prediction reuses the per-frame position batches from element position tracking (see [Architecture](#architecture)). The delta between an element's previous and new bounding rectangle gives the scroll direction, computed once per frame.
+Scroll prediction doesn't add a scroll listener of its own. Element position tracking (see [Architecture](#architecture)) already measures every visible element once per frame while the page scrolls, so scroll prediction reuses that data. The delta between an element's previous and new bounding rectangle gives the scroll direction, computed once per frame.
 
 From the cursor it casts a segment `scrollMargin` pixels long in that direction and runs the same Liang-Barsky test as mouse prediction against each element's rectangle.
 
@@ -121,15 +121,17 @@ You don't need any of this to use ForesightJS. It's here for contributors and th
 <details>
 <summary>Element position tracking</summary>
 
-Predictions need each element's current bounding rectangle. Calling `getBoundingClientRect()` on every update forces layout, so ForesightJS lets observers report changes instead:
+Predictions need each element's current bounding rectangle. Calling `getBoundingClientRect()` on every update forces layout, so ForesightJS lets observers report changes instead. This happens in two steps.
 
-- **`MutationObserver`** detects when registered elements are detached from or reattached to the DOM. Detached elements are parked: they stay registered but inactive, with [`isParked`](../configuration/registration-options.md#state-fields) set to `true`, and resume when reattached. This keeps prediction working across re-renders and re-parenting.
-- **A built-in position observer**, inspired by [Shopify's position-observer](https://github.com/Shopify/position-observer), tracks position changes asynchronously without polling. It layers several observers:
-  1. An `IntersectionObserver` with `threshold: [0, 1]` tracks which elements are in the viewport
-  2. A `ResizeObserver` tracks size changes of visible elements
-  3. Per-element `IntersectionObserver`s with a `rootMargin` fitted to the element's bounds detect layout shifts and CSS transforms while the page is idle
-  4. During scrolling, a passive `scroll` listener pauses the per-element observers and measures all visible elements through one shared `IntersectionObserver`, batching updates into a single callback per frame
+**1. Deciding which elements to track.** While any element is registered, a `MutationObserver` watches the DOM. When a registered element is detached it is parked: it stays registered but inactive, with [`isParked`](../configuration/registration-options.md#state-fields) set to `true`, and resumes when reattached. This keeps prediction working across re-renders and re-parenting.
 
-Only active elements are observed. Elements that are parked, disabled, already fired or blocked by a slow connection are unobserved, and when no element is active, ForesightJS stops observing altogether.
+Only active elements are tracked. Elements that are parked, disabled, already fired or blocked by a [slow connection](../configuration/global-settings.md#minimumconnectiontype) are skipped, and when no element is active, ForesightJS stops tracking altogether.
+
+**2. Tracking their positions.** A built-in position observer, inspired by [Shopify's position-observer](https://github.com/Shopify/position-observer), follows the active elements asynchronously without polling. It layers several observers:
+
+1. An `IntersectionObserver` with `threshold: [0, 1]` tracks which elements are in the viewport
+2. A `ResizeObserver` tracks size changes of visible elements
+3. Per-element `IntersectionObserver`s with a `rootMargin` fitted to the element's bounds detect layout shifts and CSS transforms while the page is idle
+4. During scrolling, a passive `scroll` listener pauses the per-element observers and measures all visible elements through one shared `IntersectionObserver`, batching updates into a single callback per frame
 
 </details>

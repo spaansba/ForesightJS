@@ -17,7 +17,7 @@ last_updated:
 ## Install
 
 ```bash
-npm install js.foresight
+pnpm add js.foresight
 ```
 
 Using React, Vue, Angular, Astro or Svelte? Their official packages handle registration for you. Switch framework with the dropdown at the top of the sidebar.
@@ -76,7 +76,7 @@ See [global settings](../configuration/global-settings.md) for every option.
 The [devtools](../debugging/devtools.md) draw predictions on the page and show every registered element, which helps when tuning settings:
 
 ```bash
-npm install -D js.foresight-devtools
+pnpm add -D js.foresight-devtools
 ```
 
 ```javascript

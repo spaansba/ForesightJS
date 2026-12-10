@@ -17,7 +17,7 @@ last_updated:
 ## Install
 
 ```bash
-npm install @foresightjs/astro js.foresight
+pnpm add @foresightjs/astro js.foresight
 ```
 
 Add the integration to your Astro config. With `prefetchAll: true` and `defaultStrategy: "foresight"`, every internal link is prefetched when intent is predicted, without touching your markup:
@@ -89,7 +89,7 @@ See [global settings](./configuration/global-settings.md) for every option.
 The [devtools](./devtools.md) draw predictions on the page and show every registered element, which helps when tuning settings. Install them and enable the integration's `devtools` option to load them during `astro dev`:
 
 ```bash
-npm install -D js.foresight-devtools
+pnpm add -D js.foresight-devtools
 ```
 
 ```js

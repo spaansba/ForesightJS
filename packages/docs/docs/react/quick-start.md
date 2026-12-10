@@ -18,7 +18,7 @@ last_updated:
 ## Install
 
 ```bash
-npm install @foresightjs/react js.foresight
+pnpm add @foresightjs/react js.foresight
 ```
 
 The package gives you the [`useForesight`](./useForesight.md) hook, the [`Foresight`](./foresight-component.md) component and [`useForesightEvent`](./useForesightEvent.md).
@@ -77,7 +77,7 @@ See [global settings](./configuration/global-settings.md) for every option.
 The [devtools](./devtools.md) draw predictions on the page and show every registered element, which helps when tuning settings:
 
 ```bash
-npm install -D js.foresight-devtools
+pnpm add -D js.foresight-devtools
 ```
 
 ```ts

@@ -18,7 +18,7 @@ last_updated:
 ## Install
 
 ```bash
-npm install @foresightjs/angular js.foresight
+pnpm add @foresightjs/angular js.foresight
 ```
 
 The package gives you the standalone [`[fsForesight]`](./directive.md) directive, plus [`ForesightService`](./foresight-service.md), [`ForesightComponent`](./foresight-component.md) and [`injectForesightEvent`](./injectForesightEvent.md) for manual registration and events.
@@ -97,7 +97,7 @@ See [global settings](./configuration/global-settings.md) for every option.
 The [devtools](./devtools.md) draw predictions on the page and show every registered element, which helps when tuning settings:
 
 ```bash
-npm install -D js.foresight-devtools
+pnpm add -D js.foresight-devtools
 ```
 
 ```ts

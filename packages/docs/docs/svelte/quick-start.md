@@ -19,7 +19,7 @@ last_updated:
 ## Install
 
 ```bash
-npm install @foresightjs/svelte js.foresight
+pnpm add @foresightjs/svelte js.foresight
 ```
 
 Requires Svelte 5.29 or later (for [attachments](https://svelte.dev/docs/svelte/@attach)). The package gives you the [`foresight`](./foresight.md) attachment, [`useForesight`](./useForesight.md) and [`useForesightEvent`](./useForesightEvent.md). It is SSR-safe, so there's no need to disable SSR in SvelteKit.
@@ -98,7 +98,7 @@ Keep `ForesightManager.initialize` and `ForesightManager.instance` out of code t
 The [devtools](./devtools.md) draw predictions on the page and show every registered element, which helps when tuning settings:
 
 ```bash
-npm install -D js.foresight-devtools
+pnpm add -D js.foresight-devtools
 ```
 
 ```ts
