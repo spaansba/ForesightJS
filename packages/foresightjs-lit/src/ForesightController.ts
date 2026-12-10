@@ -33,7 +33,7 @@ export class ForesightController implements ReactiveController {
     return this.#handle?.getSnapshot() ?? UNREGISTERED_SNAPSHOT
   }
 
-  /** Re-arms a settled element so its callback can fire again. */
+  /** Makes a settled element fire again without waiting for `reactivateAfter`. */
   reactivate(): void {
     this.#handle?.reactivate()
   }
