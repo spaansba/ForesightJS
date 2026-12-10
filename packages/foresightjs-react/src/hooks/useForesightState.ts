@@ -11,24 +11,18 @@ type StateKey = keyof ForesightElementState
 
 const STATE_KEYS = Object.keys(UNREGISTERED_SNAPSHOT) as readonly StateKey[]
 
-type TrackedStore = {
-  track: (key: StateKey) => void
-  subscribe: (listener: () => void) => () => void
-  syncSubscription: () => void
-  getSnapshot: () => ForesightElementState
-  getServerSnapshot: () => ForesightElementState
-}
+type Subscription =
+  | { status: "detached" }
+  | { status: "waiting"; notify: () => void }
+  | { status: "attached"; unsubscribe: () => void }
 
-const createTrackedStore = (handle: ForesightRegistration): TrackedStore => {
+const createTrackedStore = (handle: ForesightRegistration) => {
   const tracked = new Set<StateKey>()
   let committed: ForesightElementState = handle.getSnapshot()
-  let onStoreChange: (() => void) | null = null
-  let unsubscribeHandle: (() => void) | null = null
+  let subscription: Subscription = { status: "detached" }
 
-  const ensureSubscribed = () => {
-    if (onStoreChange && tracked.size > 0 && !unsubscribeHandle) {
-      unsubscribeHandle = handle.subscribe(onStoreChange)
-    }
+  const attach = (notify: () => void) => {
+    subscription = { status: "attached", unsubscribe: handle.subscribe(notify) }
   }
 
   const getSnapshot = (): ForesightElementState => {
@@ -47,31 +41,34 @@ const createTrackedStore = (handle: ForesightRegistration): TrackedStore => {
   }
 
   return {
-    track(key) {
+    track: (key: StateKey) => {
       tracked.add(key)
     },
 
-    subscribe(listener) {
-      onStoreChange = listener
-      ensureSubscribed()
+    subscribe: (notify: () => void) => {
+      if (tracked.size > 0) {
+        attach(notify)
+      } else {
+        subscription = { status: "waiting", notify }
+      }
 
       return () => {
-        onStoreChange = null
-        unsubscribeHandle?.()
-        unsubscribeHandle = null
+        if (subscription.status === "attached") {
+          subscription.unsubscribe()
+        }
+
+        subscription = { status: "detached" }
       }
     },
 
-    syncSubscription() {
-      ensureSubscribed()
-
-      if (unsubscribeHandle && onStoreChange) {
-        const prev = committed
-
-        if (getSnapshot() !== prev) {
-          onStoreChange()
-        }
+    attachIfTracked: () => {
+      if (subscription.status !== "waiting" || tracked.size === 0) {
+        return
       }
+
+      const { notify } = subscription
+      attach(notify)
+      notify()
     },
 
     getSnapshot,
@@ -93,7 +90,7 @@ export const useForesightState = <T extends object = Record<string, never>>(
   useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot)
 
   useEffect(() => {
-    store.syncSubscription()
+    store.attachIfTracked()
   })
 
   const live = handle.getSnapshot()
