@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react"
 import { useHistory, useLocation } from "@docusaurus/router"
 import styles from "./styles.module.css"
 
-type FrameworkId = "js" | "react" | "vue" | "angular" | "astro" | "svelte" | "solid"
+type FrameworkId = "js" | "react" | "vue" | "angular" | "astro" | "svelte" | "solid" | "lit"
 
 const ROOTS: Record<FrameworkId, string> = {
   js: "/docs/getting-started/what-is-foresightjs",
@@ -12,6 +12,7 @@ const ROOTS: Record<FrameworkId, string> = {
   astro: "/docs/astro/what-is-foresightjs",
   svelte: "/docs/svelte/what-is-foresightjs",
   solid: "/docs/solid/what-is-foresightjs",
+  lit: "/docs/lit/what-is-foresightjs",
 }
 
 // Pages that exist in every framework tree. When switching frameworks from one
@@ -27,6 +28,7 @@ const EQUIVALENTS: Array<Partial<Record<FrameworkId, string>>> = [
     astro: "/docs/astro/what-is-foresightjs",
     svelte: "/docs/svelte/what-is-foresightjs",
     solid: "/docs/solid/what-is-foresightjs",
+    lit: "/docs/lit/what-is-foresightjs",
   },
   {
     js: "/docs/getting-started/quick-start",
@@ -36,6 +38,7 @@ const EQUIVALENTS: Array<Partial<Record<FrameworkId, string>>> = [
     astro: "/docs/astro/quick-start",
     svelte: "/docs/svelte/quick-start",
     solid: "/docs/solid/quick-start",
+    lit: "/docs/lit/quick-start",
   },
   {
     js: "/docs/getting-started/typescript",
@@ -45,6 +48,7 @@ const EQUIVALENTS: Array<Partial<Record<FrameworkId, string>>> = [
     astro: "/docs/astro/typescript",
     svelte: "/docs/svelte/typescript",
     solid: "/docs/solid/typescript",
+    lit: "/docs/lit/typescript",
   },
   {
     js: "/docs/configuration/global-settings",
@@ -54,6 +58,7 @@ const EQUIVALENTS: Array<Partial<Record<FrameworkId, string>>> = [
     astro: "/docs/astro/configuration/global-settings",
     svelte: "/docs/svelte/configuration/global-settings",
     solid: "/docs/solid/configuration/global-settings",
+    lit: "/docs/lit/configuration/global-settings",
   },
   {
     js: "/docs/configuration/registration-options",
@@ -63,6 +68,7 @@ const EQUIVALENTS: Array<Partial<Record<FrameworkId, string>>> = [
     astro: "/docs/astro/configuration/registration-options",
     svelte: "/docs/svelte/configuration/registration-options",
     solid: "/docs/solid/configuration/registration-options",
+    lit: "/docs/lit/configuration/registration-options",
   },
   {
     js: "/docs/events",
@@ -72,6 +78,7 @@ const EQUIVALENTS: Array<Partial<Record<FrameworkId, string>>> = [
     astro: "/docs/astro/events",
     svelte: "/docs/svelte/events",
     solid: "/docs/solid/events",
+    lit: "/docs/lit/events",
   },
   {
     js: "/docs/debugging/devtools",
@@ -81,6 +88,7 @@ const EQUIVALENTS: Array<Partial<Record<FrameworkId, string>>> = [
     astro: "/docs/astro/devtools",
     svelte: "/docs/svelte/devtools",
     solid: "/docs/solid/devtools",
+    lit: "/docs/lit/devtools",
   },
   {
     js: "/docs/debugging/static-properties",
@@ -90,6 +98,7 @@ const EQUIVALENTS: Array<Partial<Record<FrameworkId, string>>> = [
     astro: "/docs/astro/static-properties",
     svelte: "/docs/svelte/static-properties",
     solid: "/docs/solid/static-properties",
+    lit: "/docs/lit/static-properties",
   },
   {
     js: "/docs/migrating-to-v4",
@@ -105,6 +114,7 @@ const EQUIVALENTS: Array<Partial<Record<FrameworkId, string>>> = [
     astro: "/docs/astro/prediction-strategies",
     svelte: "/docs/svelte/prediction-strategies",
     solid: "/docs/solid/prediction-strategies",
+    lit: "/docs/lit/prediction-strategies",
   },
   {
     js: "/docs/ai-context",
@@ -114,6 +124,7 @@ const EQUIVALENTS: Array<Partial<Record<FrameworkId, string>>> = [
     astro: "/docs/astro/ai-context",
     svelte: "/docs/svelte/ai-context",
     solid: "/docs/solid/ai-context",
+    lit: "/docs/lit/ai-context",
   },
 ]
 
@@ -190,6 +201,17 @@ const SolidIcon = () => {
   )
 }
 
+const LitIcon = () => {
+  return (
+    <svg className={styles.icon} viewBox="0 0 160 200" aria-hidden="true">
+      <path fill="#00e8ff" d="m40 120 20-60 80 80-40 40-20-20z" />
+      <path fill="#283198" d="M80 160V80l40-40v80M0 160l40 40 20-40-20-40H0" />
+      <path fill="#324fff" d="M40 120V40L80 0v80M120 200v-80l40-40v80M0 160V80l40 40" />
+      <path fill="#0ff" d="M40 200v-80l40 40" />
+    </svg>
+  )
+}
+
 const AstroIcon = () => {
   return (
     <svg className={styles.icon} viewBox="0 0 32 32" aria-hidden="true">
@@ -214,6 +236,7 @@ const FRAMEWORKS: Array<{ id: FrameworkId; label: string; Icon: () => React.Reac
   { id: "vue", label: "Vue", Icon: VueIcon },
   { id: "svelte", label: "Svelte", Icon: SvelteIcon },
   { id: "solid", label: "Solid", Icon: SolidIcon },
+  { id: "lit", label: "Lit", Icon: LitIcon },
   { id: "angular", label: "Angular", Icon: AngularIcon },
   { id: "astro", label: "Astro", Icon: AstroIcon },
 ]
@@ -241,6 +264,10 @@ const detectFramework = (pathname: string): FrameworkId => {
 
   if (pathname.startsWith("/docs/solid/")) {
     return "solid"
+  }
+
+  if (pathname.startsWith("/docs/lit/")) {
+    return "lit"
   }
 
   return "js"

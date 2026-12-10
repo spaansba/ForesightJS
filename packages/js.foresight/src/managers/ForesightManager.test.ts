@@ -1508,6 +1508,20 @@ describe("ForesightManager", () => {
       expect(callback).toHaveBeenCalled()
     })
 
+    it("attaches an element registered detached and inserted into a shadow root in the same task", async () => {
+      const host = document.createElement("div")
+      const shadow = host.attachShadow({ mode: "open" })
+      document.body.appendChild(host)
+      await settle()
+      const element = document.createElement("a")
+      const result = ForesightManager.instance.register({ element, callback: vi.fn() })
+
+      shadow.appendChild(element)
+      await settle()
+
+      expect(result.getSnapshot()).toMatchObject({ lifecycle: "attached", isActive: true })
+    })
+
     it("can be unregistered while parked", async () => {
       const { manager, element, result } = setup()
       await detach(element)

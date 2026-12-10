@@ -54,11 +54,17 @@ Official Solid 2.0 bindings: the `foresight` ref directive, `useForesight` for r
 
 **Published as:** `@foresightjs/solid` on npm
 
+### [foresightjs-lit](./foresightjs-lit/)
+
+Official Lit bindings: the `foresight` element directive, `ForesightController` for reactive element state, and `ForesightEventController`. Works inside shadow DOM.
+
+**Published as:** `@foresightjs/lit` on npm
+
 ## Development Packages
 
 ### [devpage-framework](./devpage-framework/) · [devpage-nextjs](./devpage-nextjs/) · [devpage-astro](./devpage-astro/)
 
-Development environments for testing and debugging ForesightJS against each framework. Used by maintainers for live testing with immediate feedback. `devpage-framework` runs the React, Vue, Angular, Svelte, and Solid demos on a single page, sharing one `ForesightManager` singleton. Toggle between them with one click.
+Development environments for testing and debugging ForesightJS against each framework. Used by maintainers for live testing with immediate feedback. `devpage-framework` runs the React, Vue, Angular, Svelte, Solid, and Lit demos on a single page, sharing one `ForesightManager` singleton. Toggle between them with one click.
 
 ### [docs](./docs/)
 

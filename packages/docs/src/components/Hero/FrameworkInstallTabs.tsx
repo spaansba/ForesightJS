@@ -73,6 +73,19 @@ import { foresight } from '@foresightjs/svelte'
 </a>`,
   },
   {
+    name: "lit",
+    docsLink: "/docs/lit/quick-start",
+    docsLabel: "Lit docs",
+    command: "pnpm add @foresightjs/lit js.foresight",
+    language: "javascript",
+    code: `import { html } from 'lit'
+import { foresight } from '@foresightjs/lit'
+
+html\`<a href="/checkout" \${foresight({ callback: prefetch })}>
+  Checkout
+</a>\``,
+  },
+  {
     name: "angular",
     docsLink: "/docs/angular/quick-start",
     docsLabel: "Angular docs",

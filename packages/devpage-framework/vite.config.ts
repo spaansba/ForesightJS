@@ -7,12 +7,12 @@ import solid from "@solidjs/vite-plugin"
 import tailwindcss from "@tailwindcss/vite"
 import path from "path"
 
-// One Vite app running FIVE frameworks. plugin-solid handles .tsx under
+// One Vite app running SIX frameworks. plugin-solid handles .tsx under
 // src/solid, plugin-react handles every other .tsx/.jsx, plugin-vue handles
 // .vue, plugin-svelte handles .svelte, and the Analog plugin
 // Angular-compiles only the .ts files that contain Angular decorators (it uses
-// oxc to detect them, so the React/Vue/Svelte/shared .ts files pass straight
-// through untouched).
+// oxc to detect them, so the React/Vue/Svelte/Lit/shared .ts files pass straight
+// through untouched). Lit needs no plugin, so the Lit demo avoids decorators.
 const solidFiles = /\/src\/solid\//
 
 // https://vite.dev/config/
@@ -34,6 +34,7 @@ export default defineConfig({
       "@foresightjs/svelte",
       "@foresightjs/angular",
       "@foresightjs/solid",
+      "@foresightjs/lit",
     ],
   },
   resolve: {
@@ -46,6 +47,7 @@ export default defineConfig({
       "@foresightjs/svelte": path.resolve(__dirname, "../foresightjs-svelte/src/index.ts"),
       "@foresightjs/angular": path.resolve(__dirname, "../foresightjs-angular/src/index.ts"),
       "@foresightjs/solid": path.resolve(__dirname, "../foresightjs-solid/src/index.ts"),
+      "@foresightjs/lit": path.resolve(__dirname, "../foresightjs-lit/src/index.ts"),
     },
   },
 })
