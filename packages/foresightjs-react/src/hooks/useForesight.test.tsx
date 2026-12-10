@@ -1,7 +1,14 @@
 import { act, render } from "@testing-library/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 import { createUnregisteredSnapshot, type ForesightCallback } from "js.foresight"
-import { mockState, registerSpy, setOptionsSpy, unregisterSpy, HOVER_CONTEXT } from "../tests/setup"
+import {
+  mockState,
+  reactivateSpy,
+  registerSpy,
+  setOptionsSpy,
+  unregisterSpy,
+  HOVER_CONTEXT,
+} from "../tests/setup"
 import { emitSnapshot } from "../tests/helpers"
 import type { ForesightOptions } from "../types"
 import { useForesight } from "./useForesight"
@@ -96,6 +103,21 @@ describe("useForesight", () => {
     await emitSnapshot({ status: "succeeded" })
 
     expect(getByTestId("el").getAttribute("data-status")).toBe("succeeded")
+  })
+
+  it("reactivates the attached element", () => {
+    let reactivate = () => {}
+    const Probe = () => {
+      const result = useForesight<HTMLButtonElement>({ callback: vi.fn() })
+      reactivate = result.reactivate
+
+      return <button data-testid="el" ref={result.elementRef} />
+    }
+    const { getByTestId } = render(<Probe />)
+
+    reactivate()
+
+    expect(reactivateSpy).toHaveBeenCalledWith(getByTestId("el"))
   })
 
   it("returns the unregistered initial snapshot before any node attaches", () => {
