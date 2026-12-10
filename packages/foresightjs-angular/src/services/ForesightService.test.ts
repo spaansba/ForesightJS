@@ -5,6 +5,7 @@ import {
   offSpy,
   onSpy,
   mockState,
+  reactivateSpy,
   registerSpy,
   setOptionsSpy,
   unregisterSpy,
@@ -82,6 +83,9 @@ describe("ForesightService", () => {
     setOptionsSpy.mockImplementationOnce(() => {
       recordedDepths["setOptions"] = outsideDepth
     })
+    reactivateSpy.mockImplementationOnce(() => {
+      recordedDepths["reactivate"] = outsideDepth
+    })
     unregisterSpy.mockImplementationOnce(() => {
       recordedDepths["unregister"] = outsideDepth
     })
@@ -96,12 +100,14 @@ describe("ForesightService", () => {
     const element = document.createElement("button")
     const registration = service.register(element, { callback: vi.fn() })
     registration.setOptions({ callback: vi.fn(), name: "updated" })
+    registration.reactivate()
     registration.unregister()
     service.listen("callbackCompleted", vi.fn())
 
     expect(recordedDepths).toEqual({
       register: 1,
       setOptions: 1,
+      reactivate: 1,
       unregister: 1,
       on: 1,
     })
