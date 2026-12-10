@@ -138,16 +138,15 @@ const assignRef = <T extends HTMLElement>(ref: Ref<T> | undefined, node: T | nul
 }
 
 const useMergedRef = <T extends HTMLElement>(
-  registrationRef: (node: T) => void,
+  registrationRef: (node: T | null) => void,
   userRef: Ref<T> | undefined
 ): RefCallback<T> =>
   useCallback(
     (node: T | null) => {
-      if (node) {
-        registrationRef(node)
-      }
+      registrationRef(node)
       const userCleanup = assignRef(userRef, node)
       return () => {
+        registrationRef(null)
         if (typeof userCleanup === "function") {
           userCleanup()
         } else {
