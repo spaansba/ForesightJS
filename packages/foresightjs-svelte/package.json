@@ -12,8 +12,7 @@
     "test": "vp test",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json",
     "test:run": "vp test run",
-    "test:watch": "vp test --watch",
-    "prepublishOnly": "vp run test:run && vp run build:prod"
+    "test:watch": "vp test --watch"
   },
   "types": "./dist/index.d.ts",
   "exports": {
