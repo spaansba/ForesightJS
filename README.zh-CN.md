@@ -15,17 +15,192 @@ ForesightJS 是一个轻量级的 JavaScript 库，通过预测用户意图，�
 ![](https://github.com/user-attachments/assets/f5650c63-4489-4878-bd72-d8954c6a739b)
 _在上面的 GIF 中，[ForesightJS DevTools](https://foresightjs.com/docs/debugging/devtools) 处于开启状态。通常情况下，用户看不到 ForesightJS 的任何行为，只能感受到预取带来的更快的感知速度。_
 
-## 集成
+## 快速开始
 
-由于 ForesightJS 与框架无关，它可以集成到任何 JavaScript 框架中。官方提供了 React、Vue、Angular 和 Astro 的包：
+ForesightJS 官方提供了 React、Vue、Angular、Astro、Svelte、Solid 和 Lit 的包。选择你使用的框架：
 
-- **JavaScript** → [`js.foresight`](https://foresightjs.com/docs/getting-started/quick-start)：与框架无关的核心包，可在任何项目中使用。
-- **React** → [`@foresightjs/react`](https://foresightjs.com/docs/react/quick-start)：`useForesight`、`Foresight` 组件、`useForesightEvent`，以及 [Next.js](https://foresightjs.com/docs/react/nextjs) 和 [React Router](https://foresightjs.com/docs/react/react-router) 示例。
-- **Vue** → [`@foresightjs/vue`](https://foresightjs.com/docs/vue/quick-start)：`v-foresight` 指令、`Foresight` 组件，以及 `useForesight` / `useForesightEvent` 组合式函数。
-- **Angular** → [`@foresightjs/angular`](https://foresightjs.com/docs/angular/quick-start)：`[fsForesight]` 指令、`ForesightService`、`ForesightComponent` 和 `injectForesightEvent`。
-- **Astro** → [`@foresightjs/astro`](https://foresightjs.com/docs/astro/quick-start)：在 Astro 原生的四种预取策略之外新增 `foresight` 作为第五种策略，并提供 `<ForesightLink>` 组件和 `registerForesight` 客户端 API。
+<details>
+<summary><b>React</b> · <code>@foresightjs/react</code> (NEW)</summary>
 
-使用其他框架（Svelte、Solid 等）？请参阅[其他框架](https://foresightjs.com/docs/other-frameworks)，了解如何在核心包之上构建你自己的轻量绑定。分享其他框架/包的集成非常受欢迎！
+```bash
+pnpm add @foresightjs/react js.foresight
+```
+
+```tsx
+import { useForesight } from "@foresightjs/react"
+
+function PrefetchButton() {
+  const { elementRef } = useForesight<HTMLButtonElement>({
+    callback: () => console.log("prefetch logic here"),
+  })
+
+  return <button ref={elementRef}>Prefetch</button>
+}
+```
+
+[React 文档](https://foresightjs.com/docs/react/quick-start) · [Next.js](https://foresightjs.com/docs/react/nextjs) · [React Router](https://foresightjs.com/docs/react/react-router) · [Preact](https://foresightjs.com/docs/react/preact)
+
+</details>
+
+<details>
+<summary><b>Vue</b> · <code>@foresightjs/vue</code> (NEW)</summary>
+
+```bash
+pnpm add @foresightjs/vue js.foresight
+```
+
+```html
+<script setup lang="ts">
+  import { vForesight } from "@foresightjs/vue"
+</script>
+
+<template>
+  <button v-foresight="() => console.log('prefetch logic here')">Prefetch</button>
+</template>
+```
+
+[Vue 文档](https://foresightjs.com/docs/vue/quick-start)
+
+</details>
+
+<details>
+<summary><b>Angular</b> · <code>@foresightjs/angular</code> (NEW)</summary>
+
+```bash
+pnpm add @foresightjs/angular js.foresight
+```
+
+```ts
+import { Component } from "@angular/core"
+import { ForesightDirective } from "@foresightjs/angular"
+
+@Component({
+  selector: "app-nav",
+  standalone: true,
+  imports: [ForesightDirective],
+  template: `<button [fsForesight]="prefetch">Prefetch</button>`,
+})
+export class NavComponent {
+  readonly prefetch = () => console.log("prefetch logic here")
+}
+```
+
+[Angular 文档](https://foresightjs.com/docs/angular/quick-start)
+
+</details>
+
+<details>
+<summary><b>Astro</b> · <code>@foresightjs/astro</code> (NEW)</summary>
+
+```bash
+pnpm add @foresightjs/astro js.foresight
+```
+
+```js
+// astro.config.mjs
+import { defineConfig } from "astro/config"
+import foresight from "@foresightjs/astro"
+
+export default defineConfig({
+  integrations: [foresight({ prefetchAll: true, defaultStrategy: "foresight" })],
+})
+```
+
+现在，每个内部链接都会在预测到用户意图时被预取。[Astro 文档](https://foresightjs.com/docs/astro/quick-start)
+
+</details>
+
+<details>
+<summary><b>Svelte</b> · <code>@foresightjs/svelte</code> (NEW)</summary>
+
+```bash
+pnpm add @foresightjs/svelte js.foresight
+```
+
+```svelte
+<script lang="ts">
+  import { foresight } from "@foresightjs/svelte"
+</script>
+
+<button {@attach foresight({ callback: () => console.log("prefetch logic here") })}>
+  Prefetch
+</button>
+```
+
+[Svelte 文档](https://foresightjs.com/docs/svelte/quick-start)
+
+</details>
+
+<details>
+<summary><b>Solid</b> · <code>@foresightjs/solid</code> (NEW)</summary>
+
+```bash
+pnpm add @foresightjs/solid js.foresight
+```
+
+```tsx
+import { foresight } from "@foresightjs/solid"
+
+export const PrefetchButton = () => (
+  <button ref={foresight({ callback: () => console.log("prefetch logic here") })}>
+    Prefetch
+  </button>
+)
+```
+
+[Solid 文档](https://foresightjs.com/docs/solid/quick-start) · [Solid Router](https://foresightjs.com/docs/solid/solid-router)
+
+</details>
+
+<details>
+<summary><b>Lit</b> · <code>@foresightjs/lit</code> (NEW)</summary>
+
+```bash
+pnpm add @foresightjs/lit js.foresight
+```
+
+```ts
+import { LitElement, html } from "lit"
+import { customElement } from "lit/decorators.js"
+import { foresight } from "@foresightjs/lit"
+
+@customElement("prefetch-button")
+class PrefetchButton extends LitElement {
+  render() {
+    return html`
+      <button ${foresight({ callback: () => console.log("prefetch logic here") })}>Prefetch</button>
+    `
+  }
+}
+```
+
+[Lit 文档](https://foresightjs.com/docs/lit/quick-start)
+
+</details>
+
+<details>
+<summary><b>JavaScript</b> · <code>js.foresight</code></summary>
+
+与框架无关的核心包，可在任何项目中使用。
+
+```bash
+pnpm add js.foresight
+```
+
+```js
+import { ForesightManager } from "js.foresight"
+
+ForesightManager.instance.register({
+  element: document.querySelector("#my-button"),
+  callback: () => console.log("prefetch logic here"),
+})
+```
+
+[JavaScript 文档](https://foresightjs.com/docs/getting-started/quick-start)
+
+</details>
+
+使用其他框架（Qwik 等）？请参阅[其他框架](https://foresightjs.com/docs/other-frameworks)，了解如何在核心包之上构建你自己的轻量绑定。分享其他框架/包的集成非常受欢迎！
 
 ## 预测策略
 
