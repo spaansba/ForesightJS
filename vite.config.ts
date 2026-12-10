@@ -15,6 +15,8 @@ export default defineConfig({
       "packages/foresightjs-astro",
       "packages/foresightjs-angular",
       "packages/foresightjs-svelte",
+      "packages/foresightjs-solid",
+      "packages/foresightjs-lit",
     ],
   },
   lint: {
@@ -82,7 +84,7 @@ export default defineConfig({
       {
         files: [
           "packages/foresightjs-react/**/*.{ts,tsx}",
-          "packages/devpage-framework/**/*.{ts,tsx}",
+          "packages/devpage-framework/src/react/**/*.{ts,tsx}",
           "packages/devpage-nextjs/**/*.{ts,tsx}",
         ],
         plugins: ["react"],

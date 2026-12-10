@@ -19,23 +19,35 @@ const packages = [
     entries: ["dist/index.mjs", "dist/client.mjs"],
     budgetKb: 1.75,
   },
+  { dir: "packages/foresightjs-lit", entries: ["dist/index.mjs"], budgetKb: 0.8 },
   { dir: "packages/foresightjs-react", entries: ["dist/index.mjs"], budgetKb: 1.4 },
+  { dir: "packages/foresightjs-solid", entries: ["dist/index.mjs"], budgetKb: 0.6 },
   { dir: "packages/foresightjs-svelte", entries: ["dist/index.js"], budgetKb: 0.6 },
   { dir: "packages/foresightjs-vue", entries: ["dist/index.mjs"], budgetKb: 1.6 },
 ]
 
 type PackageJson = { name: string; peerDependencies?: { [name: string]: string } }
+type Size = { min: number; gzip: number }
+type MeasuredPackage = Size & { name: string }
+type SizeMap = { [dir: string]: MeasuredPackage }
 
 const repo = resolve(import.meta.dirname, "..")
 
-const { values } = parseArgs({ options: { base: { type: "string" }, docs: { type: "string" } } })
+const { values } = parseArgs({
+  options: {
+    base: { type: "string" },
+    "base-json": { type: "string" },
+    "head-json": { type: "string" },
+    "out-json": { type: "string" },
+    docs: { type: "string" },
+  },
+})
 
 const bundleChunks = async (root: string, dir: string, entries: string[]) => {
+  const pkgPath = join(root, dir, "package.json")
   const input = entries.map(entry => resolve(root, dir, entry))
-  if (!input.every(existsSync)) return undefined
-  const { peerDependencies = {} }: PackageJson = JSON.parse(
-    readFileSync(join(root, dir, "package.json"), "utf8")
-  )
+  if (!existsSync(pkgPath) || !input.every(existsSync)) return undefined
+  const { peerDependencies = {} }: PackageJson = JSON.parse(readFileSync(pkgPath, "utf8"))
   const peers = Object.keys(peerDependencies)
   const bundle = await rolldown({
     input,
@@ -63,12 +75,33 @@ const kb = (bytes: number) => `${(bytes / 1000).toFixed(2)} kB`
 
 const bytesOrKb = (bytes: number) => (bytes < 1000 ? `${bytes} B` : kb(bytes))
 
-const change = (size: number, base: number | undefined) => {
-  if (base === undefined) return values.base ? "new" : "-"
+const change = (size: number, base: number | undefined, hasBase: boolean) => {
+  if (base === undefined) return hasBase ? "new" : "-"
   const diff = size - base
   if (diff === 0) return "-"
   const sign = diff > 0 ? "+" : "-"
   return `${sign}${bytesOrKb(Math.abs(diff))} (${sign}${((Math.abs(diff) / base) * 100).toFixed(1)}%)`
+}
+
+const readSizeMap = (path: string): SizeMap => JSON.parse(readFileSync(path, "utf8"))
+
+const measureAll = async (root: string): Promise<SizeMap> => {
+  const entries = await Promise.all(
+    packages.map(async ({ dir, entries: pkgEntries }) => {
+      const size = await measure(root, dir, pkgEntries)
+      if (!size) return undefined
+      const { name }: PackageJson = JSON.parse(
+        readFileSync(join(root, dir, "package.json"), "utf8")
+      )
+      return [dir, { name, ...size }] as const
+    })
+  )
+  return Object.fromEntries(entries.filter(entry => entry !== undefined))
+}
+
+const writeSizesJson = async (path: string) => {
+  const sizes = await measureAll(repo)
+  writeFileSync(path, `${JSON.stringify(sizes, null, 2)}\n`)
 }
 
 const writeDocsSizes = async (path: string) => {
@@ -90,14 +123,32 @@ const writeDocsSizes = async (path: string) => {
 }
 
 const report = async () => {
+  const hasBase = Boolean(values.base || values["base-json"])
+  const headMap = values["head-json"] ? readSizeMap(values["head-json"]) : undefined
+  const baseMap = values["base-json"] ? readSizeMap(values["base-json"]) : undefined
+
   const rows = await Promise.all(
     packages.map(async ({ dir, entries, budgetKb }) => {
-      const size = await measure(repo, dir, entries)
-      if (!size) throw new Error(`No build output for ${dir}, run build:prod first`)
-      const { name }: PackageJson = JSON.parse(
-        readFileSync(join(repo, dir, "package.json"), "utf8")
-      )
-      const base = values.base ? await measure(values.base, dir, entries) : undefined
+      let name: string
+      let size: Size
+      if (headMap) {
+        const entry = headMap[dir]
+        if (!entry) throw new Error(`No size entry for ${dir} in ${values["head-json"]}`)
+        name = entry.name
+        size = entry
+      } else {
+        const measured = await measure(repo, dir, entries)
+        if (!measured) throw new Error(`No build output for ${dir}, run build:prod first`)
+        ;({ name } = JSON.parse(
+          readFileSync(join(repo, dir, "package.json"), "utf8")
+        ) as PackageJson)
+        size = measured
+      }
+      const base = baseMap
+        ? baseMap[dir]
+        : values.base
+          ? await measure(values.base, dir, entries)
+          : undefined
       return { name, size, base, budgetKb, over: size.gzip > budgetKb * 1000 }
     })
   )
@@ -115,7 +166,7 @@ const report = async () => {
       "| --- | --- | --- | --- | --- |",
       ...rows.map(
         row =>
-          `| ${row.name} | ${kb(row.size.min)} | ${kb(row.size.gzip)} | ${change(row.size.gzip, row.base?.gzip)} | ${row.budgetKb} kB ${row.over ? "❌" : "✅"} |`
+          `| ${row.name} | ${kb(row.size.min)} | ${kb(row.size.gzip)} | ${change(row.size.gzip, row.base?.gzip, hasBase)} | ${row.budgetKb} kB ${row.over ? "❌" : "✅"} |`
       ),
       "",
       over.length > 0
@@ -127,4 +178,10 @@ const report = async () => {
   if (over.length > 0) process.exitCode = 1
 }
 
-await (values.docs ? writeDocsSizes(values.docs) : report())
+if (values.docs) {
+  await writeDocsSizes(values.docs)
+} else if (values["out-json"]) {
+  await writeSizesJson(values["out-json"])
+} else {
+  await report()
+}

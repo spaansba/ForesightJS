@@ -76,7 +76,7 @@ const config: Config = {
             from: "/docs/getting-started/initialize-the-manager",
             to: "/docs/getting-started/quick-start",
           },
-          ...["react", "vue", "angular", "astro", "svelte"].flatMap(framework => [
+          ...["react", "vue", "angular", "astro", "svelte", "solid", "lit"].flatMap(framework => [
             {
               from: `/docs/${framework}/what-is-foresightjs`,
               to: "/docs/getting-started/what-is-foresightjs",

@@ -15,7 +15,7 @@ last_updated:
 # Quick Start
 
 :::tip Using a framework?
-This page covers vanilla JavaScript (`js.foresight`). If you use [React](../react/quick-start.md), [Vue](../vue/quick-start.md), [Angular](../angular/quick-start.md), [Astro](../astro/quick-start.md) or [Svelte](../svelte/quick-start.md), use the official package instead; it handles registration and cleanup for you.
+This page covers vanilla JavaScript (`js.foresight`). If you use [React](../react/quick-start.md), [Vue](../vue/quick-start.md), [Svelte](../svelte/quick-start.md), [Solid](../solid/quick-start.md), [Lit](../lit/quick-start.md), [Angular](../angular/quick-start.md), [Astro](../astro/quick-start.md), or [Preact](../react/preact.md), use the official package instead; it handles registration and cleanup for you.
 :::
 
 ## Install

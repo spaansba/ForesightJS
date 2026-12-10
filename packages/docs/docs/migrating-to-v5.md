@@ -13,11 +13,12 @@ last_updated:
 
 import Tabs from "@theme/Tabs"
 import TabItem from "@theme/TabItem"
+import sizes from "@site/src/bundle-size.json"
 import MigratingV5Core from "./_partials/_migrating-v5-core.mdx"
 
 # Migrating to v5
 
-The goal of v5 is a **faster, smaller, and more predictable core** across every framework. Element state is no longer an implicit web of overlapping booleans: it is now one explicit state machine (`idle` → `running` → `succeeded` / `failed`). v5 also drops a runtime dependency for a faster built-in implementation, cutting the full bundle by **33%** (15.6 kB → 10.4 kB gzipped), alongside more accurate [mouse prediction](./getting-started/prediction-strategies.md#mouse-prediction), a redesigned [DevTools](./debugging/devtools.md) panel, and the first official release of [`@foresightjs/svelte`](./svelte/quick-start.md).
+The goal of v5 is a **faster, smaller, and more predictable core** across every framework. Element state is no longer an implicit web of overlapping booleans: it is now one explicit state machine (`idle` → `running` → `succeeded` / `failed`). v5 also drops a runtime dependency for a faster built-in implementation, cutting the full bundle by **{`${Math.round((1 - sizes.gzip / 15.6) * 100)}%`}** (15.6 kB → {`${sizes.gzip} kB`} gzipped), alongside more accurate [mouse prediction](./getting-started/prediction-strategies.md#mouse-prediction), a redesigned [DevTools](./debugging/devtools.md) panel, and the first official releases of [`@foresightjs/svelte`](./svelte/quick-start.md), [`@foresightjs/solid`](./solid/quick-start.md), [`@foresightjs/lit`](./lit/quick-start.md), and [Preact](./react/preact.md) support.
 
 Starting with v5, **all ForesightJS packages are lockstep-versioned**: `js.foresight@5`, `js.foresight-devtools@5`, and every `@foresightjs/*@5` framework package share the same major version. Upgrade your packages to `v5` together:
 
@@ -67,6 +68,24 @@ pnpm add @foresightjs/svelte@5 js.foresight@5
 ```
 
 `@foresightjs/svelte` launches directly at v5 to stay in lockstep with `js.foresight`. See the [Svelte Quick Start](./svelte/quick-start.md) to get started.
+
+</TabItem>
+<TabItem value="solid" label="Solid">
+
+```bash
+pnpm add @foresightjs/solid@5 js.foresight@5
+```
+
+`@foresightjs/solid` launches directly at v5 to stay in lockstep with `js.foresight`. See the [Solid Quick Start](./solid/quick-start.md) to get started.
+
+</TabItem>
+<TabItem value="lit" label="Lit">
+
+```bash
+pnpm add @foresightjs/lit@5 js.foresight@5
+```
+
+`@foresightjs/lit` launches directly at v5 to stay in lockstep with `js.foresight`. See the [Lit Quick Start](./lit/quick-start.md) to get started.
 
 </TabItem>
 <TabItem value="angular" label="Angular">

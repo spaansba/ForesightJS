@@ -10,7 +10,9 @@
       "@foresightjs/vue",
       "@foresightjs/angular",
       "@foresightjs/astro",
-      "@foresightjs/svelte"
+      "@foresightjs/svelte",
+      "@foresightjs/solid",
+      "@foresightjs/lit"
     ]
   ],
   "linked": [],

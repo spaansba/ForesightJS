@@ -14,7 +14,7 @@ If you run into a bug, please post an issue in this [repo](https://github.com/sp
 
 ### Create Framework Integrations
 
-Since ForesightJS is framework agnostic, we welcome integrations for popular frameworks and routers. We already have official React, Vue, Angular, Astro, and Svelte packages plus Next.js and React Router examples, and welcome integrations for other popular frameworks or routers.
+Since ForesightJS is framework agnostic, we welcome integrations for popular frameworks and routers. We already have official React, Vue, Angular, Astro, Svelte, Solid, and Lit packages plus Next.js and React Router examples, and welcome integrations for other popular frameworks or routers.
 
 These integrations help newer users easily incorporate ForesightJS into their projects without having to understand the low-level implementation details.
 

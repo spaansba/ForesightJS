@@ -85,7 +85,7 @@ export type ElementBinding = {
  * - Deactivating elements after their callback completes, with optional reactivation via `reactivateAfter`.
  * - Handling manager settings for prediction behavior (e.g., prediction time, tab offset).
  * - Delegating element observation to the predictor for the current device strategy.
- * - Automatically unregistering elements removed from the DOM using {@link MutationObserver}.
+ * - Automatically parking elements removed from the DOM using {@link MutationObserver} and resuming them when reattached.
  * - Detecting broader layout shifts via {@link MutationObserver} to update element positions.
  *
  * Configure it with {@link ForesightManager.initialize} and access it via the static
@@ -324,7 +324,10 @@ export class ForesightManager {
         originalRect: rect,
         expandedRect: getExpandedRect(rect, entry.state.hitSlop),
       })
-      this.updateElementState(entry, { isIntersectingWithViewport: initialViewportState(rect) })
+      this.updateElementState(entry, {
+        isIntersectingWithViewport: initialViewportState(rect),
+        lifecycle: lifecycleOf(entry.element),
+      })
     }
   }
 

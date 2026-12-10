@@ -22,12 +22,14 @@ ForesightManager.initialize({
 })
 ForesightDevtools.initialize({})
 
-type Framework = "react" | "vue" | "angular" | "svelte"
+type Framework = "react" | "vue" | "angular" | "svelte" | "solid" | "lit"
 
 const reactRoot = document.getElementById("react-root") as HTMLDivElement
 const vueRoot = document.getElementById("vue-root") as HTMLDivElement
 const svelteRoot = document.getElementById("svelte-root") as HTMLDivElement
 const angularRoot = document.getElementById("angular-root") as HTMLDivElement
+const solidRoot = document.getElementById("solid-root") as HTMLDivElement
+const litRoot = document.getElementById("lit-root") as HTMLDivElement
 const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("#toolbar .switch button"))
 
 let active: Framework | null = null
@@ -103,6 +105,21 @@ const mountSvelte = async () => {
   mounted = { unmount: () => unmount(app) }
 }
 
+const mountSolid = async () => {
+  const [{ render }, { default: App }] = await Promise.all([
+    import("@solidjs/web"),
+    import("./solid/App"),
+  ])
+  mounted = { unmount: render(App, solidRoot) }
+}
+
+const mountLit = async () => {
+  await import("./lit/App")
+  const app = document.createElement("lit-app")
+  litRoot.appendChild(app)
+  mounted = { unmount: () => app.remove() }
+}
+
 const activate = async (fw: Framework) => {
   if (active === fw) {
     return
@@ -116,6 +133,8 @@ const activate = async (fw: Framework) => {
   vueRoot.style.display = fw === "vue" ? "" : "none"
   angularRoot.style.display = fw === "angular" ? "" : "none"
   svelteRoot.style.display = fw === "svelte" ? "" : "none"
+  solidRoot.style.display = fw === "solid" ? "" : "none"
+  litRoot.style.display = fw === "lit" ? "" : "none"
 
   // Both demos use a browser-history router; reset to "/" (a route both share)
   // so the incoming framework always boots on a valid path.
@@ -136,6 +155,10 @@ const activate = async (fw: Framework) => {
     await mountVue()
   } else if (fw === "svelte") {
     await mountSvelte()
+  } else if (fw === "solid") {
+    await mountSolid()
+  } else if (fw === "lit") {
+    await mountLit()
   } else {
     await mountAngular()
   }

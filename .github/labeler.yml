@@ -26,6 +26,14 @@ foresightjs-svelte:
   - changed-files:
       - any-glob-to-any-file: "packages/foresightjs-svelte/**"
 
+foresightjs-solid:
+  - changed-files:
+      - any-glob-to-any-file: "packages/foresightjs-solid/**"
+
+foresightjs-lit:
+  - changed-files:
+      - any-glob-to-any-file: "packages/foresightjs-lit/**"
+
 docs:
   - changed-files:
       - any-glob-to-any-file: "packages/docs/**"

@@ -59,6 +59,30 @@ const sidebars: SidebarsConfig = {
         },
         {
           type: "category",
+          label: "Solid",
+          className: "sidebar-fw sidebar-fw--solid",
+          items: [
+            "solid/quick-start",
+            "solid/foresight",
+            "solid/useForesight",
+            "solid/useForesightEvent",
+            "solid/solid-router",
+          ],
+        },
+        {
+          type: "category",
+          label: "Lit",
+          className: "sidebar-fw sidebar-fw--lit",
+          items: [
+            "lit/quick-start",
+            "lit/foresight",
+            "lit/ForesightController",
+            "lit/ForesightEventController",
+            "lit/ssr",
+          ],
+        },
+        {
+          type: "category",
           label: "Angular",
           className: "sidebar-fw sidebar-fw--angular",
           items: [

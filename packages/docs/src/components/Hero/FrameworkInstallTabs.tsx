@@ -22,7 +22,7 @@ ForesightManager.instance.register({
     name: "react",
     docsLink: "/docs/react/quick-start",
     docsLabel: "React docs",
-    command: "pnpm add @foresightjs/react",
+    command: "pnpm add @foresightjs/react js.foresight",
     language: "jsx",
     code: `import { Foresight } from '@foresightjs/react'
 
@@ -34,7 +34,7 @@ ForesightManager.instance.register({
     name: "vue",
     docsLink: "/docs/vue/quick-start",
     docsLabel: "Vue docs",
-    command: "pnpm add @foresightjs/vue",
+    command: "pnpm add @foresightjs/vue js.foresight",
     language: "markup",
     code: `<script setup>
 import { Foresight } from '@foresightjs/vue'
@@ -59,6 +59,31 @@ import { foresight } from '@foresightjs/svelte'
 <a href="/checkout" {@attach foresight({ callback: prefetch })}>
   Checkout
 </a>`,
+  },
+  {
+    name: "solid",
+    docsLink: "/docs/solid/quick-start",
+    docsLabel: "Solid docs",
+    command: "pnpm add @foresightjs/solid js.foresight",
+    language: "jsx",
+    code: `import { foresight } from '@foresightjs/solid'
+
+<a href="/checkout" ref={foresight({ callback: prefetch })}>
+  Checkout
+</a>`,
+  },
+  {
+    name: "lit",
+    docsLink: "/docs/lit/quick-start",
+    docsLabel: "Lit docs",
+    command: "pnpm add @foresightjs/lit js.foresight",
+    language: "javascript",
+    code: `import { html } from 'lit'
+import { foresight } from '@foresightjs/lit'
+
+html\`<a href="/checkout" \${foresight({ callback: prefetch })}>
+  Checkout
+</a>\``,
   },
   {
     name: "angular",
