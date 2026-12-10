@@ -48,7 +48,9 @@ import { ForesightEventController, type CallbackCompletedEvent } from "@foresigh
 
 @customElement("prefetch-tracker")
 class PrefetchTracker extends LitElement {
-  @property({ attribute: false }) accessor onEvent?: (event: CallbackCompletedEvent) => void
+  @property({ attribute: false }) accessor onEvent:
+    | ((event: CallbackCompletedEvent) => void)
+    | undefined
 
   #completed = new ForesightEventController(this, "callbackCompleted", event =>
     this.onEvent?.(event)
