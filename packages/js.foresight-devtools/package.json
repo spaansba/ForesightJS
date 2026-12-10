@@ -12,8 +12,7 @@
     "test:run": "vp test run",
     "typecheck": "tsc --noEmit",
     "format": "vp fmt .",
-    "lint": "vp lint . --fix",
-    "prepublishOnly": "vp run lint && vp run test:run && vp run build:prod"
+    "lint": "vp lint . --fix"
   },
   "main": "./dist/index.mjs",
   "module": "./dist/index.mjs",

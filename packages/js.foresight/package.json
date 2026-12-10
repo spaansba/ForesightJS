@@ -14,8 +14,7 @@
     "test:coverage": "vp test --coverage",
     "test:run": "vp test run",
     "test:types": "tsc -p type-tests/tsconfig.json && tsc -p type-tests/tsconfig.registered.json",
-    "typecheck": "tsc --noEmit",
-    "prepublishOnly": "vp test run --project unit && vp run build:prod"
+    "typecheck": "tsc --noEmit"
   },
   "main": "./dist/index.mjs",
   "module": "./dist/index.mjs",

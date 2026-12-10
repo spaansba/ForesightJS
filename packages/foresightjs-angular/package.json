@@ -12,8 +12,7 @@
     "test": "vp test",
     "typecheck": "tsc --noEmit",
     "test:run": "vp test run",
-    "test:watch": "vp test --watch",
-    "prepublishOnly": "vp run test:run && vp run build:prod"
+    "test:watch": "vp test --watch"
   },
   "main": "./dist/fesm2022/foresightjs-angular.mjs",
   "module": "./dist/fesm2022/foresightjs-angular.mjs",
