@@ -1,6 +1,6 @@
 import { LitElement, css, html } from "lit"
 import { customElement, state } from "lit/decorators.js"
-import { ForesightManager } from "js.foresight"
+import { ForesightManager, type DeviceStrategyChangedEvent } from "js.foresight"
 
 import "./element-tab/element-tab"
 import "./base-tab/tab-selector"
@@ -11,6 +11,12 @@ import type { ControllerTabs, Corner } from "../../types/types"
 import { ForesightDevtools } from "../foresight-devtools"
 import { CLOSE_SVG, MINIMIZE_SVG } from "../../svg/svg-icons"
 import { buttonStyles } from "./shared-styles"
+
+type PanelView = { kind: "open" } | { kind: "minimized"; highlight?: string | null }
+type TouchWarning = "hidden" | "shown" | "dismissed"
+
+const touchWarningFor = (strategy: DeviceStrategyChangedEvent["newStrategy"]): TouchWarning =>
+  strategy === "touch" ? "shown" : "hidden"
 
 @customElement("control-panel")
 export class ControlPanel extends LitElement {
@@ -189,12 +195,13 @@ export class ControlPanel extends LitElement {
     `,
   ]
   @state() private activeTab: ControllerTabs
-  @state() private isMinimized: boolean =
-    ForesightDevtools.instance.getSnapshot().settings.isControlPanelDefaultMinimized
-  @state() private highlightMessage: string | null = null
-  @state() private isHighlighted = false
-  @state() private isTouchDevice: boolean = false
-  @state() private isWarningDismissed: boolean = false
+  @state() private view: PanelView = ForesightDevtools.instance.getSnapshot().settings
+    .isControlPanelDefaultMinimized
+    ? { kind: "minimized" }
+    : { kind: "open" }
+  @state() private touchWarning: TouchWarning = touchWarningFor(
+    ForesightManager.instance.getSnapshot().currentDeviceStrategy
+  )
   @state() private corner: "top-left" | "top-right" | "bottom-left" | "bottom-right" =
     "bottom-right"
 
@@ -206,7 +213,6 @@ export class ControlPanel extends LitElement {
     super()
     this.activeTab = this.getStoredTab()
     this.corner = this.getStoredCorner()
-    this.isTouchDevice = ForesightManager.instance.getSnapshot().currentDeviceStrategy === "touch"
   }
 
   connectedCallback(): void {
@@ -219,10 +225,7 @@ export class ControlPanel extends LitElement {
     ForesightManager.instance.on(
       "deviceStrategyChanged",
       e => {
-        this.isTouchDevice = e.newStrategy === "touch"
-        if (e.newStrategy === "touch") {
-          this.isWarningDismissed = false
-        }
+        this.touchWarning = touchWarningFor(e.newStrategy)
       },
       { signal }
     )
@@ -291,7 +294,7 @@ export class ControlPanel extends LitElement {
   }
 
   private dismissWarning(): void {
-    this.isWarningDismissed = true
+    this.touchWarning = "dismissed"
   }
 
   public setCorner(corner: Corner): void {
@@ -302,17 +305,13 @@ export class ControlPanel extends LitElement {
 
   private handleMinimizeClick(event: Event): void {
     event.stopPropagation()
-    this.isMinimized = !this.isMinimized
-    this.isHighlighted = false
-    this.highlightMessage = null
+    this.view = this.view.kind === "open" ? { kind: "minimized" } : { kind: "open" }
   }
 
   public highlight(message?: string): void {
-    if (!this.isMinimized) {
-      return
+    if (this.view.kind === "minimized") {
+      this.view = { kind: "minimized", highlight: message ?? null }
     }
-    this.isHighlighted = true
-    this.highlightMessage = message ?? null
   }
 
   /**
@@ -332,31 +331,34 @@ export class ControlPanel extends LitElement {
   }
 
   protected render() {
-    const showWarning = !this.isMinimized && this.isTouchDevice && !this.isWarningDismissed
+    const { view } = this
+
+    if (view.kind === "minimized") {
+      return html`
+        <div
+          class="panel ${this.corner} minimized ${view.highlight !== undefined ? "highlighted" : ""}"
+        >
+          <button class="pill" @click="${this.handleMinimizeClick}" title="Open devtools">
+            foresight ${view.highlight ? html`<span class="hint">${view.highlight}</span>` : ""}
+          </button>
+        </div>
+      `
+    }
 
     return html`
-      <div
-        class="panel ${this.corner} ${this.isMinimized ? "minimized" : ""} ${this.isHighlighted ? "highlighted" : ""}"
-      >
+      <div class="panel ${this.corner}">
+        <div class="bar">
+          <span class="brand">foresight</span>
+          <tab-selector
+            .activeTab="${this.activeTab}"
+            @tab-change="${this._handleTabChange}"
+          ></tab-selector>
+          <button class="btn" @click="${this.handleMinimizeClick}" title="Minimize">
+            ${MINIMIZE_SVG}
+          </button>
+        </div>
         ${
-          this.isMinimized
-            ? html`<button class="pill" @click="${this.handleMinimizeClick}" title="Open devtools">
-                foresight
-                ${this.highlightMessage ? html`<span class="hint">${this.highlightMessage}</span>` : ""}
-              </button>`
-            : html`<div class="bar">
-                <span class="brand">foresight</span>
-                <tab-selector
-                  .activeTab="${this.activeTab}"
-                  @tab-change="${this._handleTabChange}"
-                ></tab-selector>
-                <button class="btn" @click="${this.handleMinimizeClick}" title="Minimize">
-                  ${MINIMIZE_SVG}
-                </button>
-              </div>`
-        }
-        ${
-          showWarning
+          this.touchWarning === "shown"
             ? html`
                 <div class="touch-warning">
                   <span><b>touch device</b>, no trajectories or visibility sort</span>
@@ -367,7 +369,7 @@ export class ControlPanel extends LitElement {
               `
             : ""
         }
-        ${this.isMinimized ? "" : html`<div class="tab-content">${this.renderActiveTab()}</div>`}
+        <div class="tab-content">${this.renderActiveTab()}</div>
       </div>
     `
   }
