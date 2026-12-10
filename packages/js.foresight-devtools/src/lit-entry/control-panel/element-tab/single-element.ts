@@ -110,18 +110,29 @@ export class SingleElement extends LitElement {
   @property({ attribute: false }) onSelect: ((element: ForesightElement) => void) | undefined
 
   @state() private currentDeviceStrategy: string = "mouse"
+  @state() private isLimitedConnection: boolean = false
   private _abortController: AbortController | null = null
   connectedCallback() {
     super.connectedCallback()
     this._abortController = new AbortController()
     const { signal } = this._abortController
 
-    this.currentDeviceStrategy = ForesightManager.instance.getSnapshot().currentDeviceStrategy
+    const { currentDeviceStrategy, isLimitedConnection } = ForesightManager.instance.getSnapshot()
+    this.currentDeviceStrategy = currentDeviceStrategy
+    this.isLimitedConnection = isLimitedConnection
 
     ForesightManager.instance.on(
       "deviceStrategyChanged",
       (e: DeviceStrategyChangedEvent) => {
         this.currentDeviceStrategy = e.newStrategy
+      },
+      { signal }
+    )
+
+    ForesightManager.instance.on(
+      "connectionChanged",
+      e => {
+        this.isLimitedConnection = e.isLimitedConnection
       },
       { signal }
     )
@@ -151,7 +162,7 @@ export class SingleElement extends LitElement {
       })
     }
 
-    if (ForesightManager.instance.getSnapshot().isLimitedConnection) {
+    if (this.isLimitedConnection) {
       reasons.push({
         label: "limited",
         description: "Save-Data is on or the connection is below minimumConnectionType",

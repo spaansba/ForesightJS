@@ -90,6 +90,11 @@ interface DeviceStrategyChangedPayload extends PayloadBase {
   newStrategy: string
 }
 
+interface ConnectionChangedPayload extends PayloadBase {
+  type: "connectionChanged"
+  isLimitedConnection: boolean
+}
+
 interface SerializationErrorPayload extends PayloadBase {
   type: "serializationError"
   error: "Failed to serialize event data"
@@ -113,6 +118,7 @@ export type SerializedEventData =
   | ScrollTrajectoryUpdatePayload
   | ManagerSettingsChangedPayload
   | DeviceStrategyChangedPayload
+  | ConnectionChangedPayload
   | ManagerDataPayload
   | SerializationErrorPayload
 
@@ -247,6 +253,14 @@ export const safeSerializeEventData = <K extends keyof ForesightEventMap>(
           localizedTimestamp: new Date(event.timestamp).toLocaleTimeString(),
           logId: logId,
           summary: `${event.oldStrategy} → ${event.newStrategy}`,
+        }
+      case "connectionChanged":
+        return {
+          type: "connectionChanged",
+          isLimitedConnection: event.isLimitedConnection,
+          localizedTimestamp: new Date(event.timestamp).toLocaleTimeString(),
+          logId: logId,
+          summary: event.isLimitedConnection ? "limited" : "ok",
         }
       default: {
         const _exhaustiveCheck: never = event

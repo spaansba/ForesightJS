@@ -386,6 +386,7 @@ export interface ForesightEventMap {
   scrollTrajectoryUpdate: ScrollTrajectoryUpdateEvent
   managerSettingsChanged: ManagerSettingsChangedEvent
   deviceStrategyChanged: DeviceStrategyChangedEvent
+  connectionChanged: ConnectionChangedEvent
 }
 
 export type ForesightEvent = keyof ForesightEventMap
@@ -394,6 +395,11 @@ export interface DeviceStrategyChangedEvent extends ForesightBaseEvent {
   type: "deviceStrategyChanged"
   newStrategy: CurrentDeviceStrategy
   oldStrategy: CurrentDeviceStrategy
+}
+
+export interface ConnectionChangedEvent extends ForesightBaseEvent {
+  type: "connectionChanged"
+  isLimitedConnection: boolean
 }
 
 export interface ElementRegisteredEvent extends ForesightBaseEvent {

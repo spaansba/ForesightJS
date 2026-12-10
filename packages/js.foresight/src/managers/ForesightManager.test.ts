@@ -1475,6 +1475,21 @@ describe("ForesightManager", () => {
       expect(manager.getSnapshot().isLimitedConnection).toBe(false)
       expect(state().isActive).toBe(true)
     })
+
+    it("emits connectionChanged only when isLimitedConnection flips", () => {
+      const { manager } = setup({ enabled: false })
+      const listener = vi.fn()
+      manager.on("connectionChanged", listener)
+
+      device.connectionListeners.forEach(listener => listener())
+      expect(listener).not.toHaveBeenCalled()
+
+      device.hasConnectionLimitations.mockReturnValue(false)
+      device.connectionListeners.forEach(listener => listener())
+      expect(listener).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ type: "connectionChanged", isLimitedConnection: false })
+      )
+    })
   })
 
   describe("DOM disconnect / reconnect (KeepAlive, Teleport, re-parenting)", () => {

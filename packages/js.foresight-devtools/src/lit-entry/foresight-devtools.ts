@@ -61,6 +61,7 @@ export class ForesightDevtools extends LitElement {
       mouseTrajectoryUpdate: false,
       scrollTrajectoryUpdate: false,
       deviceStrategyChanged: true,
+      connectionChanged: true,
     },
   }
 
@@ -214,6 +215,7 @@ export class ForesightDevtools extends LitElement {
       this.updateLoggingSetting("mouseTrajectoryUpdate", props.logging.mouseTrajectoryUpdate)
       this.updateLoggingSetting("scrollTrajectoryUpdate", props.logging.scrollTrajectoryUpdate)
       this.updateLoggingSetting("deviceStrategyChanged", props.logging.deviceStrategyChanged)
+      this.updateLoggingSetting("connectionChanged", props.logging.connectionChanged)
     }
   }
 

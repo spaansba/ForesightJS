@@ -23,6 +23,7 @@ export type {
   ForesightEventMap,
   ElementRegisteredEvent,
   DeviceStrategyChangedEvent,
+  ConnectionChangedEvent,
   ElementUnregisteredEvent,
   CallbackInvokedEvent,
   CallbackCompletedEvent,

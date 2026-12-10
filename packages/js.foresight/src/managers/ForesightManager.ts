@@ -767,6 +767,12 @@ export class ForesightManager {
     for (const entry of this.elementEntries.values()) {
       this.updateElementState(entry, {})
     }
+
+    this.eventEmitter.emit({
+      type: "connectionChanged",
+      timestamp: Date.now(),
+      isLimitedConnection,
+    })
   }
 
   private handleDomMutations = (mutationsList: MutationRecord[]): void => {

@@ -20,6 +20,7 @@ export const EVENT_LOOK: Record<SerializedEventType, { label: string; color: str
   scrollTrajectoryUpdate: { label: "scroll", color: "#eab308" },
   managerSettingsChanged: { label: "settings", color: "#a8a29e" },
   deviceStrategyChanged: { label: "device", color: "#a8a29e" },
+  connectionChanged: { label: "connection", color: "#a8a29e" },
   managerDataPayload: { label: "state", color: "#a8a29e" },
   serializationError: { label: "error", color: "#f87171" },
 }

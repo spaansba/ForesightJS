@@ -159,3 +159,17 @@ type DeviceStrategyChangedEvent = {
 ```
 
 ---
+
+#### <code style={{backgroundColor: '#1e293b', color: '#f59e0b', padding: '4px 8px', borderRadius: '6px', fontSize: '1.1rem', fontWeight: '600'}}>connectionChanged</code>
+
+Fired when `isLimitedConnection` flips, either from a browser connection change (network type, Save-Data) or a new `minimumConnectionType`.
+
+```typescript
+type ConnectionChangedEvent = {
+  type: "connectionChanged"
+  timestamp: number
+  isLimitedConnection: boolean
+}
+```
+
+---

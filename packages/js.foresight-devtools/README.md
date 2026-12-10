@@ -52,6 +52,7 @@ ForesightDevtools.initialize({
     mouseTrajectoryUpdate: false, // dont log this to the devtools
     scrollTrajectoryUpdate: false, // dont log this to the devtools
     deviceStrategyChanged: true,
+    connectionChanged: true,
   },
 })
 ```
