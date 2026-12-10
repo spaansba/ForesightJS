@@ -106,16 +106,14 @@ describe("useForesight", () => {
   })
 
   it("reactivates the attached element", () => {
-    let reactivate = () => {}
     const Probe = () => {
-      const result = useForesight<HTMLButtonElement>({ callback: vi.fn() })
-      reactivate = result.reactivate
+      const { elementRef, reactivate } = useForesight<HTMLButtonElement>({ callback: vi.fn() })
 
-      return <button data-testid="el" ref={result.elementRef} />
+      return <button data-testid="el" ref={elementRef} onClick={reactivate} />
     }
     const { getByTestId } = render(<Probe />)
 
-    reactivate()
+    act(() => getByTestId("el").click())
 
     expect(reactivateSpy).toHaveBeenCalledWith(getByTestId("el"))
   })
