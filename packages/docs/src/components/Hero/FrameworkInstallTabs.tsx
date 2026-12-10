@@ -1,5 +1,5 @@
 import Link from "@docusaurus/Link"
-import { Check, Copy } from "lucide-react"
+import { Check, ChevronRight, Copy } from "lucide-react"
 import { useState } from "react"
 import { Highlight, themes } from "prism-react-renderer"
 import styles from "./frameworkinstall.module.css"
@@ -161,6 +161,7 @@ export const FrameworkInstallTabs = () => {
       <div className={styles.footer}>
         <Link to={active.docsLink} className={styles.docsLink}>
           {active.docsLabel}
+          <ChevronRight size={13} />
         </Link>
       </div>
     </div>
