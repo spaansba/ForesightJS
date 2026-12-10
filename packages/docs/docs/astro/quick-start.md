@@ -82,11 +82,11 @@ foresight({
 })
 ```
 
-See [global settings](./configuration/global-settings.md) for every option.
+See [global settings](../configuration/global-settings.md) for every option.
 
 ## Devtools
 
-The [devtools](./devtools.md) draw predictions on the page and show every registered element, which helps when tuning settings. Install them and enable the integration's `devtools` option to load them during `astro dev`:
+The [devtools](../debugging/devtools.md) draw predictions on the page and show every registered element, which helps when tuning settings. Install them and enable the integration's `devtools` option to load them during `astro dev`:
 
 ```bash
 pnpm add -D js.foresight-devtools
@@ -100,4 +100,4 @@ foresight({
 
 ## Next steps
 
-Read [Prediction strategies](./prediction-strategies.md) to see what triggers your callbacks and how to tune each strategy.
+Read [Prediction strategies](../getting-started/prediction-strategies.md) to see what triggers your callbacks and how to tune each strategy.

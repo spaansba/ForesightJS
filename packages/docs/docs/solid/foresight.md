@@ -32,11 +32,11 @@ export const PrefetchButton = () => {
 }
 ```
 
-The element is registered once it is attached and unregistered when its owner is disposed, for example when a `<Show>` or `<For>` branch is removed. The callback receives the element's [`ForesightElementState`](./configuration/registration-options.md#state-fields).
+The element is registered once it is attached and unregistered when its owner is disposed, for example when a `<Show>` or `<For>` branch is removed. The callback receives the element's [`ForesightElementState`](../configuration/registration-options.md#state-fields).
 
 ### With options
 
-For more control, pass any [registration options](./configuration/registration-options.md):
+For more control, pass any [registration options](../configuration/registration-options.md):
 
 ```tsx
 <button

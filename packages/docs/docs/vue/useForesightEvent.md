@@ -17,7 +17,7 @@ last_updated:
 
 # useForesightEvent
 
-This is meant for high-level, app-wide use cases (analytics, debugging, a global prediction counter), not per-element logic. `useForesightEvent` subscribes a component to the [`ForesightManager` events](./events.md). Pass the event name and a listener, and the composable adds and removes the listener for you.
+This is meant for high-level, app-wide use cases (analytics, debugging, a global prediction counter), not per-element logic. `useForesightEvent` subscribes a component to the [`ForesightManager` events](../events.md). Pass the event name and a listener, and the composable adds and removes the listener for you.
 
 ```html
 <script setup lang="ts">
@@ -38,4 +38,4 @@ This is meant for high-level, app-wide use cases (analytics, debugging, a global
 
 You don't need to remove the listener yourself, the composable does it for you when the component is disposed.
 
-See [Events](./events.md) for the full list of event names and their payloads.
+See [Events](../events.md) for the full list of event names and their payloads.

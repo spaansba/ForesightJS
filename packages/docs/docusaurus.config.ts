@@ -30,12 +30,6 @@ const config: Config = {
         docs: {
           sidebarPath: "./sidebars.ts",
           editUrl: "https://github.com/spaansba/ForesightJS/tree/main/packages/docs",
-          lastVersion: "current",
-          versions: {
-            current: {
-              label: "4.x",
-            },
-          },
         },
         // blog: {
         //   showReadingTime: true,
@@ -82,16 +76,40 @@ const config: Config = {
             from: "/docs/getting-started/initialize-the-manager",
             to: "/docs/getting-started/quick-start",
           },
-          ...["react", "vue", "angular", "astro", "svelte"].flatMap(framework => [
+          ...["react", "vue", "angular", "astro", "svelte", "solid", "lit"].flatMap(framework => [
+            {
+              from: `/docs/${framework}/what-is-foresightjs`,
+              to: "/docs/getting-started/what-is-foresightjs",
+            },
             {
               from: `/docs/${framework}/behind-the-scenes`,
-              to: `/docs/${framework}/prediction-strategies`,
+              to: "/docs/getting-started/prediction-strategies",
+            },
+            {
+              from: `/docs/${framework}/prediction-strategies`,
+              to: "/docs/getting-started/prediction-strategies",
             },
             { from: `/docs/${framework}/installation`, to: `/docs/${framework}/quick-start` },
             {
               from: `/docs/${framework}/initialize-the-manager`,
               to: `/docs/${framework}/quick-start`,
             },
+            {
+              from: `/docs/${framework}/configuration/global-settings`,
+              to: "/docs/configuration/global-settings",
+            },
+            {
+              from: `/docs/${framework}/configuration/registration-options`,
+              to: "/docs/configuration/registration-options",
+            },
+            { from: `/docs/${framework}/typescript`, to: "/docs/getting-started/typescript" },
+            { from: `/docs/${framework}/events`, to: "/docs/events" },
+            { from: `/docs/${framework}/devtools`, to: "/docs/debugging/devtools" },
+            {
+              from: `/docs/${framework}/static-properties`,
+              to: "/docs/debugging/static-properties",
+            },
+            { from: `/docs/${framework}/ai-context`, to: "/docs/ai-context" },
           ]),
         ],
       },
@@ -128,10 +146,6 @@ const config: Config = {
         {
           to: "https://foresightjs.com/#playground",
           label: "Playground",
-          position: "left",
-        },
-        {
-          type: "docsVersionDropdown",
           position: "left",
         },
         {

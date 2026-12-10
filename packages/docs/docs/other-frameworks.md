@@ -16,7 +16,7 @@ last_updated:
 
 # Other Frameworks
 
-There are official packages for [React](./react/quick-start.md), [Vue](./vue/quick-start.md), [Angular](./angular/quick-start.md), [Astro](./astro/quick-start.md), [Svelte](./svelte/quick-start.md), [Solid](./solid/quick-start.md), and [Lit](./lit/quick-start.md). For every other framework (Qwik, Lit, etc.) `js.foresight` has everything you need to build your own thin binding. This page shows the two pieces involved: registering from a component lifecycle, and the subscribe pattern for reactive state.
+There are official packages for [React](./react/quick-start.md) (including [Preact](./react/preact.md) via `preact/compat`), [Vue](./vue/quick-start.md), [Svelte](./svelte/quick-start.md), [Solid](./solid/quick-start.md), [Lit](./lit/quick-start.md), [Angular](./angular/quick-start.md), and [Astro](./astro/quick-start.md). For every other framework (Qwik, Alpine, etc.) `js.foresight` has everything you need to build your own thin binding. This page shows the two pieces involved: registering from a component lifecycle, and the subscribe pattern for reactive state.
 
 ## Registering from a component
 
@@ -44,7 +44,7 @@ The options are the same [registration options](./configuration/registration-opt
 If you only want to fire a callback (prefetching, preloading, etc.), the registration snippet above is all you need and you can skip this entire section. The subscribe pattern only matters when you want to drive reactive state from a registration, which is mainly something full framework adapters do (like our official [React](./react/quick-start.md), [Vue](./vue/quick-start.md), [Angular](./angular/quick-start.md), [Svelte](./svelte/quick-start.md), [Solid](./solid/quick-start.md), and [Lit](./lit/quick-start.md) packages).
 :::
 
-`register()` returns more than the unregister function: the element's full [state snapshot](./configuration/registration-options.md#registration-return-value) plus `subscribe` and `getSnapshot`. The state is an immutable snapshot whose reference is replaced (never mutated) on every logical change, which makes it plug into any reactivity system:
+`register()` returns a [`ForesightRegistration`](./configuration/registration-options.md#registration-return-value) with `unregister`, `setOptions`, `reactivate`, `subscribe`, and `getSnapshot`. The state returned by `getSnapshot()` is an immutable snapshot whose reference is replaced (never mutated) on every logical change, which makes it plug into any reactivity system:
 
 ```js
 const reg = ForesightManager.instance.register({
@@ -69,7 +69,7 @@ This is exactly how the official packages are built:
 - **React** feeds the pair straight into `useSyncExternalStore(reg.subscribe, reg.getSnapshot)`.
 - **Vue** copies snapshot fields into a reactive object inside `subscribe` and exposes them as readonly refs.
 - **Angular** stores the snapshot in a signal and updates it inside `subscribe`.
-- **Svelte (runes)** is the same idea: keep the snapshot in `$state.raw` and reassign it inside `subscribe`.
+- **Svelte (runes)** wraps `subscribe` with `createSubscriber` so reads of `getSnapshot()` track reactively without copying state.
 - **Solid** keeps the snapshot in a signal and sets it inside `subscribe`.
 - **Lit** reads `getSnapshot()` in `render` and calls `host.requestUpdate()` inside `subscribe` from a reactive controller.
 

@@ -60,7 +60,7 @@ Pass more options to tune an element:
 </button>
 ```
 
-See [registration options](./configuration/registration-options.md) for the full list.
+See [registration options](../configuration/registration-options.md) for the full list.
 
 ## Reading prediction state
 
@@ -99,11 +99,11 @@ ForesightManager.initialize({
 render(() => <App />, document.getElementById("root")!)
 ```
 
-Keep `ForesightManager.initialize` and `ForesightManager.instance` out of code that also runs on the server. See [global settings](./configuration/global-settings.md) for every option.
+Keep `ForesightManager.initialize` and `ForesightManager.instance` out of code that also runs on the server. See [global settings](../configuration/global-settings.md) for every option.
 
 ## Devtools
 
-The [devtools](./devtools.md) draw predictions on the page and show every registered element, which helps when tuning settings:
+The [devtools](../debugging/devtools.md) draw predictions on the page and show every registered element, which helps when tuning settings:
 
 ```bash
 pnpm add -D js.foresight-devtools
@@ -117,4 +117,4 @@ ForesightDevtools.initialize()
 
 ## Next steps
 
-Read [Prediction strategies](./prediction-strategies.md) to see what triggers your callbacks and how to tune each strategy.
+Read [Prediction strategies](../getting-started/prediction-strategies.md) to see what triggers your callbacks and how to tune each strategy.

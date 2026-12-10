@@ -39,7 +39,7 @@ Attach `elementRef` and you're done. The hook registers the element once it moun
 
 ## Options
 
-The options object is the [registration options](./configuration/registration-options.md), minus the `element` (the ref handles that). `callback` is the only required field.
+The options object is the [registration options](../configuration/registration-options.md), minus the `element` (the ref handles that). `callback` is the only required field.
 
 ```tsx
 useForesight({
@@ -56,7 +56,7 @@ You can change these on every render. The hook updates the existing registration
 
 ## Reactive state
 
-Everything other than `elementRef` on the return value is the element's current [state](./configuration/registration-options.md#state-fields), and it re-renders your component when it changes. The ones you'll reach for most:
+Everything other than `elementRef` and `reactivate` on the return value is the element's current [state](../configuration/registration-options.md#state-fields), and it re-renders your component when it changes. Call `reactivate()` to re-arm a finished element so its callback can fire again without waiting for `reactivateAfter`. The state fields you'll reach for most:
 
 - `status` → `"idle"` waiting for a hit, `"running"` while your (awaited) callback is mid-flight, `"succeeded"` or `"failed"` once it completed
 - `isActive` → eligible to fire (not disabled, not on a limited connection, not parked)
@@ -88,4 +88,4 @@ function PrefetchLink() {
 
 ## Framework integrations
 
-For ready-made link components built on this hook, see [Next.js](./nextjs.md) and [React Router](./react-router.md).
+For ready-made link components built on this hook, see [Next.js](./nextjs.md), [React Router](./react-router.md), and [TanStack Router](./tanstack-router.md).

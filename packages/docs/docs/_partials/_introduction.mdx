@@ -9,7 +9,7 @@ Prefetching comes down to three questions:
 - **How** to load and cache it
 - **When** to start
 
-ForesightJS answers **when**, using <Link to={props.strategiesUrl}>prediction strategies</Link> for mouse, keyboard, scroll and touch input. You answer **what** and **how** in the `callback` you give each registered element.
+ForesightJS answers **when**, using <Link to={props.strategiesUrl}>prediction strategies</Link> for mouse, keyboard, scroll and touch input. You answer **what** and **how** in the [`callback`](../configuration/registration-options.md#callback) you give each registered element.
 
 ## Why ForesightJS
 
@@ -25,7 +25,7 @@ ForesightJS is a performance tool for pages where navigation speed matters and l
 
 The full library is **{`~${sizes.min} KB`}** minified (**{`~${sizes.gzip} KB`}** gzipped). Its only dependency, [`tabbable`](https://github.com/focus-trap/tabbable), ships in a separate chunk with the keyboard predictor and only loads on the first <kbd>Tab</kbd> press:
 
-| Chunk    | Size                  | Contains                                        | Loaded when                                         |
-| -------- | --------------------- | ----------------------------------------------- | --------------------------------------------------- |
-| Core     | {`~${sizes.core} KB`} | The manager, mouse, scroll and touch predictors | Always (initial load)                               |
-| Keyboard | {`~${sizes.tab} KB`}  | Keyboard predictor and `tabbable`               | First `Tab` key press (`enableTabPrediction: true`) |
+| Chunk    | Size                  | Contains                                        | Loaded when                                                                                                      |
+| -------- | --------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Core     | {`~${sizes.core} KB`} | The manager, mouse, scroll and touch predictors | Always (initial load)                                                                                            |
+| Keyboard | {`~${sizes.tab} KB`}  | Keyboard predictor and `tabbable`               | First `Tab` key press ([`enableTabPrediction`](../configuration/global-settings.md#enabletabprediction): `true`) |

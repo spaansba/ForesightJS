@@ -2,7 +2,19 @@
   "$schema": "https://unpkg.com/@changesets/config@3.0.0/schema.json",
   "changelog": ["@changesets/changelog-github", { "repo": "spaansba/ForesightJS" }],
   "commit": false,
-  "fixed": [],
+  "fixed": [
+    [
+      "js.foresight",
+      "js.foresight-devtools",
+      "@foresightjs/react",
+      "@foresightjs/vue",
+      "@foresightjs/angular",
+      "@foresightjs/astro",
+      "@foresightjs/svelte",
+      "@foresightjs/solid",
+      "@foresightjs/lit"
+    ]
+  ],
   "linked": [],
   "access": "public",
   "baseBranch": "main",

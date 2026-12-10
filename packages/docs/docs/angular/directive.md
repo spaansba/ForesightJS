@@ -44,11 +44,11 @@ export class ExampleComponent {
 <button [fsForesight]="handlePrefetch">Hover to prefetch</button>
 ```
 
-The callback receives the element's [`ForesightElementState`](./configuration/registration-options.md#state-fields).
+The callback receives the element's [`ForesightElementState`](../configuration/registration-options.md#state-fields).
 
 ## With options
 
-For more control, pass any [registration options](./configuration/registration-options.md):
+For more control, pass any [registration options](../configuration/registration-options.md):
 
 ```html
 <button
@@ -96,4 +96,4 @@ The directive exports itself as `foresight`:
 </button>
 ```
 
-`state` is an Angular signal containing the latest immutable [`ForesightElementState`](./configuration/registration-options.md#state-fields).
+`state` is an Angular signal containing the latest immutable [`ForesightElementState`](../configuration/registration-options.md#state-fields).

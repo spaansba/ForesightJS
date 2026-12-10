@@ -38,11 +38,11 @@ class PrefetchButton extends LitElement {
 }
 ```
 
-The callback receives the element's [`ForesightElementState`](./configuration/registration-options.md#state-fields). The directive must be used in an element position, using it in a child or attribute position throws.
+The callback receives the element's [`ForesightElementState`](../configuration/registration-options.md#state-fields). The directive must be used in an element position, using it in a child or attribute position throws.
 
 ### With options
 
-For more control, pass any [registration options](./configuration/registration-options.md):
+For more control, pass any [registration options](../configuration/registration-options.md):
 
 ```ts
 html`

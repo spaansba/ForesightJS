@@ -1,4 +1,4 @@
-ForesightJS watches how a user moves through your page and calls an element's `callback` just before they reach it. It does this with a separate predictor for each way people navigate. All of them run at the same time, and whichever one predicts an element first triggers it.
+ForesightJS watches how a user moves through your page and calls an element's [`callback`](../configuration/registration-options.md#callback) just before they reach it. It does this with a separate predictor for each way people navigate. All of them run at the same time, and whichever one predicts an element first triggers it.
 
 ## Mouse prediction {#mouse-prediction}
 
@@ -99,11 +99,11 @@ Pen input counts as a pointer, so it uses mouse, keyboard and scroll prediction 
 By default each element fires its callback **once**. After that it stays inactive unless you set [`reactivateAfter`](../configuration/registration-options.md#reactivateafter).
 
 1. **Register**: the element becomes active and is watched by every enabled predictor
-2. **Predict**: a predictor triggers the element and its `status` becomes `"running"`
+2. **Predict**: a predictor triggers the element and its [`status`](../configuration/registration-options.md#state-fields) becomes `"running"`
 3. **Finish**: when the callback resolves, `status` becomes `"succeeded"` or `"failed"`
 4. **Reactivate**: after `reactivateAfter` (default `Infinity`) the element becomes active again
 
-Removing an element from the DOM does not unregister it. ForesightJS pauses it and picks it back up when it is reattached. Call `ForesightManager.instance.unregister(element)` to remove it for good.
+Removing an element from the DOM does not unregister it. ForesightJS pauses it and picks it back up when it is reattached. Call [`ForesightManager.instance.unregister(element)`](../debugging/static-properties.md#foresightmanagerinstanceunregisterelement-reason) to remove it for good.
 
 On slow connections or with data saver enabled, elements stay inactive and never fire. See [`minimumConnectionType`](../configuration/global-settings.md#minimumconnectiontype).
 

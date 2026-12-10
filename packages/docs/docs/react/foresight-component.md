@@ -41,7 +41,7 @@ You can pass your own `ref` (object or callback) to the rendered element. It is 
 
 ### Reading state in `as` form
 
-To use the [reactive state](./useForesight.md#reactive-state) in this form, pass a function as `children`, `className` or `style` — it receives the state. `Foresight` only subscribes to state-driven re-renders when one of them is a function:
+To use the [reactive state](./useForesight.md#reactive-state) in this form, pass a function as `children`, `className` or `style` and it receives the state. `Foresight` only subscribes to state-driven re-renders when one of them is a function:
 
 ```tsx
 <Foresight
@@ -76,7 +76,7 @@ function CheckoutButton() {
 }
 ```
 
-Whichever element you attach `elementRef` to gets registered, so the manager still mirrors its prediction state onto `data-*` attributes (unless you turn off the global [`setDataAttributes`](./configuration/global-settings.md#setdataattributes)). Style it with plain CSS via those attributes, or read the reactive state directly as shown above.
+Whichever element you attach `elementRef` to gets registered, so the manager still mirrors its prediction state onto `data-*` attributes (unless you turn off the global [`setDataAttributes`](../configuration/global-settings.md#setdataattributes)). Style it with plain CSS via those attributes, or read the reactive state directly as shown above.
 
 ## Options
 

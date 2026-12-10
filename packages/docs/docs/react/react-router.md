@@ -26,61 +26,38 @@ This example requires React Router v7 in [Framework Mode](https://reactrouter.co
 
 ## ForesightLink Component
 
-Below is a wrapper around the React Router `Link` that prefetches with ForesightJS using the [`useForesight`](./useForesight.md) hook. The callback flips a flag that renders `PrefetchPageLinks` for the target route. On mobile devices ForesightJS falls back to the configured [`touchDeviceStrategy`](./configuration/global-settings.md#touch-device-settings).
+Below is a wrapper around the React Router `Link` using [`<Foresight as={Link}>`](./foresight-component.md). `<Foresight>` handles its own options (`hitSlop`, `foresightName`, `meta`, `reactivateAfter`, `enabled`) and forwards the rest straight to `Link`. The callback flips a flag that renders `PrefetchPageLinks` for the target route. On mobile devices ForesightJS falls back to the configured [`touchDeviceStrategy`](../configuration/global-settings.md#touch-device-settings).
 
 ```tsx
-import { useForesight, type ForesightOptions } from "@foresightjs/react"
+import { Foresight, type ForesightAsProps } from "@foresightjs/react"
 import { useState } from "react"
-import { createPath, Link, PrefetchPageLinks, useResolvedPath, type LinkProps } from "react-router"
+import { createPath, Link, PrefetchPageLinks, useResolvedPath } from "react-router"
 
-interface ForesightLinkProps
-  extends Omit<LinkProps, "prefetch">, Omit<ForesightOptions, "callback"> {
-  children: React.ReactNode
-  className?: string
-}
+type ForesightLinkProps = Omit<ForesightAsProps<typeof Link>, "as" | "callback" | "prefetch">
 
-export function ForesightLink({
-  children,
-  className,
-  hitSlop,
-  name,
-  meta,
-  reactivateAfter,
-  enabled,
-  ...props
-}: ForesightLinkProps) {
+export function ForesightLink(props: ForesightLinkProps) {
   const [shouldPrefetch, setShouldPrefetch] = useState(false)
   const page = createPath(useResolvedPath(props.to, { relative: props.relative }))
-  const { elementRef } = useForesight<HTMLAnchorElement>({
-    callback: () => setShouldPrefetch(true),
-    hitSlop,
-    name,
-    meta,
-    reactivateAfter,
-    enabled,
-  })
 
   return (
     <>
       {shouldPrefetch && <PrefetchPageLinks page={page} />}
-      <Link {...props} ref={elementRef} prefetch="none" className={className}>
-        {children}
-      </Link>
+      <Foresight as={Link} prefetch="none" callback={() => setShouldPrefetch(true)} {...props} />
     </>
   )
 }
 ```
 
-### Usage of ForesightLink
+## Usage
 
 ```tsx
 export function Navigation() {
   return (
     <>
-      <ForesightLink to={"/contact"} hitSlop={20} name="contact-link">
+      <ForesightLink to="/contact" hitSlop={20} foresightName="contact-link">
         contact
       </ForesightLink>
-      <ForesightLink to={"/about"} name="about-link">
+      <ForesightLink to="/about" foresightName="about-link">
         about
       </ForesightLink>
     </>

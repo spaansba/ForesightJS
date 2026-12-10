@@ -65,7 +65,7 @@ Pass an options object instead of just a callback:
 </button>
 ```
 
-See [registration options](./configuration/registration-options.md) for the full list.
+See [registration options](../configuration/registration-options.md) for the full list.
 
 ## Reading prediction state
 
@@ -90,11 +90,11 @@ ForesightManager.initialize({
 })
 ```
 
-See [global settings](./configuration/global-settings.md) for every option.
+See [global settings](../configuration/global-settings.md) for every option.
 
 ## Devtools
 
-The [devtools](./devtools.md) draw predictions on the page and show every registered element, which helps when tuning settings:
+The [devtools](../debugging/devtools.md) draw predictions on the page and show every registered element, which helps when tuning settings:
 
 ```bash
 pnpm add -D js.foresight-devtools
@@ -108,4 +108,4 @@ ForesightDevtools.initialize()
 
 ## Next steps
 
-Read [Prediction strategies](./prediction-strategies.md) to see what triggers your callbacks and how to tune each strategy.
+Read [Prediction strategies](../getting-started/prediction-strategies.md) to see what triggers your callbacks and how to tune each strategy.

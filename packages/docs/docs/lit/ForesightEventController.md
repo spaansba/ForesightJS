@@ -16,7 +16,7 @@ last_updated:
 
 # ForesightEventController
 
-This is meant for high-level, app-wide use cases (analytics, debugging, a global prediction counter), not per-element logic. `ForesightEventController` subscribes a component to the [`ForesightManager` events](./events.md). Create it as a class field with the event name and a listener, and it adds and removes the listener for you.
+This is meant for high-level, app-wide use cases (analytics, debugging, a global prediction counter), not per-element logic. `ForesightEventController` subscribes a component to the [`ForesightManager` events](../events.md). Create it as a class field with the event name and a listener, and it adds and removes the listener for you.
 
 ```ts
 import { LitElement, html } from "lit"
@@ -58,4 +58,4 @@ class PrefetchTracker extends LitElement {
 }
 ```
 
-See [Events](./events.md) for the full list of event names and their payloads.
+See [Events](../events.md) for the full list of event names and their payloads.

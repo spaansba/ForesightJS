@@ -22,7 +22,7 @@ ForesightManager.instance.register({
     name: "react",
     docsLink: "/docs/react/quick-start",
     docsLabel: "React docs",
-    command: "pnpm add @foresightjs/react",
+    command: "pnpm add @foresightjs/react js.foresight",
     language: "jsx",
     code: `import { Foresight } from '@foresightjs/react'
 
@@ -34,7 +34,7 @@ ForesightManager.instance.register({
     name: "vue",
     docsLink: "/docs/vue/quick-start",
     docsLabel: "Vue docs",
-    command: "pnpm add @foresightjs/vue",
+    command: "pnpm add @foresightjs/vue js.foresight",
     language: "markup",
     code: `<script setup>
 import { Foresight } from '@foresightjs/vue'

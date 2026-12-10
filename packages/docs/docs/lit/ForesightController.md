@@ -50,7 +50,7 @@ Create the controller as a class field and put `${controller.attach}` on the ele
 
 ## Options
 
-The options are the [registration options](./configuration/registration-options.md), minus the `element` (`attach` provides that). `callback` is the only required field.
+The options are the [registration options](../configuration/registration-options.md), minus the `element` (`attach` provides that). `callback` is the only required field.
 
 A plain options object is read once. To make options follow your component's properties, pass a getter. It is re-read on every host update and the registration is updated in place. Each options object describes the full configuration, so omitted fields reset to their defaults:
 
@@ -77,7 +77,7 @@ class AboutLink extends LitElement {
 
 ## Reactive state
 
-`state` holds every [state](./configuration/registration-options.md#state-fields) field. It is an immutable snapshot that is replaced on every logical change, and the host re-renders when it changes. The ones you'll reach for most:
+`state` holds every [state](../configuration/registration-options.md#state-fields) field. It is an immutable snapshot that is replaced on every logical change, and the host re-renders when it changes. The controller also exposes `reactivate()` to re-arm a finished element so its callback can fire again without waiting for `reactivateAfter`. The state fields you'll reach for most:
 
 - `status` → `"idle"` waiting for a hit, `"running"` while your (awaited) callback is mid-flight, `"succeeded"` or `"failed"` once it completed
 - `isActive` → eligible to fire (not disabled, not on a limited connection, not parked)

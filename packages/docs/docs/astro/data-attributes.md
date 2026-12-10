@@ -34,14 +34,14 @@ If you prefer typed props over attributes, use the [`<ForesightLink>`](./foresig
 
 ## Available options
 
-These map to the core [registration options](./configuration/registration-options.md) of the same name:
+These map to the core [registration options](../configuration/registration-options.md) of the same name:
 
-| Attribute                         | Type             | Description                                                  |
-| --------------------------------- | ---------------- | ------------------------------------------------------------ |
-| `data-foresight-hit-slop`         | margin shorthand | Invisible margin around the link that expands its hit area   |
-| `data-foresight-name`             | string           | Debug name shown in the [devtools](./devtools.md) and events |
-| `data-foresight-reactivate-after` | number (ms)      | Time after which the link can trigger again                  |
-| `data-foresight-enabled`          | boolean          | Set to `"false"` to keep the link registered but inactive    |
+| Attribute                         | Type             | Description                                                             |
+| --------------------------------- | ---------------- | ----------------------------------------------------------------------- |
+| `data-foresight-hit-slop`         | margin shorthand | Invisible margin around the link that expands its hit area              |
+| `data-foresight-name`             | string           | Debug name shown in the [devtools](../debugging/devtools.md) and events |
+| `data-foresight-reactivate-after` | number (ms)      | Time after which the link can trigger again                             |
+| `data-foresight-enabled`          | boolean          | Set to `"false"` to keep the link registered but inactive               |
 
 `data-foresight-hit-slop` uses CSS margin shorthand with 1 to 4 values (top right bottom left):
 

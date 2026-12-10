@@ -11,7 +11,7 @@ export const Nav = () => {
         <nav className="flex items-center gap-4 text-sm">
           <ForesightLink
             href="/"
-            name="nav-home"
+            foresightName="nav-home"
             hitSlop={10}
             className="text-gray-700 hover:text-gray-900"
           >
@@ -19,7 +19,7 @@ export const Nav = () => {
           </ForesightLink>
           <ForesightLink
             href="/about"
-            name="nav-about"
+            foresightName="nav-about"
             hitSlop={10}
             className="text-gray-700 hover:text-gray-900"
           >
@@ -27,7 +27,7 @@ export const Nav = () => {
           </ForesightLink>
           <ForesightLink
             href="/contact"
-            name="nav-contact"
+            foresightName="nav-contact"
             hitSlop={10}
             className="text-gray-700 hover:text-gray-900"
           >
@@ -35,7 +35,7 @@ export const Nav = () => {
           </ForesightLink>
           <ForesightLink
             href="/pricing"
-            name="nav-pricing"
+            foresightName="nav-pricing"
             hitSlop={10}
             className="text-gray-700 hover:text-gray-900"
           >

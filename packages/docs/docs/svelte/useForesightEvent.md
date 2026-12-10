@@ -16,7 +16,7 @@ last_updated:
 
 # useForesightEvent
 
-This is meant for high-level, app-wide use cases (analytics, debugging, a global prediction counter), not per-element logic. `useForesightEvent` subscribes a component to the [`ForesightManager` events](./events.md). Call it during component initialization with the event name and a listener, and it adds and removes the listener for you.
+This is meant for high-level, app-wide use cases (analytics, debugging, a global prediction counter), not per-element logic. `useForesightEvent` subscribes a component to the [`ForesightManager` events](../events.md). Call it during component initialization with the event name and a listener, and it adds and removes the listener for you.
 
 ```svelte
 <script lang="ts">
@@ -46,4 +46,4 @@ The listener function is captured once. It can read current component state, but
 </script>
 ```
 
-See [Events](./events.md) for the full list of event names and their payloads.
+See [Events](../events.md) for the full list of event names and their payloads.
