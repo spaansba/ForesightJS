@@ -13,7 +13,7 @@ export type PositionObserver = {
 // [clipEdgeBitmask (1=top, 2=left, 4=right, 8=bottom), intersectionRatio, thresholdDelta]
 type Clip = readonly [number, number, number]
 
-type Visible = {
+type ElementState = {
   clip: Clip | null
   rect?: DOMRect
   borderSize?: readonly [number, number]
@@ -76,7 +76,7 @@ const projectClip = (
 export const createPositionObserver = (
   callback: (entries: PositionEntry[]) => void
 ): PositionObserver => {
-  const visible = new Map<Element, Visible>()
+  const states = new Map<Element, ElementState>()
   const lastEntries = new WeakMap<Element, PositionEntry>()
   const pending = new Map<Element, PositionEntry>()
   const abortController = new AbortController()
@@ -141,12 +141,12 @@ export const createPositionObserver = (
     rect.bottom > 0 &&
     rect.top < viewport.height
 
-  const untrack = (state: Visible) => {
+  const untrack = (state: ElementState) => {
     state.observer?.disconnect()
     state.observer = undefined
   }
 
-  const pauseHidden = (element: Element, state: Visible, rect: DOMRect) => {
+  const pauseHidden = (element: Element, state: ElementState, rect: DOMRect) => {
     state.rect = rect
     state.clip = null
     untrack(state)
@@ -154,10 +154,10 @@ export const createPositionObserver = (
   }
 
   const markHidden = (element: Element, rect: DOMRect) => {
-    const state = visible.get(element)
+    const state = states.get(element)
     if (state) {
       untrack(state)
-      visible.delete(element)
+      states.delete(element)
       resizeObserver.unobserve(element)
     }
 
@@ -166,7 +166,7 @@ export const createPositionObserver = (
 
   const hasSameBorderSize = (
     target: Element,
-    state: Visible,
+    state: ElementState,
     size: ResizeObserverSize | undefined
   ) => {
     if (!size) {
@@ -189,7 +189,7 @@ export const createPositionObserver = (
   }
 
   const track = (element: Element, rect: DOMRect, allowRecalibrate = true) => {
-    const state = visible.get(element)
+    const state = states.get(element)
     if (disconnected || !state) {
       return
     }
@@ -273,7 +273,7 @@ export const createPositionObserver = (
       return
     }
 
-    for (const [element, { observer, rect }] of visible) {
+    for (const [element, { observer, rect }] of states) {
       if (!observer && rect && intersectsViewport(rect)) {
         track(element, rect)
       }
@@ -292,7 +292,7 @@ export const createPositionObserver = (
     for (const entry of entries) {
       const { target, isIntersecting, boundingClientRect, intersectionRect, intersectionRatio } =
         entry
-      const state = visible.get(target)
+      const state = states.get(target)
       if (!state) {
         continue
       }
@@ -314,16 +314,16 @@ export const createPositionObserver = (
   })
 
   const handleScroll = (event: Event) => {
-    if (disconnected || visible.size === 0) {
+    if (disconnected || states.size === 0) {
       return
     }
 
     const scrollTarget = event.target
     if (isDocumentScroll(scrollTarget)) {
-      visible.forEach(untrack)
+      states.forEach(untrack)
       if (probe !== "all") {
         probe = "all"
-        for (const element of visible.keys()) {
+        for (const element of states.keys()) {
           probeObserver.observe(element)
         }
       }
@@ -333,7 +333,7 @@ export const createPositionObserver = (
       }
 
       let affected = false
-      for (const [element, state] of visible) {
+      for (const [element, state] of states) {
         if (!scrollTarget.contains(element)) {
           continue
         }
@@ -361,7 +361,7 @@ export const createPositionObserver = (
     }
 
     for (const { target, borderBoxSize } of entries) {
-      const state = visible.get(target)
+      const state = states.get(target)
       if (!state || hasSameBorderSize(target, state, borderBoxSize[0])) {
         continue
       }
@@ -396,10 +396,10 @@ export const createPositionObserver = (
           continue
         }
 
-        let state = visible.get(target)
+        let state = states.get(target)
         if (!state) {
           state = { clip: null }
-          visible.set(target, state)
+          states.set(target, state)
           resizeObserver.observe(target)
         }
 
@@ -432,7 +432,7 @@ export const createPositionObserver = (
     }
 
     viewport = next
-    for (const [element, state] of visible) {
+    for (const [element, state] of states) {
       const rect = element.getBoundingClientRect()
       if (!intersectsViewport(rect)) {
         pauseHidden(element, state, rect)
@@ -469,10 +469,10 @@ export const createPositionObserver = (
       visibilityObserver.observe(element)
     },
     unobserve: element => {
-      const state = visible.get(element)
+      const state = states.get(element)
       if (state) {
         untrack(state)
-        visible.delete(element)
+        states.delete(element)
       }
 
       probeObserver.unobserve(element)
@@ -485,8 +485,8 @@ export const createPositionObserver = (
       disconnected = true
       clearTimeout(scrollTimer)
       scrollTimer = undefined
-      visible.forEach(untrack)
-      visible.clear()
+      states.forEach(untrack)
+      states.clear()
       probeObserver.disconnect()
       visibilityObserver.disconnect()
       resizeObserver.disconnect()
