@@ -21,6 +21,7 @@ Pick your framework:
 
 <details>
 <summary><b>React</b> · <code>@foresightjs/react</code> (NEW)</summary>
+<br>
 
 ```bash
 pnpm add @foresightjs/react js.foresight
@@ -44,6 +45,7 @@ function PrefetchButton() {
 
 <details>
 <summary><b>Preact</b> · <code>@foresightjs/react</code> (NEW)</summary>
+<br>
 
 ```bash
 pnpm add @foresightjs/react js.foresight
@@ -57,6 +59,7 @@ Works through `preact/compat` ([`@preact/preset-vite`](https://github.com/preact
 
 <details>
 <summary><b>Vue</b> · <code>@foresightjs/vue</code> (NEW)</summary>
+<br>
 
 ```bash
 pnpm add @foresightjs/vue js.foresight
@@ -78,6 +81,7 @@ pnpm add @foresightjs/vue js.foresight
 
 <details>
 <summary><b>Angular</b> · <code>@foresightjs/angular</code> (NEW)</summary>
+<br>
 
 ```bash
 pnpm add @foresightjs/angular js.foresight
@@ -104,6 +108,7 @@ export class NavComponent {
 
 <details>
 <summary><b>Astro</b> · <code>@foresightjs/astro</code> (NEW)</summary>
+<br>
 
 ```bash
 pnpm add @foresightjs/astro js.foresight
@@ -125,6 +130,7 @@ Every internal link is now prefetched when intent is predicted. [Astro docs](htt
 
 <details>
 <summary><b>Svelte</b> · <code>@foresightjs/svelte</code> (NEW)</summary>
+<br>
 
 ```bash
 pnpm add @foresightjs/svelte js.foresight
@@ -146,6 +152,7 @@ pnpm add @foresightjs/svelte js.foresight
 
 <details>
 <summary><b>Solid</b> · <code>@foresightjs/solid</code> (NEW)</summary>
+<br>
 
 ```bash
 pnpm add @foresightjs/solid js.foresight
@@ -165,6 +172,7 @@ export const PrefetchButton = () => (
 
 <details>
 <summary><b>Lit</b> · <code>@foresightjs/lit</code> (NEW)</summary>
+<br>
 
 ```bash
 pnpm add @foresightjs/lit js.foresight
@@ -191,6 +199,7 @@ class PrefetchButton extends LitElement {
 
 <details>
 <summary><b>JavaScript</b> · <code>js.foresight</code></summary>
+<br>
 
 The framework-agnostic core, usable in any project.
 
