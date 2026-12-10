@@ -39,7 +39,7 @@ function PrefetchButton() {
 }
 ```
 
-[React docs](https://foresightjs.com/docs/react/quick-start) · [Next.js](https://foresightjs.com/docs/react/nextjs) · [React Router](https://foresightjs.com/docs/react/react-router)
+[React docs](https://foresightjs.com/docs/react/quick-start) · [Next.js](https://foresightjs.com/docs/react/nextjs) · [React Router](https://foresightjs.com/docs/react/react-router) · [TanStack Router](https://foresightjs.com/docs/react/tanstack-router)
 
 </details>
 
@@ -75,7 +75,7 @@ pnpm add @foresightjs/vue js.foresight
 </template>
 ```
 
-[Vue docs](https://foresightjs.com/docs/vue/quick-start)
+[Vue docs](https://foresightjs.com/docs/vue/quick-start) · [Nuxt](https://foresightjs.com/docs/vue/nuxt)
 
 </details>
 
@@ -146,7 +146,7 @@ pnpm add @foresightjs/svelte js.foresight
 </button>
 ```
 
-[Svelte docs](https://foresightjs.com/docs/svelte/quick-start)
+[Svelte docs](https://foresightjs.com/docs/svelte/quick-start) · [SvelteKit](https://foresightjs.com/docs/svelte/sveltekit)
 
 </details>
 
@@ -220,7 +220,7 @@ ForesightManager.instance.register({
 
 </details>
 
-Using another framework (Qwik, etc.)? See [Other Frameworks](https://foresightjs.com/docs/other-frameworks) for how to build your own thin binding on top of the core. Sharing integrations for other frameworks/packages is highly appreciated!
+Using another framework? See [Other Frameworks](https://foresightjs.com/docs/other-frameworks) for how to build your own thin binding on top of the core. Sharing integrations for other frameworks/packages is highly appreciated!
 
 ## Prediction Strategies
 

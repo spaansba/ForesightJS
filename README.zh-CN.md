@@ -39,7 +39,7 @@ function PrefetchButton() {
 }
 ```
 
-[React 文档](https://foresightjs.com/docs/react/quick-start) · [Next.js](https://foresightjs.com/docs/react/nextjs) · [React Router](https://foresightjs.com/docs/react/react-router)
+[React 文档](https://foresightjs.com/docs/react/quick-start) · [Next.js](https://foresightjs.com/docs/react/nextjs) · [React Router](https://foresightjs.com/docs/react/react-router) · [TanStack Router](https://foresightjs.com/docs/react/tanstack-router)
 
 </details>
 
@@ -75,7 +75,7 @@ pnpm add @foresightjs/vue js.foresight
 </template>
 ```
 
-[Vue 文档](https://foresightjs.com/docs/vue/quick-start)
+[Vue 文档](https://foresightjs.com/docs/vue/quick-start) · [Nuxt](https://foresightjs.com/docs/vue/nuxt)
 
 </details>
 
@@ -146,7 +146,7 @@ pnpm add @foresightjs/svelte js.foresight
 </button>
 ```
 
-[Svelte 文档](https://foresightjs.com/docs/svelte/quick-start)
+[Svelte 文档](https://foresightjs.com/docs/svelte/quick-start) · [SvelteKit](https://foresightjs.com/docs/svelte/sveltekit)
 
 </details>
 
@@ -220,7 +220,7 @@ ForesightManager.instance.register({
 
 </details>
 
-使用其他框架（Qwik 等）？请参阅[其他框架](https://foresightjs.com/docs/other-frameworks)，了解如何在核心包之上构建你自己的轻量绑定。分享其他框架/包的集成非常受欢迎！
+使用其他框架？请参阅[其他框架](https://foresightjs.com/docs/other-frameworks)，了解如何在核心包之上构建你自己的轻量绑定。分享其他框架/包的集成非常受欢迎！
 
 ## 预测策略
 
