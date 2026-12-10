@@ -19,3 +19,12 @@ ForesightJS is a performance tool for pages where navigation speed matters and l
 **Viewport prefetching loads what users never click.** It fetches every link that scrolls into view, while users click only a few. ForesightJS only prefetches the links users are heading for.
 
 **Keyboard users get less.** Hover prefetching never fires for them, and focus-based prefetching only starts once the link is already focused. ForesightJS follows Tab navigation and starts a few tab stops early.
+
+## Bundle size {#bundle-optimization}
+
+The full library is **{`~${sizes.min} KB`}** minified (**{`~${sizes.gzip} KB`}** gzipped). Its only dependency, [`tabbable`](https://github.com/focus-trap/tabbable), ships in a separate chunk with the keyboard predictor and only loads on the first <kbd>Tab</kbd> press:
+
+| Chunk    | Size                  | Contains                                        | Loaded when                                         |
+| -------- | --------------------- | ----------------------------------------------- | --------------------------------------------------- |
+| Core     | {`~${sizes.core} KB`} | The manager, mouse, scroll and touch predictors | Always (initial load)                               |
+| Keyboard | {`~${sizes.tab} KB`}  | Keyboard predictor and `tabbable`               | First `Tab` key press (`enableTabPrediction: true`) |

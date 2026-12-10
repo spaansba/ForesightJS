@@ -1,5 +1,3 @@
-import sizes from "@site/src/bundle-size.json"
-
 ForesightJS watches how a user moves through your page and calls an element's `callback` just before they reach it. It does this with a separate predictor for each way people navigate. All of them run at the same time, and whichever one predicts an element first triggers it.
 
 Each section below explains what a predictor does, when it fires and which settings tune it. Open **How it works** for the algorithms behind each one.
@@ -111,15 +109,6 @@ Removing an element from the DOM does not unregister it. ForesightJS pauses it a
 
 On slow connections or with data saver enabled, elements stay inactive and never fire. See [`minimumConnectionType`](../configuration/global-settings.md#minimumconnectiontype).
 
-## Bundle size {#bundle-optimization}
-
-The full library is **{`~${sizes.min} KB`}** minified (**{`~${sizes.gzip} KB`}** gzipped) including its dependencies, but you never load all of it up front. The keyboard predictor and its `tabbable` dependency are split into their own chunk:
-
-| Chunk    | Size                  | Contains                                        | Loaded when                                         |
-| -------- | --------------------- | ----------------------------------------------- | --------------------------------------------------- |
-| Core     | {`~${sizes.core} KB`} | The manager, mouse, scroll and touch predictors | Always (initial load)                               |
-| Keyboard | {`~${sizes.tab} KB`}  | Keyboard predictor and `tabbable`               | First `Tab` key press (`enableTabPrediction: true`) |
-
 ## Architecture
 
 You don't need any of this to use ForesightJS. It's here for contributors and the curious.
@@ -127,7 +116,7 @@ You don't need any of this to use ForesightJS. It's here for contributors and th
 <details>
 <summary>The manager</summary>
 
-`ForesightManager` is a singleton that owns all prediction logic, registered elements and global settings. Elements live in a `Map` keyed by the element itself. Registering the same element again patches its options in place, so its identity, state and subscriptions carry over, and omitted options keep their current values.
+`ForesightManager` is a singleton that owns all prediction logic, registered elements and global settings. Elements live in a `Map` keyed by the element itself. Registering an element that is already registered updates the existing registration in place. Its identity, state and subscriptions carry over, but the new options replace the old ones, so omitted options reset to their defaults.
 
 </details>
 
