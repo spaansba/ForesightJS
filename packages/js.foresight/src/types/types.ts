@@ -208,7 +208,6 @@ export type CallbackHitType =
  * Snapshot of the current ForesightManager state
  */
 export type ForesightManagerData = {
-  registeredElements: ReadonlyMap<ForesightElement, ForesightElementState>
   settings: Readonly<ForesightManagerSettings>
   currentDeviceStrategy: CurrentDeviceStrategy
   /** Whether the connection is below `minimumConnectionType` or data saver is on.

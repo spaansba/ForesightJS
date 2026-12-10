@@ -223,7 +223,6 @@ export class ForesightManager {
   /** Returns the same object until settings, device strategy or connection state change. */
   public getSnapshot(): Readonly<ForesightManagerData> {
     this.snapshot ??= {
-      registeredElements: this.registeredElements,
       settings: this._settings,
       currentDeviceStrategy: this.currentDeviceStrategy,
       isLimitedConnection: this.isLimitedConnection,
