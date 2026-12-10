@@ -80,11 +80,6 @@
   color: var(--site-text);
 }
 
-.site-section-head {
-  max-width: 640px;
-  margin-bottom: 24px;
-}
-
 .site-heading {
   margin: 0 0 12px;
   font-size: 1.75rem;
@@ -95,6 +90,7 @@
 }
 
 .site-lede {
+  max-width: 640px;
   margin: 0;
   font-size: 1rem;
   line-height: 1.6;
@@ -119,10 +115,9 @@
 .site-group-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   margin: 0 0 16px;
-  font-family: var(--site-mono);
-  font-size: 12px;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--site-muted);
 }
@@ -130,7 +125,7 @@
 .site-group-head::after {
   content: "";
   flex: 1;
-  border-top: 1px dashed var(--site-line);
+  border-top: 1px solid var(--site-line);
 }
 
 .site-marker {
@@ -140,6 +135,27 @@
   height: 7px;
   border: 1px solid var(--marker, var(--site-muted));
   background: var(--marker-fill, transparent);
+}
+
+.site-marker[data-kind="mouse"] {
+  --marker: var(--site-mouse);
+}
+
+.site-marker[data-kind="tab"] {
+  --marker: var(--site-tab);
+}
+
+.site-marker[data-kind="scroll"] {
+  --marker: var(--site-scroll);
+}
+
+.site-marker[data-kind="touch"] {
+  --marker: var(--site-text);
+}
+
+.site-marker[data-state="on"] {
+  --marker: var(--site-text);
+  --marker-fill: var(--site-text);
 }
 
 .site-marker[data-state="running"] {
@@ -159,10 +175,15 @@
   border-radius: var(--site-radius);
   background: var(--site-raised);
   font-family: var(--site-mono);
-  font-size: 11px;
-  line-height: 18px;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
   color: var(--site-text);
   box-shadow: none;
+}
+
+.site-btn:focus-visible {
+  outline: 1px solid var(--site-text);
+  outline-offset: 2px;
 }
 
 .site-btn {
@@ -173,8 +194,7 @@
   padding: 0 16px;
   border-radius: var(--site-radius);
   border: 1px solid transparent;
-  font-family: var(--site-mono);
-  font-size: 13px;
+  font-size: 0.875rem;
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
@@ -189,18 +209,9 @@
   text-decoration: none;
 }
 
-.site-btn:focus-visible {
-  outline: 1px dashed var(--site-text);
-  outline-offset: 2px;
-}
-
-.site-btn--primary {
-  background: var(--site-text);
-  color: var(--site-bg);
-}
-
+.site-btn--primary,
 .site-btn--primary:hover {
-  background: #ffffff;
+  background: var(--site-text);
   color: var(--site-bg);
 }
 
@@ -218,7 +229,7 @@
 .site-btn--small {
   height: 28px;
   padding: 0 12px;
-  font-size: 12px;
+  font-size: 0.8125rem;
 }
 
 @media screen and (max-width: 768px) {

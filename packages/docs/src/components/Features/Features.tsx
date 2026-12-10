@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react"
 import Link from "@docusaurus/Link"
 import styles from "./features.module.css"
 
@@ -9,20 +8,20 @@ const devices = [
       {
         name: "Mouse trajectory",
         href: "/docs/Behind_the_Scenes#mouse-prediction",
-        color: "var(--site-mouse)",
+        kind: "mouse",
         description:
           "Reads cursor movement to predict which link the user is heading toward and prefetches before they arrive.",
       },
       {
         name: "Keyboard navigation",
         href: "/docs/Behind_the_Scenes#keyboard-prediction",
-        color: "var(--site-tab)",
+        kind: "tab",
         description: "Prefetches once the user is N tab stops away from a registered element.",
       },
       {
         name: "Scroll",
         href: "/docs/Behind_the_Scenes#scroll-prediction",
-        color: "var(--site-scroll)",
+        kind: "scroll",
         description:
           "Predicts which elements will be reached from the scroll direction and prefetches them on the way.",
       },
@@ -34,13 +33,13 @@ const devices = [
       {
         name: "Viewport enter",
         href: "/docs/Behind_the_Scenes#touch-device-users",
-        color: "var(--site-text)",
+        kind: "touch",
         description: "Prefetches when a registered element scrolls into the viewport.",
       },
       {
         name: "onTouchStart",
         href: "/docs/Behind_the_Scenes#touch-device-users",
-        color: "var(--site-text)",
+        kind: "touch",
         description: "Starts prefetching on the first touch, before the tap completes.",
       },
     ],
@@ -56,12 +55,9 @@ export const Features = () => {
             <h2 className="site-group-head">{device.title}</h2>
             <ul className={styles.list}>
               {device.techniques.map(technique => (
-                <li key={technique.name}>
+                <li key={technique.name} className={styles.item}>
+                  <span className="site-marker" data-kind={technique.kind} />
                   <h3 className={styles.name}>
-                    <span
-                      className="site-marker"
-                      style={{ "--marker": technique.color } as CSSProperties}
-                    />
                     <Link to={technique.href} className={styles.link}>
                       {technique.name}
                     </Link>

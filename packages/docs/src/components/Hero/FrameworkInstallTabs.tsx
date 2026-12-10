@@ -136,23 +136,31 @@ export const FrameworkInstallTabs = () => {
           {copied ? <Check size={13} /> : <Copy size={13} />}
         </button>
       </div>
-      <Highlight theme={themes.vsDark} code={active.code} language={active.language}>
-        {({ tokens, getLineProps, getTokenProps }) => (
-          <pre className={styles.code}>
-            {tokens.map((line, i) => (
-              <div key={i} {...getLineProps({ line })}>
-                {line.map((token, key) => (
-                  <span key={key} {...getTokenProps({ token })} />
+      <div className={styles.snippets}>
+        {frameworks.map(framework => (
+          <Highlight
+            key={framework.name}
+            theme={themes.vsDark}
+            code={framework.code}
+            language={framework.language}
+          >
+            {({ tokens, getLineProps, getTokenProps }) => (
+              <pre className={styles.code} data-active={framework === active || undefined}>
+                {tokens.map((line, i) => (
+                  <div key={i} {...getLineProps({ line })}>
+                    {line.map((token, key) => (
+                      <span key={key} {...getTokenProps({ token })} />
+                    ))}
+                  </div>
                 ))}
-              </div>
-            ))}
-          </pre>
-        )}
-      </Highlight>
+              </pre>
+            )}
+          </Highlight>
+        ))}
+      </div>
       <div className={styles.footer}>
-        <span>That's the whole setup</span>
         <Link to={active.docsLink} className={styles.docsLink}>
-          {active.docsLabel} →
+          {active.docsLabel}
         </Link>
       </div>
     </div>

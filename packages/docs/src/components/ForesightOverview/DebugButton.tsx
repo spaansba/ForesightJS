@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react"
 import useDebugMode from "../../hooks/useDebugMode"
 import Tooltip from "./Tooltip"
 
@@ -19,17 +18,7 @@ const DebugButton = () => {
         onClick={toggleDebugMode}
         aria-pressed={debugMode}
       >
-        <span
-          className="site-marker"
-          style={
-            debugMode
-              ? ({
-                  "--marker": "var(--site-text)",
-                  "--marker-fill": "var(--site-text)",
-                } as CSSProperties)
-              : undefined
-          }
-        />
+        <span className="site-marker" data-state={debugMode ? "on" : undefined} />
         Devtools {debugMode ? "on" : "off"}
       </button>
     </Tooltip>

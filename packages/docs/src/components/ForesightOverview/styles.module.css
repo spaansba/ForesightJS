@@ -10,8 +10,7 @@
   align-items: center;
   gap: 6px;
   margin: 12px 0 0;
-  font-family: var(--site-mono);
-  font-size: 12px;
+  font-size: 0.8125rem;
   color: var(--site-muted);
 }
 
@@ -30,9 +29,7 @@
   border: 1px solid var(--site-line);
   border-radius: var(--site-radius);
   background: var(--site-raised);
-  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.7);
-  font-family: var(--site-mono);
-  font-size: 12px;
+  font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--site-text);
   pointer-events: none;

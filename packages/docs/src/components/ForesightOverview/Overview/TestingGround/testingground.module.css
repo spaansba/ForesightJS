@@ -2,6 +2,7 @@
   display: grid;
   grid-template-columns: 150px minmax(0, 1fr);
   border: 1px solid var(--site-line);
+  border-radius: var(--site-radius);
   background: var(--site-bg);
 }
 
@@ -20,6 +21,7 @@
   height: 32px;
   padding: 0 10px;
   font-size: 0.875rem;
+  border-radius: var(--site-radius);
   color: var(--site-muted);
   cursor: pointer;
   transition:
@@ -34,7 +36,7 @@
 }
 
 .link:focus-visible {
-  outline: 1px dashed var(--site-text);
+  outline: 1px solid var(--site-text);
   outline-offset: -2px;
 }
 
@@ -45,9 +47,8 @@
 
 .empty {
   margin: 0;
-  font-family: var(--site-mono);
-  font-size: 12px;
-  color: var(--site-dim);
+  font-size: 0.875rem;
+  color: var(--site-muted);
 }
 
 .title {
@@ -63,14 +64,14 @@
   gap: 8px;
   margin: 0 0 16px;
   font-family: var(--site-mono);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   color: var(--site-muted);
 }
 
 .description {
   margin: 0 0 24px;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   color: var(--site-muted);
 }
 
@@ -92,29 +93,18 @@
   width: 60%;
 }
 
-.loading {
-  display: grid;
-  gap: 8px;
+.page[data-loading] {
   animation: pulse 0.8s ease-in-out infinite alternate;
 }
 
-.loading span {
-  height: 12px;
+.page[data-loading] :is(.meta, .title, .description) span,
+.page[data-loading] .skeleton span {
   background: var(--site-hover);
+  color: transparent;
 }
 
-.loading .loadingTitle {
-  width: 40%;
-  height: 20px;
-  margin: 32px 0 40px;
-}
-
-.loading span:nth-child(3) {
-  width: 80%;
-}
-
-.loading span:nth-child(4) {
-  width: 60%;
+.page[data-loading] .meta svg {
+  visibility: hidden;
 }
 
 @keyframes pulse {

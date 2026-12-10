@@ -12,11 +12,6 @@
   color: var(--site-text);
 }
 
-.titleMuted {
-  display: block;
-  color: var(--site-muted);
-}
-
 .description {
   max-width: 520px;
   margin: 0 0 32px;
@@ -40,8 +35,7 @@
 }
 
 .stat {
-  font-family: var(--site-mono);
-  font-size: 12px;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   color: var(--site-muted);
   text-decoration: none;
@@ -54,6 +48,7 @@
 }
 
 .statValue {
+  font-family: var(--site-mono);
   color: var(--site-text);
 }
 

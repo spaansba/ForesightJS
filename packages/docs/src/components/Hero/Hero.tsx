@@ -48,7 +48,11 @@ export const Hero = () => {
       nameTags: false,
     },
     isControlPanelDefaultMinimized: true,
-    logging: { callbackCompleted: true, callbackInvoked: true, managerSettingsChanged: true },
+    logging: {
+      callbackCompleted: true,
+      callbackInvoked: true,
+      managerSettingsChanged: true,
+    },
   })
 
   const turnOffDebugMode = () => {
@@ -61,10 +65,7 @@ export const Hero = () => {
     <section className={styles.hero}>
       <div className={`site-container ${styles.grid}`}>
         <div>
-          <h1 className={styles.title}>
-            Your user's next move
-            <span className={styles.titleMuted}>already fetched</span>
-          </h1>
+          <h1 className={styles.title}>Prefetch what users are about to click</h1>
           <p className={styles.description}>
             ForesightJS predicts user intent from mouse, keyboard and scroll cues, so prefetching
             starts before the click and only for what the user is heading toward.

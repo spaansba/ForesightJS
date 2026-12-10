@@ -12,9 +12,9 @@
   height: 48px;
   padding: 0 12px;
   border: 1px solid var(--site-line);
+  border-radius: var(--site-radius);
   background: var(--site-raised);
-  font-family: var(--site-mono);
-  font-size: 12px;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   color: var(--site-muted);
   cursor: default;
@@ -24,7 +24,7 @@
 }
 
 .card:focus-visible {
-  outline: 1px dashed var(--site-text);
+  outline: 1px solid var(--site-text);
   outline-offset: 2px;
 }
 

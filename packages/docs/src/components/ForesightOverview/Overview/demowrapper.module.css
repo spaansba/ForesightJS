@@ -3,10 +3,7 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 24px;
-}
-
-.head > :global(.site-section-head) {
-  max-width: none;
+  margin-bottom: 24px;
 }
 
 .toolbar {
@@ -26,7 +23,7 @@
 
 .mobileMessage p {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   line-height: 1.6;
   color: var(--site-muted);
 }
@@ -36,7 +33,7 @@
     display: block;
   }
 
-  .playground {
+  .desktopOnly {
     display: none;
   }
 }

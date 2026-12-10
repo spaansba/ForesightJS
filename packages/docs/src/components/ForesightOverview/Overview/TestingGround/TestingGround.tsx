@@ -91,28 +91,26 @@ const TestingGround = ({ prefetch }: { prefetch: boolean }) => {
 
       <div className={styles.content}>
         {!opened && <p className={styles.empty}>Pick a page from the menu</p>}
-        {opened?.loading && (
-          <div className={styles.loading}>
-            <span className={styles.loadingTitle} />
-            <span />
-            <span />
-            <span />
-          </div>
-        )}
-        {opened && !opened.loading && (
-          <>
+        {opened && (
+          <div className={styles.page} data-loading={opened.loading || undefined}>
             <p className={styles.meta}>
               <Timer size={13} />
-              {opened.ms < INSTANT_MS ? "instant" : `${opened.ms}ms`}
+              <span>
+                {opened.loading ? "loading" : opened.ms < INSTANT_MS ? "instant" : `${opened.ms}ms`}
+              </span>
             </p>
-            <h4 className={styles.title}>{opened.page.name}</h4>
-            <p className={styles.description}>{opened.page.description}</p>
+            <h4 className={styles.title}>
+              <span>{opened.page.name}</span>
+            </h4>
+            <p className={styles.description}>
+              <span>{opened.page.description}</span>
+            </p>
             <div className={styles.skeleton}>
               <span />
               <span />
               <span />
             </div>
-          </>
+          </div>
         )}
       </div>
     </div>
