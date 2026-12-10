@@ -63,5 +63,5 @@ export const useForesight = (options: MaybeRefOrGetter<ForesightOptions>): Fores
     unsubscribe()
   })
 
-  return { ...toRefs(readonly(state)), elementRef }
+  return { ...toRefs(readonly(state)), elementRef, reactivate: handle.reactivate }
 }

@@ -22,6 +22,7 @@
 
 <button onclick={() => (visible = !visible)}>toggle</button>
 <button onclick={() => (key += 1)}>replace</button>
+<button onclick={() => result.reactivate()}>reactivate</button>
 {#if visible}
   {#key key}
     <a

@@ -2,7 +2,14 @@ import { defineComponent, h, nextTick, reactive, ref } from "vue"
 import { mount } from "@vue/test-utils"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { createUnregisteredSnapshot, type ForesightCallback } from "js.foresight"
-import { mockState, registerSpy, setOptionsSpy, unregisterSpy, HOVER_CONTEXT } from "../tests/setup"
+import {
+  mockState,
+  reactivateSpy,
+  registerSpy,
+  setOptionsSpy,
+  unregisterSpy,
+  HOVER_CONTEXT,
+} from "../tests/setup"
 import type { ForesightOptions } from "../types"
 import { useForesight } from "./useForesight"
 
@@ -37,6 +44,23 @@ describe("useForesight", () => {
     const arg = registerSpy.mock.calls[0][0]
     expect(arg.element).toBeInstanceOf(HTMLButtonElement)
     expect(arg.name).toBe("test-btn")
+  })
+
+  it("reactivates the bound element", async () => {
+    const Component = defineComponent({
+      setup() {
+        return useForesight({ callback: vi.fn() })
+      },
+      render() {
+        return h("button", { ref: this.elementRef })
+      },
+    })
+
+    const wrapper = mount(Component, { attachTo: document.body })
+    await nextTick()
+    wrapper.vm.reactivate()
+
+    expect(reactivateSpy).toHaveBeenCalledWith(wrapper.element)
   })
 
   it("accepts a getter as options (reactive deps tracked)", async () => {

@@ -74,7 +74,7 @@ const ForesightRenderProp = <T extends HTMLElement>({
 }: ForesightProps<T>): ReactNode => {
   const { elementRef, handle } = useForesightRegistration<T>(toRegistrationOptions(options))
 
-  return children(useForesightState(handle, { elementRef }))
+  return children(useForesightState(handle, { elementRef, reactivate: handle.reactivate }))
 }
 
 const ForesightElement = ({
