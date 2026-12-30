@@ -21,7 +21,9 @@
   let selectedImage = $state<DemoImage>()
 
   const page = $derived(activeSlug ? pageQuery.select(pages.current, activeSlug) : undefined)
-  const imageUrl = $derived(selectedImage && imageQuery.select(images.current, selectedImage).data?.url)
+  const imageUrl = $derived(
+    selectedImage && imageQuery.select(images.current, selectedImage).data?.url
+  )
 
   const openPage = (slug: string) => {
     activeSlug = slug

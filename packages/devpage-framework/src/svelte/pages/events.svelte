@@ -29,13 +29,15 @@
   <div class="page-header">
     <h1 class="page-title">Events</h1>
     <div class="flex gap-2">
-      <button type="button" class="btn" onclick={togglePause}>{log.paused ? "Resume" : "Pause"}</button>
+      <button type="button" class="btn" onclick={togglePause}>
+        {log.paused ? "Resume" : "Pause"}
+      </button>
       <button type="button" class="btn" onclick={clearLog}>Clear</button>
     </div>
   </div>
   <p class="page-intro">
-    Live stream from <code>useForesightEvent</code>, one subscription per event type. Hover the elements below to
-    generate events.
+    Live stream from <code>useForesightEvent</code>, one subscription per event type. Hover the
+    elements below to generate events.
   </p>
 
   <Sections sections={EVENT_SECTIONS} />

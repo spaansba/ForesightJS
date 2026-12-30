@@ -28,8 +28,9 @@
     <a
       href="/about"
       {@attach mode === "hook" ? result.attach : foresight(() => ({ callback, ...options }))}
-      >About</a
     >
+      About
+    </a>
   {/key}
 {/if}
 <output>{JSON.stringify(result.state)}</output>

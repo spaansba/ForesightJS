@@ -4,7 +4,8 @@ import { serializeHitSlop } from "../hitSlop"
 import { FORESIGHT_STRATEGY, type ForesightLinkOptions } from "../types"
 
 interface Props
-  extends ForesightLinkOptions,
+  extends
+    ForesightLinkOptions,
     Omit<HTMLAttributes<"a">, "data-astro-prefetch" | keyof ForesightLinkOptions> {}
 
 const { hitSlop, name, reactivateAfter, enabled, ...rest } = Astro.props
@@ -23,4 +24,7 @@ const attributes = {
   data-foresight-hit-slop={attributes.hitSlop}
   data-foresight-name={attributes.name}
   data-foresight-reactivate-after={attributes.reactivateAfter}
-  data-foresight-enabled={attributes.enabled}><slot /></a>
+  data-foresight-enabled={attributes.enabled}
+>
+  <slot />
+</a>
