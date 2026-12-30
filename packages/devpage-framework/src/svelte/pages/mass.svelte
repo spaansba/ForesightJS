@@ -18,7 +18,9 @@
   <div class="page-header">
     <div>
       <h1 class="page-title">Mass performance test</h1>
-      <p class="page-intro">{count.toLocaleString()} registered elements. Hover to trigger callbacks.</p>
+      <p class="page-intro">
+        {count.toLocaleString()} registered elements. Hover to trigger callbacks.
+      </p>
     </div>
     <div class="flex items-center gap-4 text-xs">
       <span class="font-mono">{hitCount} hits</span>

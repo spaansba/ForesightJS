@@ -14,7 +14,9 @@
     <div class="section-header">
       <h3 class="section-title">{section.title}</h3>
       {#if section.toggle}
-        <button type="button" class="btn" onclick={section.toggle.flip}>{section.toggle.label}</button>
+        <button type="button" class="btn" onclick={section.toggle.flip}>
+          {section.toggle.label}
+        </button>
       {/if}
     </div>
     <div class="cards">
@@ -30,7 +32,9 @@
             <p class="card-desc">{card.description}</p>
           {/if}
           {#if card.toggle}
-            <button type="button" class="btn" onclick={card.toggle.flip}>{card.toggle.label}</button>
+            <button type="button" class="btn" onclick={card.toggle.flip}>
+              {card.toggle.label}
+            </button>
           {/if}
         </article>
       {/each}

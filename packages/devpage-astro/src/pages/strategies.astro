@@ -16,23 +16,21 @@ const strategies = [
 
 <Layout title="Foresight vs native strategies">
   <p class="text-sm text-gray-700 leading-relaxed max-w-2xl">
-    The same target page linked once per strategy. Watch the network tab to compare
-    when each one fires.
+    The same target page linked once per strategy. Watch the network tab to compare when each one
+    fires.
   </p>
 
   <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-    {
-      strategies.map(({ strategy, detail }) => (
-        <a class={card} href="/about/" data-astro-prefetch={strategy}>
-          <span class="text-sm font-medium text-gray-900 font-mono">{strategy}</span>
-          <span class="block text-xs text-gray-500">{detail}</span>
-        </a>
-      ))
-    }
+    {strategies.map(({ strategy, detail }) => (
+      <a class={card} href="/about/" data-astro-prefetch={strategy}>
+        <span class="text-sm font-medium text-gray-900 font-mono">{strategy}</span>
+        <span class="block text-xs text-gray-500">{detail}</span>
+      </a>
+    ))}
   </div>
 
   <p class="text-xs text-gray-400 font-mono">
-    all five point at the same url, whichever fires first wins and the rest dedupe against
-    astro's prefetch cache
+    all five point at the same url, whichever fires first wins and the rest dedupe against astro's
+    prefetch cache
   </p>
 </Layout>

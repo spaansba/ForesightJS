@@ -28,7 +28,9 @@
 
 <main class="page">
   <h1 class="page-title">Svelte specific</h1>
-  <p class="page-intro">The shared pages use <code>useForesight</code> with a getter. These cover the rest.</p>
+  <p class="page-intro">
+    The shared pages use <code>useForesight</code> with a getter. These cover the rest.
+  </p>
 
   <section class="section">
     <div class="section-header"><h3 class="section-title">{"{@attach foresight()}"}</h3></div>
@@ -62,7 +64,10 @@
         <h4 class="card-title">Reactive enabled</h4>
         <button
           type="button"
-          class={["target size-40", attachmentEnabled ? "bg-teal-200" : "bg-gray-300 text-gray-500"]}
+          class={[
+            "target size-40",
+            attachmentEnabled ? "bg-teal-200" : "bg-gray-300 text-gray-500",
+          ]}
           {@attach foresight(() => ({
             name: "attachment-enabled",
             callback: () => {},
@@ -83,12 +88,16 @@
     <div class="cards">
       <article class="card">
         <h4 class="card-title">Plain object</h4>
-        <button type="button" class="target size-40 bg-blue-200" {@attach fixed.attach}>fixed-options</button>
+        <button type="button" class="target size-40 bg-blue-200" {@attach fixed.attach}>
+          fixed-options
+        </button>
         <Rows rows={statsRows(fixed.state)} />
       </article>
       <article class="card">
         <h4 class="card-title">Swappable object</h4>
-        <button type="button" class="target size-40 bg-blue-200" {@attach swapped.attach}>{swappable.name}</button>
+        <button type="button" class="target size-40 bg-blue-200" {@attach swapped.attach}>
+          {swappable.name}
+        </button>
         <Rows rows={statsRows(swapped.state)} />
         <button
           type="button"
@@ -100,13 +109,19 @@
       </article>
       <article class="card">
         <h4 class="card-title">Getter</h4>
-        <button type="button" class="target size-40 bg-blue-200" {@attach getter.attach}>getter</button>
+        <button type="button" class="target size-40 bg-blue-200" {@attach getter.attach}>
+          getter
+        </button>
         <Rows rows={statsRows(getter.state)} />
-        <p class="card-desc">Tracks reactivateAfter ({demo.current.reactivateAfter}ms) from the top bar.</p>
+        <p class="card-desc">
+          Tracks reactivateAfter ({demo.current.reactivateAfter}ms) from the top bar.
+        </p>
       </article>
       <article class="card">
         <h4 class="card-title">Through a component</h4>
-        <SpreadButton class="target size-40 bg-rose-200" {@attach spread.attach}>through-component</SpreadButton>
+        <SpreadButton class="target size-40 bg-rose-200" {@attach spread.attach}>
+          through-component
+        </SpreadButton>
         <Rows rows={statsRows(spread.state)} />
         <p class="card-desc">The attachment is spread onto the inner button.</p>
       </article>
@@ -117,10 +132,16 @@
     <div class="section-header">
       <h3 class="section-title">Keyed each of attachments</h3>
       <div class="flex gap-2">
-        <button type="button" class="btn" onclick={() => (tasks = [...tasks, (tasks.at(-1) ?? 0) + 1])}>
+        <button
+          type="button"
+          class="btn"
+          onclick={() => (tasks = [...tasks, (tasks.at(-1) ?? 0) + 1])}
+        >
           add
         </button>
-        <button type="button" class="btn" onclick={() => (tasks = tasks.slice(0, -1))}>remove</button>
+        <button type="button" class="btn" onclick={() => (tasks = tasks.slice(0, -1))}>
+          remove
+        </button>
       </div>
     </div>
     <div class="flex flex-wrap gap-3">
