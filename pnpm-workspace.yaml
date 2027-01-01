@@ -13,11 +13,11 @@ allowBuilds:
   sharp: false
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8000
-  vitest: 5.1.0
-  vite-plus: 1.7.0
-  "@vitest/browser-playwright": 5.1.0
-  "@vitest/coverage-v8": 5.1.0
-  "@vitest/ui": 5.1.0
+  vitest: 5.1.2
+  vite-plus: 1.10.0
+  "@vitest/browser-playwright": 5.1.2
+  "@vitest/coverage-v8": 5.1.2
+  "@vitest/ui": 5.1.2
 overrides:
   css-what@>=2.0.0 <8.1.0: ^8.1.0
   glob@<=14.0.5: ^14.0.6
