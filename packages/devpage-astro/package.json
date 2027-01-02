@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@foresightjs/astro": "workspace:*",
-    "astro": "^7.4.12",
+    "astro": "^7.5.0",
     "js.foresight": "workspace:*",
     "js.foresight-devtools": "workspace:*"
   },

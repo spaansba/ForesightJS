@@ -26,10 +26,10 @@
   },
   "devDependencies": {
     "@changesets/changelog-github": "^1.0.0",
-    "@changesets/cli": "^3.0.3",
-    "eslint-plugin-lit": "^2.3.1",
-    "eslint-plugin-wc": "^3.1.0",
-    "fallow": "^3.43.2",
+    "@changesets/cli": "^3.1.0",
+    "eslint-plugin-lit": "^2.4.0",
+    "eslint-plugin-wc": "^3.1.1",
+    "fallow": "^3.56.0",
     "typescript": "^6.0.3",
     "vite": "catalog:",
     "vite-plus": "catalog:"
