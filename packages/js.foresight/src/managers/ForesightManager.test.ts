@@ -724,6 +724,98 @@ describe("ForesightManager", () => {
     })
   })
 
+  describe("Lazy desktop predictor", () => {
+    const mockDesktopModule = (load: () => void) => {
+      vi.doMock("../predictors/DesktopPredictor", async importOriginal => {
+        load()
+
+        return await importOriginal()
+      })
+    }
+
+    afterEach(() => {
+      vi.doUnmock("../predictors/DesktopPredictor")
+      device.userUsesTouchDevice.mockReturnValue(false)
+    })
+
+    it("only loads on touch devices once a mouse is used", async () => {
+      const load = vi.fn()
+      mockDesktopModule(load)
+      device.userUsesTouchDevice.mockReturnValue(true)
+      const { element, callback } = setup()
+      await settle()
+      pointerMove(10, 10, "touch")
+      await settle()
+      expect(load).not.toHaveBeenCalled()
+
+      pointerMove(10, 10, "mouse")
+      await settle()
+      expect(load).toHaveBeenCalledOnce()
+
+      await hover(element)
+      expect(callback).toHaveBeenCalledOnce()
+    })
+
+    it("starts loading before an element is registered", async () => {
+      const load = vi.fn()
+      mockDesktopModule(load)
+      ForesightManager.initialize()
+      await settle()
+
+      expect(load).toHaveBeenCalledOnce()
+    })
+
+    it("hits an element the pointer came to rest on while loading", async () => {
+      const { callback } = setup()
+      pointerMove(150, 150)
+      expect(callback).not.toHaveBeenCalled()
+
+      await settle()
+      vi.advanceTimersToNextFrame()
+
+      expect(callback).toHaveBeenCalledOnce()
+    })
+
+    it("does not start when the device switches to touch while loading", async () => {
+      setup()
+      pointerMove(10, 10, "touch")
+      await settle()
+
+      expect(positionObservers.size).toBe(0)
+    })
+
+    it("starts one predictor when prediction restarts while loading", async () => {
+      const { manager, element } = setup()
+      manager.unregister(element)
+      manager.register({ element, callback: vi.fn() })
+      await settle()
+
+      expect(positionObservers.size).toBe(1)
+    })
+
+    it("retries on pointermove after a failed load", async () => {
+      const load = vi.fn().mockImplementationOnce(() => {
+        throw new Error("offline")
+      })
+      mockDesktopModule(load)
+      const { element, callback } = setup()
+      await settle()
+
+      await hover(element)
+      await settle()
+      expect(load).toHaveBeenCalledOnce()
+      expect(callback).not.toHaveBeenCalled()
+
+      await vi.advanceTimersByTimeAsync(5000)
+      await hover(element)
+      await settle()
+      vi.advanceTimersToNextFrame()
+
+      expect(load).toHaveBeenCalledTimes(2)
+      expect(callback).toHaveBeenCalledOnce()
+    })
+  })
+
   describe("Predictor lifecycle", () => {
     it("stops observing positions after teardown", async () => {
       const { manager, element } = setup()

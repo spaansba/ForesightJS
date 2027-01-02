@@ -45,18 +45,13 @@ import type {
   ForesightManagerSettingsInput,
 } from "../types/types"
 import type { Predictor, PredictorContext } from "../predictors/types"
-import { startDesktopPredictor } from "../predictors/DesktopPredictor"
+import type { startDesktopPredictor } from "../predictors/DesktopPredictor"
 import { startViewportPredictor } from "../predictors/ViewportPredictor"
 import { startTouchStartPredictor } from "../predictors/TouchStartPredictor"
 
-const startPredictor = (
-  strategy: CurrentDeviceStrategy,
-  ctx: PredictorContext
-): Predictor | null => {
-  if (strategy === "mouse" || strategy === "pen") {
-    return startDesktopPredictor(ctx)
-  }
+const DESKTOP_PREDICTOR_RETRY_MS = 5000
 
+const startTouchPredictor = (ctx: PredictorContext): Predictor | null => {
   switch (ctx.settings.touchDeviceStrategy) {
     case "viewport":
       return startViewportPredictor(ctx)
@@ -120,6 +115,11 @@ export class ForesightManager {
     pending: PointerEvent | null
   } | null = null
   private predictorContext: PredictorContext
+  /** Loaded on demand so touch devices never download the desktop prediction code. */
+  private desktopPredictor:
+    | { status: "idle" }
+    | { status: "loading" }
+    | { status: "ready"; start: typeof startDesktopPredictor } = { status: "idle" }
 
   private domObserver: MutationObserver | null = null
   private currentDeviceStrategy: CurrentDeviceStrategy = userUsesTouchDevice() ? "touch" : "mouse"
@@ -142,6 +142,15 @@ export class ForesightManager {
       updateElementState: this.updateElementState.bind(this),
       updateElementBounds: this.updateElementBounds.bind(this),
       settings: this._settings,
+    }
+
+    // Start the download before the first element registers.
+    if (
+      typeof document !== "undefined" &&
+      this.currentDeviceStrategy !== "touch" &&
+      !this.isLimitedConnection
+    ) {
+      this.loadDesktopPredictor()
     }
   }
 
@@ -669,9 +678,56 @@ export class ForesightManager {
     }
   }
 
+  /** Returns `null` while the desktop predictor is loading; it starts itself once loaded. */
+  private startPredictor(): Predictor | null {
+    if (this.currentDeviceStrategy === "touch") {
+      return startTouchPredictor(this.predictorContext)
+    }
+
+    if (this.desktopPredictor.status === "ready") {
+      return this.desktopPredictor.start(this.predictorContext)
+    }
+
+    this.loadDesktopPredictor()
+
+    return null
+  }
+
+  private loadDesktopPredictor(): void {
+    if (this.desktopPredictor.status !== "idle") {
+      return
+    }
+
+    this.desktopPredictor = { status: "loading" }
+
+    void import("../predictors/DesktopPredictor").then(
+      ({ startDesktopPredictor }) => {
+        this.desktopPredictor = { status: "ready", start: startDesktopPredictor }
+
+        // Prediction may have stopped or switched to touch while loading.
+        const prediction = this.prediction
+        if (!prediction || this.currentDeviceStrategy === "touch") {
+          return
+        }
+
+        this.restartPredictor(prediction)
+        // Replay the last pointer position, the pointer may already be at rest.
+        if (prediction.pending) {
+          this.schedulePointerMove(prediction)
+        }
+      },
+      () => {
+        // The next pointermove after this delay tries again.
+        setTimeout(() => {
+          this.desktopPredictor = { status: "idle" }
+        }, DESKTOP_PREDICTOR_RETRY_MS)
+      }
+    )
+  }
+
   private restartPredictor(prediction: NonNullable<typeof this.prediction>): void {
     prediction.predictor?.stop()
-    const predictor = startPredictor(this.currentDeviceStrategy, this.predictorContext)
+    const predictor = this.startPredictor()
     prediction.predictor = predictor
     if (!predictor) {
       return
@@ -707,6 +763,14 @@ export class ForesightManager {
       })
     }
 
+    if (!prediction.predictor && this.currentDeviceStrategy !== "touch") {
+      this.loadDesktopPredictor()
+    }
+
+    this.schedulePointerMove(prediction)
+  }
+
+  private schedulePointerMove(prediction: NonNullable<typeof this.prediction>): void {
     if (prediction.rafId !== null || !prediction.predictor?.onPointerMove) {
       return
     }
